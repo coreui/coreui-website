@@ -22,12 +22,22 @@ mirrored when using CoreUI in RTL.
 ### Reference element
 - Use `cTooltipRef` to position the tooltip on reference element. <span class="badge badge-sm bg-info">5.1.0+</span>
 
+### Delay
+- Use `cTooltipDelay` to set the delay in milliseconds. `show` runs before the tooltip appears (150 by default), `hide` runs after its trigger ends (0 by default). A number sets both, an object sets one or both. <span class="badge badge-sm bg-info">~5.7.45</span>
+- Hover or focus started again within `hide` keeps the tooltip; a click there starts `hide` again, like a click on a shown tooltip. A trigger ended within `show` drops the tooltip at once.
+- `hide` applies to triggers only: <kbd>Escape</kbd>, `cTooltipVisible` set to `false` and a reference element leaving the viewport do not wait.
+- `cTooltipVisible` turns `true` as the trigger starts and `false` as the tooltip starts to hide. Within `hide` it is still `true`, so setting `true` there does not keep the tooltip.
+- Destroyed within `hide`, the tooltip does not report `false`, as when destroyed while shown: reset a bound `cTooltipVisible` if the element comes back.
+
+### Animation
+- Use `[cTooltipAnimation]="false"` to show and hide the tooltip without fading. <span class="badge badge-sm bg-info">~5.7.45</span>
+
 ### Disabled elements
 Elements with the disabled attribute aren’t interactive, meaning users cannot focus, hover, or click them to trigger a tooltip (or popover).
 As a workaround, you’ll want to trigger the tooltip from a wrapper `div` or `span`, ideally made keyboard-focusable using `tabindex="0"`.
 
 ## Usage
-A shown tooltip can be dismissed by pressing the <kbd>Escape</kbd> key, helping satisfy the [WCAG 1.4.13 "Content on Hover or Focus"](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html) success criterion.
+A shown tooltip can be dismissed by pressing the <kbd>Escape</kbd> key, helping satisfy the [WCAG 1.4.13 "Content on Hover or Focus"](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html) success criterion. Pressed before the tooltip appears, the key drops it and reaches the page; earlier versions swallowed it. <span class="badge badge-sm bg-info">~5.7.45</span>
 
 ## API reference
 
@@ -54,6 +64,8 @@ import { TooltipDirective } from '@coreui/angular'
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `cTooltip` | `string \| TemplateRef<any>` | `undefined` | Content of tooltip |
+| `cTooltipAnimation` | `boolean` | `true` | Fades the tooltip in and out. |
+| `cTooltipDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the tooltip appears, `hide` after its trigger ends. A number sets both. |
 | `cTooltipOptions` | `Partial<Options>` | `{}` | Optional popper Options object, takes precedence over cTooltipPlacement prop |
 | `cTooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Describes the placement of your component after Popper.js has applied all the modifiers that may have flipped or altered the originally provided placement property. |
 | `cTooltipRef` | `ElementRefDirective` | `undefined` | ElementRefDirective for positioning the tooltip on reference element |

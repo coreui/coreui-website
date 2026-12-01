@@ -69,19 +69,15 @@ The Angular OTP Input component can be used with signal forms. Bind a field of t
 ## Accessibility (a11y)
 The one-time password input component is designed with accessibility in mind and follows WCAG guidelines for form inputs.
 
-- __ARIA Labels__: Each input field automatically receives descriptive `aria-label` attributes
-- __Role Attribute__: The container has `role="group"` to indicate related form controls
+- __Slot names__: <span class="badge bg-info badge-sm">~5.7.45</span> `ariaLabel` names each slot, `Digit 1 of 6` by default. A slot with its own non-blank `aria-label` or a `<label>` keeps that name; a `title` becomes its description. The names are set in the browser: server-rendered slots get them on hydration. Earlier versions ignored `ariaLabel`.
+- __Group name__: The container has `role="group"`. Name it with `aria-labelledby` pointing at the visible label, or with `aria-label`. A `<label for>` pointing at `c-one-time-password` names nothing.
 - __Keyboard Navigation__: Full keyboard support with arrow keys, tab, and backspace
 - __Screen Reader__ Support: Clear announcements when values change or validation occurs
 - __Focus Management__: Automatic focus handling for seamless navigation
 
 ### Customizing accessibility
 
-You can customize the aria-label generation function to provide more specific descriptions:
-
-<code lang="ts">
-const ariaLabel = (index, total) => `Enter digit ${index + 1} of your ${total}-digit verification code`
-</code>
+<span class="badge bg-info badge-sm">~5.7.45</span> Pass a function to `ariaLabel` to translate the slot names or to word them differently. It receives the slot index, from 0, and the number of slots. It runs again when the function, the slots or a signal it reads change.
 
 ### Keyboard support
 The one-time password input component provides comprehensive keyboard navigation support:
@@ -189,7 +185,7 @@ import { OneTimePasswordComponent } from '@coreui/angular-pro'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ariaLabel` | `object` | `(index, total) => `Digit ${index + 1} of ${total}`` | Function to generate aria-label for each input field. Receives current index (0-based) and total number of inputs. |
+| `ariaLabel` | `object` | `(index, total) => `Digit ${index + 1} of ${total}`` | Names the slots: returns the `aria-label` of a slot from its index (0-based) and the number of slots. A slot with its own `aria-label` or `<label>` keeps that name. An empty string adds none. |
 | `autoSubmit` | `boolean` | `false` | Automatically submit the form when all one-time password fields are filled. |
 | `defaultValue` | `string \| number` | `undefined` | Initial value for Angular one-time password input. |
 | `disabled` | `boolean` | `false` | Disable all one-time password (OTP) input fields. |

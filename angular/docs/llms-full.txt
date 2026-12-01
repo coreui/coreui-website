@@ -2873,6 +2873,8 @@ Pass an `ng-template` with `cTemplateId="multiSelectHeaderTemplate"` to fully cu
 
 The template context carries a `state` object (`selected`, `total`, `filtered`, `filteredSelected`) and an `actions` object (`selectAll`, `deselectAll`, `selectFiltered`, `deselectFiltered`) with the component's selection methods, so you can wire your own controls. It re-renders on every selection change and search filter, so labels and `disabled` states stay up to date.
 
+Keys pressed in a header control no longer reach the options. <kbd>Escape</kbd> closes the list, <kbd>Enter</kbd> in an `input` does not submit a form, and on a control that is not a field the dropdown still prevents the default action of the arrows, <kbd>Home</kbd>, <kbd>End</kbd>, the page keys and <kbd>Space</kbd>. A clicked field that takes typing or a `select` keeps the focus; any other clicked control, also a radio button checked with an arrow key, hands it back to the search field, without search to the control. A control can close the list by setting `visible` to `false`; the focus returns to the search field or the control. Do not disable or remove the focused field: the list closes or loses the focus. <span class="badge bg-info badge-sm">~5.7.45</span> Earlier versions passed the keys to the options, took the focus from every clicked control and reopened a list closed from the header.
+
 ## Single selection
 
 Set the `multiple` boolean property to `false` and allow select only one element.
@@ -2913,6 +2915,23 @@ To use `multiSelectOptionTemplate` template you have to:
 - `import {SharedModule} from '@coreui/angular'`;
 - pass it as a string to `[cTemplateId]` directive
 
+Keyboard navigation reads `disabled` from `options`. Set it there and bind it in the template (`[disabled]="option.disabled"`), as below.
+
+## Bound state
+
+- <span class="badge bg-info badge-sm">~5.7.45</span> `valueChange`, `searchValueChange`, `visibleChange` and an option's `selectedChange` report every change. A user change is reported at once. A change made by your code is reported once, after the render and after `afterNextRender` callbacks. This covers inputs, setters, `visible.set()`, `multiple`, `resetSelectionOnOptionsChange`, disabling and form writes. Several writes in one turn give one event. A state that ends where it started gives none. The start selection is reported; an empty start is not.
+- <span class="badge bg-info badge-sm">~5.7.45</span> Earlier versions delayed `valueChange` and `visibleChange` by 100 ms and reported an empty start as `[]`. `searchValueChange` from code and `selectedChange` came at once.
+- <span class="badge bg-info badge-sm">~5.7.45</span> An option stays silent until it is rendered. The start selection comes through `valueChange`. With `ngModel`, options report the start value too.
+- <span class="badge bg-info badge-sm">~5.7.45</span> `searchValue` treats `null` and `undefined` as empty text. `options` ignores them. Bind `[]` to remove the bound options. Options created by the user stay until `removeAllUserOptions()`.
+- <span class="badge bg-info badge-sm">~5.7.45</span> Changing `multiple` keeps the selection. Turning it off keeps the first value. A changed value goes to the form control and marks it dirty.
+- Under zone.js with `fixture.detectChanges()`, call it once more to render what a handler writes. `fixture.autoDetectChanges()` needs nothing extra.
+
+## Dropdown visibility
+
+Bind `[(visible)]` to open and close the list from code. `visibleChange` reports every change. User actions are reported at once: a click, a key, <kbd>Escape</kbd>, a click outside, a selection in single mode, <kbd>Tab</kbd> out of the control, or focus leaving it (without `virtualScroller`). Changes made by your code are reported after the render: the `visible` input, `visible.set()` and disabling. <span class="badge bg-info badge-sm">~5.7.45</span> Disabling closes the list. While disabled, a bound `true` keeps it closed and emits `visibleChange(false)`.
+
+To refuse an opening, bind `[visible]` one way and call `visible.set(false)` in the `(visibleChange)` handler. Writing `false` back to the bound value does not work, because the binding did not change. With `[(visible)]` the list opens again on the next change detection.
+
 ## Forms
 
 CoreUI MultiSelect component works with native html form method as is.
@@ -2923,9 +2942,30 @@ CoreUI MultiSelect supports both approaches.
 If no `value` prop is included for `c-multi-select-option`, the value defaults to the text contained inside the
 element.
 
+<span class="badge bg-info badge-sm">~5.7.45</span> With a form control (`ngModel`, `formControl`, `formControlName`, `formField`), the form sets the selection. Use the form model and `setValue`, `patchValue` or `reset`. The `value` input, an option's `selected` input and `resetSelectionOnOptionsChange` are ignored then. In development mode, setting one of them logs a warning in the console. A form write keeps the control pristine and is reported through `valueChange` after the render. A value without a matching option stays in the form.
+
 ### Reactive
 
 ### Template-driven
+
+## Accessibility
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> | Opens the list. Selects or deselects an option or a selectable group. With `allowCreateOptions`, creates an option from the search text. |
+| <kbd>Space</kbd> | Opens the list on a control without search. Selects or deselects an option or a selectable group. |
+| <kbd>Arrow&nbsp;Down</kbd> | Opens the list or focuses the active option. At the end of the search text, also focuses the first option; with <kbd>Alt</kbd>, only opens. In the list, focuses the next option. |
+| <kbd>Arrow&nbsp;Up</kbd> | On a control button, opens the list or focuses the active option. On select all or a control without search, focuses the active option of the open list. In the list, focuses the previous option. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Focuses the first or last option. With `virtualScroller`, the first or last rendered one. |
+| <kbd>Page&nbsp;Up</kbd> / <kbd>Page&nbsp;Down</kbd> | Moves focus up to ten options up or down. |
+| Letters | In the search field, filters and opens the list. In the list, focuses the next matching option (not with `virtualScroller`). |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move focus through the control and the open list. From an option, <kbd>Tab</kbd> moves to the next selectable group label, or leaves the control and closes the list. |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd> | In an empty search field, deselects the last option. |
+| <kbd>Escape</kbd> | Closes the list, clears the search text and focuses the control. |
+
+The options are one Tab stop: the arrow keys move between them. Select all, header controls and selectable group labels are Tab stops of their own. Header controls keep their keys, see [Custom dropdown header](#custom-dropdown-header). <span class="badge bg-info badge-sm">~5.7.45</span> Earlier versions kept <kbd>Tab</kbd> inside the open list. Disabled options and options hidden by the search are skipped. On a selectable group label, arrows, <kbd>Home</kbd> and <kbd>End</kbd> move within the group, see [Selectable groups](#selectable-groups). <kbd>Escape</kbd> is handled before template content and ignores `defaultPrevented`. While the list is open, it calls `preventDefault()`, so a surrounding modal or offcanvas stays open. A held key can still close them after the list closes.
 
 ## Customizing
 
@@ -3225,7 +3265,7 @@ import { MultiSelectComponent } from '@coreui/angular-pro'
 | `ariaIndicatorLabel` | `string` | `'Toggle visibility of options menu'` | Sets the accessible label (`aria-label`) for the indicator button that toggles the options menu. This label is read by screen readers. |
 | `ariaSearchLabel` | `string` | `'Search options'` | Sets the accessible label (`aria-label`) for the search input. This label is read by screen readers. |
 | `ariaTagDeleteLabel` | `string` | `'Remove'` | Sets the prefix of the accessible label (`aria-label`) for a tag delete button. The option label is appended to it. |
-| `cleaner` | `boolean \| 'active'` | `true` | Enables selection cleaner element |
+| `cleaner` | `boolean \| 'active'` | `true` | Button that clears the selection. Shown when something is selected and the control is enabled. Works while the list is open, with `'active'` also while it is closed. Clearing neither opens nor closes the list. |
 | `clearSearchOnSelect` | `boolean` | `false` | Clear current search on selecting an item |
 | `deselectAllLabel` | `string` | `'Deselect all'` | Sets the select all button label shown once everything is selected. The button is a toggle: it shows `selectAllLabel` and selects all options, then shows `deselectAllLabel` and deselects them. |
 | `deselectFilteredLabel` | `string` | `'Deselect filtered'` | Sets the deselect filtered button label, used with `selectAllMode="filtered"`. |
@@ -3234,18 +3274,18 @@ import { MultiSelectComponent } from '@coreui/angular-pro'
 | `itemMinWidth` | `number` | `196` | Min width of the options list (in pixels). |
 | `itemSize` | `number` | `40` | The size of the option item in the list (in pixels). |
 | `loading` | `boolean` | `false` | Add loading spinner and reduced opacity. |
-| `multiple` | `boolean` | `false` | Specifies that multiple options can be selected at once |
-| `options` | `IOption[]` | `[]` | List of option elements |
+| `multiple` | `boolean` | `false` | Specifies that multiple options can be selected at once. A change after the start keeps the selection, and switching to a single selection keeps the first selected value. With a selection, the change is reported through `valueChange` after the render (an array when turned on, the first value when turned off) and the value is written to a form control; a `value` bound in the same pass is reported instead. |
+| `options` | `IOption[] \| null` | `[]` | List of option elements |
 | `optionsGroupsSelectable` | `boolean` | `false` | With `multiple` and `optionsGroupsStyle="checkbox"`, makes each options group label a toggle that selects or deselects the group's enabled options matching the search, with a tri-state checkbox indicator (`none` / `all` / `indeterminate`) reflecting their selection. |
 | `optionsGroupsStyle` | `'checkbox' \| 'text'` | `'checkbox'` | Sets the options group label style when `optionsGroupsSelectable` is enabled: `'checkbox'` makes the label a toggle with a tri-state indicator, `'text'` keeps it a plain, non-interactive label. |
 | `optionsMaxHeight` | `string \| number` | `'auto'` | Sets maxHeight of options list in px |
 | `optionsStyle` | `'checkbox' \| 'text'` | `'checkbox'` | Sets option style |
 | `placeholder` | `string` | `'Select...'` | Specifies a short hint that is visible in the search input |
 | `popperOptions` | `Partial<Options>` | `defaultPopperOptions` | Optional popper Options object |
-| `resetSelectionOnOptionsChange` | `boolean` | `false` | Resets selection when options are changed When set to true, any previously selected options will be reset whenever the options list undergoes a change. This ensures that outdated selections are not retained when new options are provided. |
+| `resetSelectionOnOptionsChange` | `boolean` | `false` | Resets selection when options are changed When set to true, previously selected options will be deselected whenever the options list undergoes a change, and the search text is cleared. This ensures that outdated selections are not retained when new options are provided. Disabled options stay selected, and so does a new `value` bound in the same pass as new `options` or new projected options. Has no effect with `search="external"`, and with a form control on the multi-select (`ngModel`, `formControl`, `formControlName`, `formField`); the form sets the value, and dev mode logs a warning. |
 | `search` | `boolean \| SearchFn \| 'external'` | `true` | Enables search input element |
 | `searchNoResultsLabel` | `string` | `'No results found'` | Sets the label for no results when filtering |
-| `searchValue` | `string` | `''` | Sets initial search string |
+| `searchValue` | `string \| null` | `''` | Sets the search string. A change of the binding sets the text and is reported through `searchValueChange` after the render. |
 | `selectAll` | `boolean` | `true` | Enables select all button |
 | `selectAllLabel` | `string` | `'Select all'` | Sets the select all button label |
 | `selectAllMode` | `'all' \| 'filtered'` | `'all'` | Determines what the select all button operates on: all options (`'all'`) or only the ones matched by the current search (`'filtered'`). |
@@ -3257,19 +3297,19 @@ import { MultiSelectComponent } from '@coreui/angular-pro'
 | `selectionTypeCounterTextPluralMap` | `IPluralMap` | `{ '=1': 'item selected', 'other': 'items selected' }` | Counter selection label plural map for I18nPluralPipe |
 | `size` | `'' \| 'sm' \| 'lg'` | - | Size the component small or large. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid, which also sets `aria-invalid="true"` on the search input when `search` is on, `undefined` none. |
-| `value` | `TValue \| TValue[]` | `== true,` | Initial value of multi-select |
+| `value` | `TValue \| TValue[] \| null` | `undefined` | Sets the selected value. A change of the binding selects the new value and is reported through `valueChange` after the render. Has no effect with a form control on the multi-select (`ngModel`, `formControl`, `formControlName`, `formField`); the form sets the value, and dev mode logs a warning. |
 | `virtualScroller` | `boolean` | `false` | Enable virtual scroller for options list. |
-| `visible` | `boolean` | `false` | Toggle the visibility of the dropdown select component. |
+| `visible` | `boolean` | `false` | Toggle the visibility of the dropdown select component. A change of the binding opens or closes the list and is reported through `visibleChange` after the render; while the multi-select is disabled the list stays closed and a bound `true` is answered with `visibleChange(false)`. |
 | `visibleItems` | `number` | `8` | Amount of visible options, if set - overwrites optionsMaxHeight |
 
 ### Events
 
 | Name | Description |
 | --- | --- |
-| `searchValueChange` | Emits searchValue string for external filtering |
+| `searchValueChange` | Emits the search text when it changes, for external filtering: at once when the user types or clears it, after the render, once, for a change made by the `searchValue` input or setter. |
 | `selectionLimitReached` | Emits the active `selectionLimit` when the user tries to select more options than allowed by it. |
-| `valueChange` | Emits valueChange |
-| `visibleChange` | Emits visibleChange |
+| `valueChange` | Emits the selected value when the selection changes: at once for a user action, after the render, once, for any other change (the `value` input or setter, an option's `selected`, `multiple`, `resetSelectionOnOptionsChange`, a form control). A selection set at the start is reported too, an empty start is not. |
+| `visibleChange` | Emits the open state of the list when it changes: at once for a user action, after the render, once, for any other change (the `visible` input, `visible.set()`, disabling, a search text set while the control has the focus). A bound `true` refused while disabled is answered with `false`. |
 
 ### c-multi-select-option
 _component_
@@ -3286,7 +3326,7 @@ import { MultiSelectOptionComponent } from '@coreui/angular-pro'
 | `label` | `string` | `undefined` | Option label |
 | `optionsStyle` | `'checkbox' \| 'text'` | `undefined` | Option style. When not set, follows the `optionsStyle` of the parent `c-multi-select` (`'checkbox'`). |
 | `role` | `string` | `'option'` | Role for the option element. |
-| `selected` | `boolean` | `false` | Option selected. |
+| `selected` | `boolean` | `false` | Option selected. After the option is rendered, a change is reported through `selectedChange` after the render. Has no effect with a form control on the multi-select (`ngModel`, `formControl`, `formControlName`, `formField`); the form sets the selection, and dev mode logs a warning. |
 | `text` | `string` | `undefined` | Option inner text |
 | `value` | `string \| number` | `undefined` | Option value. |
 
@@ -3295,7 +3335,7 @@ import { MultiSelectOptionComponent } from '@coreui/angular-pro'
 | Name | Description |
 | --- | --- |
 | `focusChange` | Emits the option when it gains focus. |
-| `selectedChange` | Emits option selected change |
+| `selectedChange` | Emits the option selected state when it changes after the option is rendered: at once for a user action, after the render, once, for any other change, its own `selected` input or setter included. |
 
 ### c-multi-select-optgroup
 _component_
@@ -3717,19 +3757,15 @@ The Angular OTP Input component can be used with signal forms. Bind a field of t
 ## Accessibility (a11y)
 The one-time password input component is designed with accessibility in mind and follows WCAG guidelines for form inputs.
 
-- __ARIA Labels__: Each input field automatically receives descriptive `aria-label` attributes
-- __Role Attribute__: The container has `role="group"` to indicate related form controls
+- __Slot names__: <span class="badge bg-info badge-sm">~5.7.45</span> `ariaLabel` names each slot, `Digit 1 of 6` by default. A slot with its own non-blank `aria-label` or a `<label>` keeps that name; a `title` becomes its description. The names are set in the browser: server-rendered slots get them on hydration. Earlier versions ignored `ariaLabel`.
+- __Group name__: The container has `role="group"`. Name it with `aria-labelledby` pointing at the visible label, or with `aria-label`. A `<label for>` pointing at `c-one-time-password` names nothing.
 - __Keyboard Navigation__: Full keyboard support with arrow keys, tab, and backspace
 - __Screen Reader__ Support: Clear announcements when values change or validation occurs
 - __Focus Management__: Automatic focus handling for seamless navigation
 
 ### Customizing accessibility
 
-You can customize the aria-label generation function to provide more specific descriptions:
-
-<code lang="ts">
-const ariaLabel = (index, total) => `Enter digit ${index + 1} of your ${total}-digit verification code`
-</code>
+<span class="badge bg-info badge-sm">~5.7.45</span> Pass a function to `ariaLabel` to translate the slot names or to word them differently. It receives the slot index, from 0, and the number of slots. It runs again when the function, the slots or a signal it reads change.
 
 ### Keyboard support
 The one-time password input component provides comprehensive keyboard navigation support:
@@ -3837,7 +3873,7 @@ import { OneTimePasswordComponent } from '@coreui/angular-pro'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ariaLabel` | `object` | `(index, total) => `Digit ${index + 1} of ${total}`` | Function to generate aria-label for each input field. Receives current index (0-based) and total number of inputs. |
+| `ariaLabel` | `object` | `(index, total) => `Digit ${index + 1} of ${total}`` | Names the slots: returns the `aria-label` of a slot from its index (0-based) and the number of slots. A slot with its own `aria-label` or `<label>` keeps that name. An empty string adds none. |
 | `autoSubmit` | `boolean` | `false` | Automatically submit the form when all one-time password fields are filled. |
 | `defaultValue` | `string \| number` | `undefined` | Initial value for Angular one-time password input. |
 | `disabled` | `boolean` | `false` | Disable all one-time password (OTP) input fields. |
@@ -4125,7 +4161,7 @@ Disable the slider to prevent user interaction.
 Angular Range Slider component has implicit values for `min` and `max` — `0` and `100`, respectively. You may specify new values for those using the `min` and `max` attributes.
 
 ## Steps
-Range Slider inputs automatically "snap" to whole numbers. To modify this behavior, set a `step` value.
+Range Slider inputs automatically "snap" to whole numbers. To modify this behavior, set a `step` value. Steps count from `min`, the last one may come before `max`.
 In the example below:
 - we increase the number of steps by specifying `step="0.25"`
 - we decrease the number of steps by specifying `step="5"`
@@ -4140,7 +4176,7 @@ Add labels to specific points on the slider for better context. If you provide a
 Labels can be configured as an array of strings or objects. When using objects, you can specify additional properties like `value`, `label`, `class`, and `style`.
 
 ### Clickable labels
-By default, users can click on labels to set the slider to specific values. You can disable this feature by setting `clickableLabels` to `false`.
+By default, users can click on labels to set the slider to specific values. A text label selects the step nearest to its place. You can disable this feature by setting `clickableLabels` to `false`.
 
 ## Tooltips
 By default, tooltips display the current value of each handle. You can disable tooltips by setting `tooltips` to `false`.
@@ -4157,7 +4193,7 @@ If you set `track` to `false`, the slider's track will not display any fill. Onl
 
 ## Forms
 
-Angular handles user input through reactive and template-driven forms. CoreUI Range Slider supports both approaches.
+Angular handles user input through reactive and template-driven forms. CoreUI Range Slider supports both approaches. A form control reset to `null` keeps the handles: one goes to `min`, more spread over the steps from `min` to `max`.
 
 ### Reactive
 
@@ -4323,18 +4359,18 @@ import { RangeSliderComponent } from '@coreui/angular-pro'
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ariaLabels` | `string[]` | - | Accessible labels (`aria-label`) for the slider handles, one per thumb, applied only to multi-thumb sliders to distinguish otherwise identically-announced handles. When omitted, two-thumb sliders default to `"Minimum value"` / `"Maximum value"` and sliders with more thumbs to `"Value {n}"`. |
-| `clickableLabels` | `boolean` | `true` | Enable or disable clickable labels in the Angular Range Slider. When set to `true`, users can click on labels to adjust the slider's value directly, enhancing interactivity and user experience. |
+| `clickableLabels` | `boolean` | `true` | Enable or disable clickable labels in the Angular Range Slider. When set to `true`, users can click on labels to adjust the slider's value directly, enhancing interactivity and user experience. A text label selects the step nearest to its place. |
 | `disabled` | `boolean` | `false` | Control the interactive state of the Angular Range Slider with the `disabled` prop. Setting it to `true` will disable all slider functionalities, preventing user interaction and visually indicating a non-interactive state. |
 | `distance` | `number` | `0` | Define the minimum distance between slider handles using the `distance` prop in the Angular Range Slider. This ensures that the handles maintain a specified separation, preventing overlap and maintaining clear value distinctions. |
 | `labels` | `Label[]` | `[]` | Add descriptive labels to your Angular Range Slider by providing an array of `labels`. These labels enhance the slider's usability by clearly indicating key values and providing contextual information to users. |
 | `max` | `number` | `100` | Specify the maximum value for the Angular Range Slider with the `max` prop. This determines the upper limit of the slider's range, enabling precise control over the highest selectable value. |
 | `min` | `number` | `0` | Set the minimum value for the Angular Range Slider using the `min` prop. This defines the lower bound of the slider's range, allowing you to control the starting point of user selection. |
 | `role` | `string` | `'slider'` | Default role for c-range-slider. |
-| `step` | `number` | `1` | Control the granularity of the Angular Range Slider by setting the `step` prop. This defines the increment intervals between selectable values, allowing for precise adjustments based on your application's requirements. |
+| `step` | `number` | `1` | Control the granularity of the Angular Range Slider by setting the `step` prop. This defines the increment intervals between selectable values, allowing for precise adjustments based on your application's requirements. Steps count from `min`, the last one may come before `max`. |
 | `tooltips` | `boolean` | `true` | Toggle the visibility of tooltips in the Angular Range Slider with the `tooltips` prop. When enabled, tooltips display the current value of the slider handles, providing real-time feedback to users. |
 | `tooltipsFormat` | `object` | - | Customize the display format of tooltips in the Angular Range Slider using the `tooltipsFormat` function. This allows you to format the tooltip values according to your specific requirements, enhancing the clarity and presentation of information. |
 | `track` | `boolean \| 'fill'` | `'fill'` | Controls the visual representation of the slider's track. When set to `'fill'`, the track is dynamically filled based on the slider's value(s). Setting it to `false` disables the filled track. |
-| `value` | `number \| number[]` | `[]` | Set the current value(s) of the Angular Range Slider using the `value` prop. Whether you're using a single value or an array for multi-handle sliders, this prop controls the slider's position and ensures it reflects the desired state. |
+| `value` | `number \| number[]` | `[]` | Set the current value(s) of the Angular Range Slider using the `value` prop. Whether you're using a single value or an array for multi-handle sliders, this prop controls the slider's position and ensures it reflects the desired state. A form control reset to `null` keeps the handles: one goes to `min`, more spread over the steps from `min` to `max`. |
 | `vertical` | `boolean` | `false` | Orient the Angular Range Slider vertically by setting the `vertical` prop to `true`. This changes the slider's layout from horizontal to vertical, providing a different aesthetic and fitting various UI designs. |
 
 ### Events
@@ -5384,7 +5420,7 @@ To remove an alert from the DOM, you can use `*ngIf` directive.
 
 ### Custom template
 
-Use `alertButtonCloseTemplate` to customize close button.
+Use `alertButtonCloseTemplate` to customize close button. `ariaCloseLabel` names only the default button: set `aria-label` on your own.
 
 ### Icons
 
@@ -7062,16 +7098,20 @@ import { ChipSetComponent } from '@coreui/angular'
 ## Examples
 
 ### Basic
-Provide an option to dismiss or close a component with `cCloseButton`. Default styling is limited, but highly customizable. Modify the Sass variables to replace the default background-image.
+Provide an option to dismiss or close a component with `cButtonClose`. Default styling is limited, but highly customizable. Modify the Sass variables to replace the default background-image.
 
 ### Disabled
 Disabled close buttons change their `opacity`. We've also applied `pointer-events: none` and `user-select: none` to preventing hover and active states from triggering.
 
 ### White variant
-Change the default `cCloseButton` to be white with the `white` boolean property.
+Change the default `cButtonClose` to be white with the `white` boolean property.
 
 ### Sizing
 Provide default, `lg` and `sm` size.
+
+## Accessibility
+
+<span class="badge bg-info badge-sm">~5.7.45</span> The button is named `Close`. Set `aria-label` to name it in the language of the page, as an attribute or a binding (`[aria-label]`, `[attr.aria-label]`). A binding to `null` or an empty string removes the default. A `title` or text inside the button does not replace it: repeat that text in `aria-label`. Earlier versions set no name.
 
 ## API reference
 
@@ -7810,7 +7850,7 @@ Centered scrollable
 ### Tooltips and popovers
 
 `cTooltip` and `cPopover` can be placed within modals as needed. When modals are closed, any tooltips and popovers within are also automatically dismissed.
-A tooltip or popover shown inside a dialog is dismissed on its own: the first <kbd>Escape</kbd> closes the popover and a subsequent one closes the dialog.
+A tooltip or popover shown inside a dialog is dismissed on its own: the first <kbd>Escape</kbd> closes the popover and a subsequent one closes the dialog. Pressed before the tooltip or popover appears, <kbd>Escape</kbd> closes the dialog; earlier versions kept it open. <span class="badge badge-sm bg-info">~5.7.45</span>
 
 ### Toggle between modals
 
@@ -7818,7 +7858,7 @@ Toggle between multiple modals with `cModalToggle` values juggling. __Please not
 
 ### Optional sizes
 
-Modals have three optional sizes, available via modifier props be placed on a `c-modal`. These sizes kick in at certain breakpoints to avoid horizontal scrollbars on narrower viewports.
+Modals have four optional sizes, available via modifier props be placed on a `c-modal`. These sizes kick in at certain breakpoints to avoid horizontal scrollbars on narrower viewports.
 
 | Size | Property value | Modal max-width |
 | ---- | ----------- | ---- |
@@ -7826,6 +7866,7 @@ Modals have three optional sizes, available via modifier props be placed on a `c
 | Default | _none_ | `500px` |
 | Large | `lg` | `800px` |
 | Extra Large | `xl` | `1140px` |
+| Extra Extra Large <span class="badge bg-info badge-sm">~5.7.45</span> | `xxl` | `1320px` |
 
 ### Fullscreen Modal
 
@@ -7885,7 +7926,7 @@ import { ModalComponent } from '@coreui/angular'
 | `portal` | `boolean` | `false` | Generates modal using a portal |
 | `role` | `string` | `'dialog'` | Default role for modal |
 | `scrollable` | `boolean` | `false` | Create a scrollable modal that allows scrolling the modal body. |
-| `size` | `'sm' \| 'lg' \| 'xl'` | `undefined` | Size the component small, large, or extra large. |
+| `size` | `'sm' \| 'lg' \| 'xl' \| 'xxl'` | `undefined` | Size the component small, large, extra large, or extra extra large. |
 | `transition` | `boolean` | `true` | Remove animation to create a modal that simply appears rather than fades in to view. |
 | `visible` | `boolean` | `false` | Toggle the visibility of modal component. |
 
@@ -8762,8 +8803,18 @@ to create Angular popovers like those found in iOS, to any element on your site.
 - Hover over the buttons below to see the four popover directions: top, right, bottom, and left. Directions are
 mirrored when using CoreUI in RTL.
 
+### Delay
+- Use `cPopoverDelay` to set the delay in milliseconds. `show` runs before the popover appears (150 by default), `hide` runs after its trigger ends (0 by default). A number sets both, an object sets one or both. <span class="badge badge-sm bg-info">~5.7.45</span>
+- Hover or focus started again within `hide` keeps the popover; a click there starts `hide` again, like a click on a shown popover. A trigger ended within `show` drops the popover at once.
+- `hide` applies to triggers only: <kbd>Escape</kbd>, `cPopoverVisible` set to `false` and a reference element leaving the viewport do not wait.
+- `cPopoverVisible` turns `true` as the trigger starts and `false` as the popover starts to hide. Within `hide` it is still `true`, so setting `true` there does not keep the popover.
+- Destroyed within `hide`, the popover does not report `false`, as when destroyed while shown: reset a bound `cPopoverVisible` if the element comes back.
+
+### Animation
+- Use `[cPopoverAnimation]="false"` to show and hide the popover without fading. <span class="badge badge-sm bg-info">~5.7.45</span>
+
 ## Usage
-A popover shown on hover or focus, can be dismissed by pressing the <kbd>Escape</kbd> key, helping satisfy the [WCAG 1.4.13 "Content on Hover or Focus"](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html) success criterion.
+A popover shown on hover or focus, can be dismissed by pressing the <kbd>Escape</kbd> key, helping satisfy the [WCAG 1.4.13 "Content on Hover or Focus"](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html) success criterion. Pressed before the popover appears, the key drops it and reaches the page; earlier versions swallowed it. <span class="badge badge-sm bg-info">~5.7.45</span>
 
 ## API reference
 
@@ -8790,6 +8841,8 @@ import { PopoverDirective } from '@coreui/angular'
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `cPopover` | `string \| TemplateRef<any>` | `undefined` | Content of popover |
+| `cPopoverAnimation` | `boolean` | `true` | Fades the popover in and out. |
+| `cPopoverDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the popover appears, `hide` after its trigger ends. A number sets both. |
 | `cPopoverOptions` | `Partial<Options>` | `{}` | Optional popper Options object, takes precedence over cPopoverPlacement prop |
 | `cPopoverPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Describes the placement of your component after Popper.js has applied all the modifiers that may have flipped or altered the originally provided placement property. |
 | `cPopoverRef` | `ElementRefDirective` | `undefined` | ElementRefDirective for positioning the popover on reference element |
@@ -9273,6 +9326,7 @@ To filter a column with a *`columnName`* :
 
 - Starting from <div class="badge bg-info badge-sm">~5.7.44</div> bind `[(selectedItems)]` to follow and set the selection. `selectedItemsChange` carries the objects passed in `items` or `selectedItems`, in the order they were selected, where earlier versions emitted the table's internal copies of the rows. `rowClick`, `filteredItemsChange` and the `tableData` and `tableDetails` templates still pass the copies, so compare them with the selection by the `itemKey` value, or read `item._selected`. A click on a row checkbox reaches `rowClick` before the selection changes; `rowChecked` reports the new state. Setting `selectedItems` does not emit it.
 - <span class="badge bg-info badge-sm">~5.7.44</span> `itemKey` names the field that identifies a record. With it a selected record stays selected, and keeps its row, when `items` brings a new object for it, and `selectedItems` can hold any object with the same key value, so restore a saved selection with `itemKey`. A key that `items` does not have stays selected, and keeps the select all checkbox mixed, until `selectedItems` leaves it out. Without it a record is the object itself, and an object in `selectedItems` that is not in `items` drops out of the selection: silently when the table has rows, with `selectedItemsChange` when the first rows come.
+- <span class="badge bg-info badge-sm">~5.7.45</span> `itemKey` reads own enumerable fields only: a class getter is not a key, the object identifies the item, also in `selectedItems`. Dev mode warns.
 - <span class="badge bg-info badge-sm">~5.7.44</span> `rowChecked` and `selectAllClick` report the click before `selectedItemsChange`.
 - <span class="badge bg-info badge-sm">~5.7.44</span> The select all checkbox in the header and the footer toggles the filtered selectable rows on every page and leaves hidden, `_selectable: false` and outside records as they are. From a partial selection a click selects them all, where earlier versions cleared them if all had been selected before. Without such rows it is `aria-disabled` and stays focusable.
 - <span class="badge bg-info badge-sm">~5.7.44</span> `_selected` on an item is read once, from the first non-empty items, while `selectedItems` has no array, and does not emit `selectedItemsChange`; earlier versions read it from every new `items` array. Prefer `selectedItems`.
@@ -9306,6 +9360,7 @@ Here is an example of how you might use CoreUI Angular Smart Table with external
 - <span class="badge bg-info badge-sm">~5.7.43</span> `tableFilterValue` takes `null` and `undefined` as no filter, and so does the value of a single column in `columnFilterValue`. A column `filter` function is not called with an empty value.
 - <span class="badge bg-info badge-sm">~5.7.43</span> Without `pagination` the table renders all items. An `itemsPerPage` that is not a positive integer uses 10.
 - <span class="badge bg-info badge-sm">~5.7.43</span> A row is kept while its object stays in `items` and the row stays on the page: select all and changes to other rows do not recreate it. A new object for the same record gives a new row, <span class="badge bg-info badge-sm">~5.7.44</span> unless `itemKey` is set and the new object has the same key value.
+- <span class="badge bg-info badge-sm">~5.7.45</span> The table does not track changes made in place. Pass new objects: `items.map((item) => ({ ...item }))` (with `itemKey` to keep the selection), a new `columns` array or `tableProps` object.
 
 ## Accessibility
 
@@ -9354,19 +9409,19 @@ import { SmartTableComponent } from '@coreui/angular-pro'
 | --- | --- | --- | --- |
 | `activePage` | `number` | `1` | Sets active page. Bind it two-way, `[(activePage)]`, to follow the page the user moves to. |
 | `ariaCleanerLabel` | `string` | `'Clear filters and sorting'` | Accessible name of the cleaner button. |
-| `ariaColumnFilterLabel` | `object` | `(column) => `Filter ${label}`` | Function that returns the accessible name of a column filter input. Receives the column object. The default uses the column `label`, or the key in words when the label is missing or empty. |
+| `ariaColumnFilterLabel` | `object` | `'Filter ' and the column label, or the key in words when the label is missing or empty` | Function that returns the accessible name of the built-in column filter input. Receives the column object. A `columnFilter_*` template is named by the page. |
 | `ariaSelectAllLabel` | `string` | `'Select all rows'` | Accessible name of the select all checkbox, in the header and in the footer. |
 | `ariaSelectRowLabel` | `string` | `'Select row'` | Accessible name of the row checkbox. |
 | `cleaner` | `boolean` | `false` | When set, displays table cleaner above table, next to the table filter (or in place of table filter if `tableFilter` prop is not set) Cleaner resets `tableFilterValue`, `columnFilterValue`, `sorterValue`. If clean is possible it is clickable (`tabIndex="0"` `role="button"`, `color="danger"`), otherwise it is not clickable and transparent. Cleaner can be customized through the `cleaner` slot. |
 | `clickableRows` | `boolean` | `false` | Style table items as clickable. |
-| `columnFilter` | `boolean \| IColumnFilter` | - | When set, displays additional filter row between table header and items, allowing filtering by specific column. Column filter can be customized, by passing prop as object with additional options as keys. Available options: - external (Boolean) - Disables automatic filtering inside component. - lazy (Boolean) - Set to true to trigger filter updates only on change event. |
-| `columnFilterValue` | `IColumnFilterValue` | - | Value of table filter. To set pass object where keys are column names and values are filter strings e.g.: { user: 'John', age: 12 } An empty value (`''`, `null`, `undefined`) does not filter its column; a column `filter` function is not called with it. Bind it two-way, `[(columnFilterValue)]`, to follow what the user types; setting it does not emit. |
-| `columns` | `IColumn[]` | - | Prop for table columns configuration. If prop is not defined, table will display columns based on the first item keys, omitting keys that begin with underscore (e.g. '_classes') In columns prop each array item represents one column. Item might be specified in two ways: String: each item define column name equal to item value. Object: item is object with following keys available as column configuration: - key (required)(String) - define column name equal to item key. - label (String) - define visible label of column. If not defined, label will be generated automatically based on column name, by converting kebab-case and snake_case to individual words and capitalization of each word. - _classes (String/Array/Object) - adds classes to all cells in a column - _style (String/Array/Object) - adds styles to the column header (useful for defining widths) - sorter (Boolean) - disables sorting of the column when set to false - filter (Boolean) - removes filter from column when set to false. |
-| `columnSorter` | `boolean \| ISorter` | `false` | Enables table sorting by column value. Sorting will be performed correctly if values in column are one of type: string (case-insensitive) or number. Sorter can be customized, by passing prop as object with additional options as keys. Available options: - external (Boolean) - Disables automatic sorting inside component. - resettable (Boolean) - If set to true clicking on sorter have three states: ascending, descending and null. That means that third click on sorter will reset sorting, and restore table to original order. |
+| `columnFilter` | `boolean \| IColumnFilter` | - | When set, displays additional filter row between table header and items, allowing filtering by specific column. Column filter can be customized, by passing prop as object with additional options as keys. Available options: - external (Boolean) - Disables automatic filtering inside component. - lazy (Boolean) - Set to true to trigger filter updates only on change event. `external` changed in place counts at the next table refresh, not at the next page change detection. |
+| `columnFilterValue` | `IColumnFilterValue \| null` | - | Value of table filter. To set pass object where keys are column names and values are filter strings e.g.: { user: 'John', age: 12 } An empty value (`''`, `null`, `undefined`) does not filter its column; a column `filter` function is not called with it. Bind it two-way, `[(columnFilterValue)]`, to follow what the user types; setting it does not emit. A filter function that reads page state runs again at the next table refresh, not at the next page change detection. |
+| `columns` | `IColumn[]` | - | Table columns configuration. Without columns (`null`, `undefined`) the table shows the keys of the first item, omitting those that begin with an underscore (e.g. '_classes'). `items` that change the rows and have keys, set together with a missing value, or the next such ones, settle these columns; later `items` keep them. An empty array shows no columns until `items` change the rows after it. In columns prop each array item represents one column. Item might be specified in two ways: String: each item define column name equal to item value. Object: item is object with following keys available as column configuration: - key (required)(String) - define column name equal to item key. - label (String) - define visible label of column. If not defined, label will be generated automatically based on column name, by converting kebab-case and snake_case to individual words and capitalization of each word. - _classes (String/Array/Object) - adds classes to all cells in a column - _style (String/Array/Object) - adds styles to the column header (useful for defining widths) - sorter (Boolean) - disables sorting of the column when set to false - filter (Boolean) - removes filter from column when set to false. The table copies each column when the array is set, except the leaves of column groups. A leaf changed in place, an object inside `_colProps` or `_colStyle` changed in place, and a `filter` or `sorter` function that reads page state show at the next table refresh, not at the next page change detection; other changes take a new array. |
+| `columnSorter` | `boolean \| ISorter` | `false` | Enables table sorting by column value. Sorting will be performed correctly if values in column are one of type: string (case-insensitive) or number. Sorter can be customized, by passing prop as object with additional options as keys. Available options: - external (Boolean) - Disables automatic sorting inside component. - resettable (Boolean) - If set to true clicking on sorter have three states: ascending, descending and null. That means that third click on sorter will reset sorting, and restore table to original order. `external` changed in place counts at the next table refresh, not at the next page change detection. |
 | `footer` | `boolean` | `false` | Displays table footer, which mirrors table header. (without column filter). |
 | `header` | `boolean` | `false` | Displays table header. |
-| `itemKey` | `string` | - | Name of the item field that identifies a record, e.g. `'id'`. With it a selected record stays selected when `items` brings a new object for it (reload, server pages) or leaves it out; without it, or for an item whose value is `null`, `undefined` or `''`, a record is the object itself and drops out of the selection when it leaves `items`. The table copies all items when the array set in `items` adds, removes, moves or replaces an object compared to the last copy, and reads item values, this key included, from those copies: a value changed in place shows and counts from the next such array. A template binding sees only a new array, so change the bound array by passing a new one. |
-| `items` | `IItem[]` | - | Array of objects, where each object represents one item - row in table. Additionally, you can add style classes to each row by passing them by '_classes' key and to single cell by '_cellClasses'. Example item: { name: 'John' , age: 12, _props: { color: 'success' }, _cellProps: { age: { class: 'fw-bold'}}} For column generation description see columns prop. A row is kept while its object stays in the array and the row stays on the page: select all, sorting and changes to other rows do not recreate it. A new object for the same record gives a new row, unless `itemKey` is set and the new object has the same key value; coming back from another page or from a filter that hid the row gives a new row too, and an object listed twice keeps only its first row. Pass changes as a new array, or set the changed array again in code; a change made in place to the bound array counts from the next one. The table copies the own enumerable fields of each item, so values from getters or the prototype reach neither the cells, the filters and sorting, nor `itemKey`. |
+| `itemKey` | `string` | - | Name of the own enumerable item field that identifies a record, e.g. `'id'`. With it a selected record stays selected when `items` brings a new object for it (reload, server pages) or leaves it out; without it, for an item without such a field or with the value `null`, `undefined` or `''`, a record is the object itself and drops out of the selection when it leaves `items`; dev mode warns about a class getter, a method or an inherited value. The table copies all items when the array set in `items` adds, removes, moves or replaces an object compared to the last copy, and reads item values, this key included, from those copies: a value changed in place shows and counts from the next such array. A template binding sees only a new array, so change the bound array by passing a new one. |
+| `items` | `IItem[]` | - | Array of objects, where each object represents one item - row in table. Additionally, you can add style classes to each row by passing them by '_classes' key and to single cell by '_cellClasses'. Example item: { name: 'John' , age: 12, _props: { color: 'success' }, _cellProps: { age: { class: 'fw-bold'}}} For column generation description see columns prop. A row is kept while its object stays in the array and the row stays on the page: select all, sorting and changes to other rows do not recreate it. A new object for the same record gives a new row, unless it has the same value in its own `itemKey` field; coming back from another page or from a filter that hid the row gives a new row too, and an object listed twice keeps only its first row. Pass changes as a new array, or set the changed array again in code; a change made in place to the bound array counts from the next one. The table copies the own enumerable fields of each item, so values from class getters or the prototype reach neither the cells, the filters and sorting, nor `itemKey`. Nested objects changed in place (`_props`, `_class`, `_cellClass`, `_cellProps`, `_cellStyle`) and rows pushed into the list `items` returns show at the next table refresh, not at the next page change detection; pass a new array. |
 | `itemsPerPage` | `number` | `10` | Number of items per site, when pagination is enabled. A value that is not a positive integer (`null`, `undefined`, `NaN`, `0`, a fraction) uses 10. |
 | `itemsPerPageLabel` | `string` | `'Items per page:'` | Label for items per page selector. |
 | `itemsPerPageOptions` | `number[]` | `[5, 10, 20, 50]` | Items per page selector options. |
@@ -9376,16 +9431,16 @@ import { SmartTableComponent } from '@coreui/angular-pro'
 | `pagination` | `boolean` | `false` | Enables default pagination. Set to true for default setup or pass an object with additional CPagination props. Default pagination will always have the computed number of pages that cannot be changed. The number of pages is generated based on the number of passed items and 'itemsPerPage' prop. If this restriction is an obstacle, you can make external CPagination instead. Without pagination, all items are rendered. |
 | `selectable` | `boolean` | - | Add checkboxes to make table rows selectable. |
 | `selectAll` | `boolean` | `true` | Enables select all checkbox displayed in the header of the table. It selects the filtered selectable rows on every page, or clears them when they are all selected; rows hidden by filters, rows with `_selectable: false` and selected records outside `items` keep their state. Without such rows the checkbox is `aria-disabled` and does nothing. |
-| `selectedItems` | `IItem[] \| null` | - | Selected items. Bind it two-way, `[(selectedItems)]`, to follow and set the selection; setting it does not emit `selectedItemsChange`. An item may be an object from `items`, a copy the table emitted, or with `itemKey` any object with the same key value. Without `itemKey`, an item that is not in `items` drops out of the selection; while `items` is empty it stays, and drops out with `selectedItemsChange` when the first rows come. `null` or `undefined` after an array clears the selection. `selectedItems()` returns the bound value; the current selection comes with `selectedItemsChange`. |
+| `selectedItems` | `IItem[] \| null` | - | Selected items. Bind it two-way, `[(selectedItems)]`, to follow and set the selection; setting it does not emit `selectedItemsChange`. An item may be an object from `items`, a copy the table emitted, or any object that owns the same `itemKey` value as a row, e.g. `{ id: 2 }`; a class getter does not count. An item that is not in `items` drops out of the selection unless it owns an `itemKey` value; while `items` is empty it stays, and drops out with `selectedItemsChange` when the first rows come. `null` or `undefined` after an array clears the selection. `selectedItems()` returns the bound value; the current selection comes with `selectedItemsChange`. |
 | `sorterValue` | `ISorterValue` | - | State of the sorter. Name key is column name, direction can be 'asc' or 'desc'. |
-| `tableBodyProps` | `ITableSectionProps` | `{}` | Properties to `TableBody` component. |
-| `tableFilter` | `boolean \| ITableFilter` | - | When set, displays table filter above table, allowing filtering by specific column. Column filter can be customized, by passing prop as object with additional options as keys. Available options: - placeholder (String) - Sets custom table filter placeholder. - label (String) - Sets custom table filter label. - external (Boolean) - Disables automatic filtering inside component. - lazy (Boolean) - Set to true to trigger filter updates only on change event. - value (String) - Sets the filter text when it differs from the last bound `value`; any bound `value` but `undefined` counts (`null` releases it, only a string is applied). A rebuilt, hidden or re-shown filter with the same value keeps what the user typed. |
+| `tableBodyProps` | `ITableSectionProps` | `{}` | Properties to `TableBody` component. An option changed in place shows at the next table refresh, not at the next page change detection; pass a new object. |
+| `tableFilter` | `boolean \| ITableFilter` | - | When set, displays table filter above table, allowing filtering by specific column. Column filter can be customized, by passing prop as object with additional options as keys. Available options: - placeholder (String) - Sets custom table filter placeholder. - label (String) - Sets custom table filter label. - external (Boolean) - Disables automatic filtering inside component. - lazy (Boolean) - Set to true to trigger filter updates only on change event. - value (String) - Sets the filter text when it differs from the last `value` given to `tableFilter`, bound or set in code; any `value` but `undefined` counts (`null` releases it, only a string is applied). A rebuilt, hidden or re-shown filter with the same value keeps what the user typed. `external` changed in place counts at the next table refresh, not at the next page change detection. |
 | `tableFilterLabel` | `string` | `'Filter:'` | The element represents a caption for a component. |
 | `tableFilterPlaceholder` | `string` | `'type string...'` | Specifies a short hint that is visible in the search input. |
-| `tableFilterValue` | `string` | - | Value of table filter. Bind it two-way, `[(tableFilterValue)]`, to follow what the user types; setting it does not emit. |
-| `tableFootProps` | `ITableSectionProps` | `{}` | Properties to `TableFoot` component. |
-| `tableHeadProps` | `ITableSectionProps` | `{}` | Properties to `CTableHead` component. |
-| `tableProps` | `ITable` | `{}` | Properties to `CTable` component. |
+| `tableFilterValue` | `string \| null` | - | Value of table filter. Bind it two-way, `[(tableFilterValue)]`, to follow what the user types; setting it does not emit. |
+| `tableFootProps` | `ITableSectionProps` | `{}` | Properties to `TableFoot` component. An option changed in place shows at the next table refresh, not at the next page change detection; pass a new object. |
+| `tableHeadProps` | `ITableSectionProps` | `{}` | Properties to `CTableHead` component. An option changed in place shows at the next table refresh, not at the next page change detection; pass a new object. |
+| `tableProps` | `ITable` | `{}` | Properties to `CTable` component. `stripedColumns` since 5.7.45; it counts cells, so stripes in group headers with `colspan` do not follow the columns. An option changed in place shows at the next table refresh, not at the next page change detection; pass a new object. |
 
 ### Events
 
@@ -10651,12 +10706,22 @@ mirrored when using CoreUI in RTL.
 ### Reference element
 - Use `cTooltipRef` to position the tooltip on reference element. <span class="badge badge-sm bg-info">5.1.0+</span>
 
+### Delay
+- Use `cTooltipDelay` to set the delay in milliseconds. `show` runs before the tooltip appears (150 by default), `hide` runs after its trigger ends (0 by default). A number sets both, an object sets one or both. <span class="badge badge-sm bg-info">~5.7.45</span>
+- Hover or focus started again within `hide` keeps the tooltip; a click there starts `hide` again, like a click on a shown tooltip. A trigger ended within `show` drops the tooltip at once.
+- `hide` applies to triggers only: <kbd>Escape</kbd>, `cTooltipVisible` set to `false` and a reference element leaving the viewport do not wait.
+- `cTooltipVisible` turns `true` as the trigger starts and `false` as the tooltip starts to hide. Within `hide` it is still `true`, so setting `true` there does not keep the tooltip.
+- Destroyed within `hide`, the tooltip does not report `false`, as when destroyed while shown: reset a bound `cTooltipVisible` if the element comes back.
+
+### Animation
+- Use `[cTooltipAnimation]="false"` to show and hide the tooltip without fading. <span class="badge badge-sm bg-info">~5.7.45</span>
+
 ### Disabled elements
 Elements with the disabled attribute aren’t interactive, meaning users cannot focus, hover, or click them to trigger a tooltip (or popover).
 As a workaround, you’ll want to trigger the tooltip from a wrapper `div` or `span`, ideally made keyboard-focusable using `tabindex="0"`.
 
 ## Usage
-A shown tooltip can be dismissed by pressing the <kbd>Escape</kbd> key, helping satisfy the [WCAG 1.4.13 "Content on Hover or Focus"](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html) success criterion.
+A shown tooltip can be dismissed by pressing the <kbd>Escape</kbd> key, helping satisfy the [WCAG 1.4.13 "Content on Hover or Focus"](https://www.w3.org/WAI/WCAG21/Understanding/content-on-hover-or-focus.html) success criterion. Pressed before the tooltip appears, the key drops it and reaches the page; earlier versions swallowed it. <span class="badge badge-sm bg-info">~5.7.45</span>
 
 ## API reference
 
@@ -10683,6 +10748,8 @@ import { TooltipDirective } from '@coreui/angular'
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `cTooltip` | `string \| TemplateRef<any>` | `undefined` | Content of tooltip |
+| `cTooltipAnimation` | `boolean` | `true` | Fades the tooltip in and out. |
+| `cTooltipDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the tooltip appears, `hide` after its trigger ends. A number sets both. |
 | `cTooltipOptions` | `Partial<Options>` | `{}` | Optional popper Options object, takes precedence over cTooltipPlacement prop |
 | `cTooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Describes the placement of your component after Popper.js has applied all the modifiers that may have flipped or altered the originally provided placement property. |
 | `cTooltipRef` | `ElementRefDirective` | `undefined` | ElementRefDirective for positioning the tooltip on reference element |

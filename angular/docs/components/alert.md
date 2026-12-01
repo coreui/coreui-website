@@ -20,7 +20,7 @@ To remove an alert from the DOM, you can use `*ngIf` directive.
 
 ### Custom template
 
-Use `alertButtonCloseTemplate` to customize close button.
+Use `alertButtonCloseTemplate` to customize close button. `ariaCloseLabel` names only the default button: set `aria-label` on your own.
 
 ### Icons
 

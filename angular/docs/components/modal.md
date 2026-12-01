@@ -38,7 +38,7 @@ Centered scrollable
 ### Tooltips and popovers
 
 `cTooltip` and `cPopover` can be placed within modals as needed. When modals are closed, any tooltips and popovers within are also automatically dismissed.
-A tooltip or popover shown inside a dialog is dismissed on its own: the first <kbd>Escape</kbd> closes the popover and a subsequent one closes the dialog.
+A tooltip or popover shown inside a dialog is dismissed on its own: the first <kbd>Escape</kbd> closes the popover and a subsequent one closes the dialog. Pressed before the tooltip or popover appears, <kbd>Escape</kbd> closes the dialog; earlier versions kept it open. <span class="badge badge-sm bg-info">~5.7.45</span>
 
 ### Toggle between modals
 
@@ -46,7 +46,7 @@ Toggle between multiple modals with `cModalToggle` values juggling. __Please not
 
 ### Optional sizes
 
-Modals have three optional sizes, available via modifier props be placed on a `c-modal`. These sizes kick in at certain breakpoints to avoid horizontal scrollbars on narrower viewports.
+Modals have four optional sizes, available via modifier props be placed on a `c-modal`. These sizes kick in at certain breakpoints to avoid horizontal scrollbars on narrower viewports.
 
 | Size | Property value | Modal max-width |
 | ---- | ----------- | ---- |
@@ -54,6 +54,7 @@ Modals have three optional sizes, available via modifier props be placed on a `c
 | Default | _none_ | `500px` |
 | Large | `lg` | `800px` |
 | Extra Large | `xl` | `1140px` |
+| Extra Extra Large <span class="badge bg-info badge-sm">~5.7.45</span> | `xxl` | `1320px` |
 
 ### Fullscreen Modal
 
@@ -113,7 +114,7 @@ import { ModalComponent } from '@coreui/angular'
 | `portal` | `boolean` | `false` | Generates modal using a portal |
 | `role` | `string` | `'dialog'` | Default role for modal |
 | `scrollable` | `boolean` | `false` | Create a scrollable modal that allows scrolling the modal body. |
-| `size` | `'sm' \| 'lg' \| 'xl'` | `undefined` | Size the component small, large, or extra large. |
+| `size` | `'sm' \| 'lg' \| 'xl' \| 'xxl'` | `undefined` | Size the component small, large, extra large, or extra extra large. |
 | `transition` | `boolean` | `true` | Remove animation to create a modal that simply appears rather than fades in to view. |
 | `visible` | `boolean` | `false` | Toggle the visibility of modal component. |
 

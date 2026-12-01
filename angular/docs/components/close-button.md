@@ -5,16 +5,20 @@
 ## Examples
 
 ### Basic
-Provide an option to dismiss or close a component with `cCloseButton`. Default styling is limited, but highly customizable. Modify the Sass variables to replace the default background-image.
+Provide an option to dismiss or close a component with `cButtonClose`. Default styling is limited, but highly customizable. Modify the Sass variables to replace the default background-image.
 
 ### Disabled
 Disabled close buttons change their `opacity`. We've also applied `pointer-events: none` and `user-select: none` to preventing hover and active states from triggering.
 
 ### White variant
-Change the default `cCloseButton` to be white with the `white` boolean property.
+Change the default `cButtonClose` to be white with the `white` boolean property.
 
 ### Sizing
 Provide default, `lg` and `sm` size.
+
+## Accessibility
+
+<span class="badge bg-info badge-sm">~5.7.45</span> The button is named `Close`. Set `aria-label` to name it in the language of the page, as an attribute or a binding (`[aria-label]`, `[attr.aria-label]`). A binding to `null` or an empty string removes the default. A `title` or text inside the button does not replace it: repeat that text in `aria-label`. Earlier versions set no name.
 
 ## API reference
 

@@ -33,7 +33,7 @@ Disable the slider to prevent user interaction.
 Angular Range Slider component has implicit values for `min` and `max` — `0` and `100`, respectively. You may specify new values for those using the `min` and `max` attributes.
 
 ## Steps
-Range Slider inputs automatically "snap" to whole numbers. To modify this behavior, set a `step` value.
+Range Slider inputs automatically "snap" to whole numbers. To modify this behavior, set a `step` value. Steps count from `min`, the last one may come before `max`.
 In the example below:
 - we increase the number of steps by specifying `step="0.25"`
 - we decrease the number of steps by specifying `step="5"`
@@ -48,7 +48,7 @@ Add labels to specific points on the slider for better context. If you provide a
 Labels can be configured as an array of strings or objects. When using objects, you can specify additional properties like `value`, `label`, `class`, and `style`.
 
 ### Clickable labels
-By default, users can click on labels to set the slider to specific values. You can disable this feature by setting `clickableLabels` to `false`.
+By default, users can click on labels to set the slider to specific values. A text label selects the step nearest to its place. You can disable this feature by setting `clickableLabels` to `false`.
 
 ## Tooltips
 By default, tooltips display the current value of each handle. You can disable tooltips by setting `tooltips` to `false`.
@@ -65,7 +65,7 @@ If you set `track` to `false`, the slider's track will not display any fill. Onl
 
 ## Forms
 
-Angular handles user input through reactive and template-driven forms. CoreUI Range Slider supports both approaches.
+Angular handles user input through reactive and template-driven forms. CoreUI Range Slider supports both approaches. A form control reset to `null` keeps the handles: one goes to `min`, more spread over the steps from `min` to `max`.
 
 ### Reactive
 
@@ -231,18 +231,18 @@ import { RangeSliderComponent } from '@coreui/angular-pro'
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `ariaLabels` | `string[]` | - | Accessible labels (`aria-label`) for the slider handles, one per thumb, applied only to multi-thumb sliders to distinguish otherwise identically-announced handles. When omitted, two-thumb sliders default to `"Minimum value"` / `"Maximum value"` and sliders with more thumbs to `"Value {n}"`. |
-| `clickableLabels` | `boolean` | `true` | Enable or disable clickable labels in the Angular Range Slider. When set to `true`, users can click on labels to adjust the slider's value directly, enhancing interactivity and user experience. |
+| `clickableLabels` | `boolean` | `true` | Enable or disable clickable labels in the Angular Range Slider. When set to `true`, users can click on labels to adjust the slider's value directly, enhancing interactivity and user experience. A text label selects the step nearest to its place. |
 | `disabled` | `boolean` | `false` | Control the interactive state of the Angular Range Slider with the `disabled` prop. Setting it to `true` will disable all slider functionalities, preventing user interaction and visually indicating a non-interactive state. |
 | `distance` | `number` | `0` | Define the minimum distance between slider handles using the `distance` prop in the Angular Range Slider. This ensures that the handles maintain a specified separation, preventing overlap and maintaining clear value distinctions. |
 | `labels` | `Label[]` | `[]` | Add descriptive labels to your Angular Range Slider by providing an array of `labels`. These labels enhance the slider's usability by clearly indicating key values and providing contextual information to users. |
 | `max` | `number` | `100` | Specify the maximum value for the Angular Range Slider with the `max` prop. This determines the upper limit of the slider's range, enabling precise control over the highest selectable value. |
 | `min` | `number` | `0` | Set the minimum value for the Angular Range Slider using the `min` prop. This defines the lower bound of the slider's range, allowing you to control the starting point of user selection. |
 | `role` | `string` | `'slider'` | Default role for c-range-slider. |
-| `step` | `number` | `1` | Control the granularity of the Angular Range Slider by setting the `step` prop. This defines the increment intervals between selectable values, allowing for precise adjustments based on your application's requirements. |
+| `step` | `number` | `1` | Control the granularity of the Angular Range Slider by setting the `step` prop. This defines the increment intervals between selectable values, allowing for precise adjustments based on your application's requirements. Steps count from `min`, the last one may come before `max`. |
 | `tooltips` | `boolean` | `true` | Toggle the visibility of tooltips in the Angular Range Slider with the `tooltips` prop. When enabled, tooltips display the current value of the slider handles, providing real-time feedback to users. |
 | `tooltipsFormat` | `object` | - | Customize the display format of tooltips in the Angular Range Slider using the `tooltipsFormat` function. This allows you to format the tooltip values according to your specific requirements, enhancing the clarity and presentation of information. |
 | `track` | `boolean \| 'fill'` | `'fill'` | Controls the visual representation of the slider's track. When set to `'fill'`, the track is dynamically filled based on the slider's value(s). Setting it to `false` disables the filled track. |
-| `value` | `number \| number[]` | `[]` | Set the current value(s) of the Angular Range Slider using the `value` prop. Whether you're using a single value or an array for multi-handle sliders, this prop controls the slider's position and ensures it reflects the desired state. |
+| `value` | `number \| number[]` | `[]` | Set the current value(s) of the Angular Range Slider using the `value` prop. Whether you're using a single value or an array for multi-handle sliders, this prop controls the slider's position and ensures it reflects the desired state. A form control reset to `null` keeps the handles: one goes to `min`, more spread over the steps from `min` to `max`. |
 | `vertical` | `boolean` | `false` | Orient the Angular Range Slider vertically by setting the `vertical` prop to `true`. This changes the slider's layout from horizontal to vertical, providing a different aesthetic and fitting various UI designs. |
 
 ### Events

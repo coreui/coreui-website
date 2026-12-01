@@ -98,6 +98,8 @@ Pass an `ng-template` with `cTemplateId="multiSelectHeaderTemplate"` to fully cu
 
 The template context carries a `state` object (`selected`, `total`, `filtered`, `filteredSelected`) and an `actions` object (`selectAll`, `deselectAll`, `selectFiltered`, `deselectFiltered`) with the component's selection methods, so you can wire your own controls. It re-renders on every selection change and search filter, so labels and `disabled` states stay up to date.
 
+Keys pressed in a header control no longer reach the options. <kbd>Escape</kbd> closes the list, <kbd>Enter</kbd> in an `input` does not submit a form, and on a control that is not a field the dropdown still prevents the default action of the arrows, <kbd>Home</kbd>, <kbd>End</kbd>, the page keys and <kbd>Space</kbd>. A clicked field that takes typing or a `select` keeps the focus; any other clicked control, also a radio button checked with an arrow key, hands it back to the search field, without search to the control. A control can close the list by setting `visible` to `false`; the focus returns to the search field or the control. Do not disable or remove the focused field: the list closes or loses the focus. <span class="badge bg-info badge-sm">~5.7.45</span> Earlier versions passed the keys to the options, took the focus from every clicked control and reopened a list closed from the header.
+
 ## Single selection
 
 Set the `multiple` boolean property to `false` and allow select only one element.
@@ -138,6 +140,23 @@ To use `multiSelectOptionTemplate` template you have to:
 - `import {SharedModule} from '@coreui/angular'`;
 - pass it as a string to `[cTemplateId]` directive
 
+Keyboard navigation reads `disabled` from `options`. Set it there and bind it in the template (`[disabled]="option.disabled"`), as below.
+
+## Bound state
+
+- <span class="badge bg-info badge-sm">~5.7.45</span> `valueChange`, `searchValueChange`, `visibleChange` and an option's `selectedChange` report every change. A user change is reported at once. A change made by your code is reported once, after the render and after `afterNextRender` callbacks. This covers inputs, setters, `visible.set()`, `multiple`, `resetSelectionOnOptionsChange`, disabling and form writes. Several writes in one turn give one event. A state that ends where it started gives none. The start selection is reported; an empty start is not.
+- <span class="badge bg-info badge-sm">~5.7.45</span> Earlier versions delayed `valueChange` and `visibleChange` by 100 ms and reported an empty start as `[]`. `searchValueChange` from code and `selectedChange` came at once.
+- <span class="badge bg-info badge-sm">~5.7.45</span> An option stays silent until it is rendered. The start selection comes through `valueChange`. With `ngModel`, options report the start value too.
+- <span class="badge bg-info badge-sm">~5.7.45</span> `searchValue` treats `null` and `undefined` as empty text. `options` ignores them. Bind `[]` to remove the bound options. Options created by the user stay until `removeAllUserOptions()`.
+- <span class="badge bg-info badge-sm">~5.7.45</span> Changing `multiple` keeps the selection. Turning it off keeps the first value. A changed value goes to the form control and marks it dirty.
+- Under zone.js with `fixture.detectChanges()`, call it once more to render what a handler writes. `fixture.autoDetectChanges()` needs nothing extra.
+
+## Dropdown visibility
+
+Bind `[(visible)]` to open and close the list from code. `visibleChange` reports every change. User actions are reported at once: a click, a key, <kbd>Escape</kbd>, a click outside, a selection in single mode, <kbd>Tab</kbd> out of the control, or focus leaving it (without `virtualScroller`). Changes made by your code are reported after the render: the `visible` input, `visible.set()` and disabling. <span class="badge bg-info badge-sm">~5.7.45</span> Disabling closes the list. While disabled, a bound `true` keeps it closed and emits `visibleChange(false)`.
+
+To refuse an opening, bind `[visible]` one way and call `visible.set(false)` in the `(visibleChange)` handler. Writing `false` back to the bound value does not work, because the binding did not change. With `[(visible)]` the list opens again on the next change detection.
+
 ## Forms
 
 CoreUI MultiSelect component works with native html form method as is.
@@ -148,9 +167,30 @@ CoreUI MultiSelect supports both approaches.
 If no `value` prop is included for `c-multi-select-option`, the value defaults to the text contained inside the
 element.
 
+<span class="badge bg-info badge-sm">~5.7.45</span> With a form control (`ngModel`, `formControl`, `formControlName`, `formField`), the form sets the selection. Use the form model and `setValue`, `patchValue` or `reset`. The `value` input, an option's `selected` input and `resetSelectionOnOptionsChange` are ignored then. In development mode, setting one of them logs a warning in the console. A form write keeps the control pristine and is reported through `valueChange` after the render. A value without a matching option stays in the form.
+
 ### Reactive
 
 ### Template-driven
+
+## Accessibility
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> | Opens the list. Selects or deselects an option or a selectable group. With `allowCreateOptions`, creates an option from the search text. |
+| <kbd>Space</kbd> | Opens the list on a control without search. Selects or deselects an option or a selectable group. |
+| <kbd>Arrow&nbsp;Down</kbd> | Opens the list or focuses the active option. At the end of the search text, also focuses the first option; with <kbd>Alt</kbd>, only opens. In the list, focuses the next option. |
+| <kbd>Arrow&nbsp;Up</kbd> | On a control button, opens the list or focuses the active option. On select all or a control without search, focuses the active option of the open list. In the list, focuses the previous option. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Focuses the first or last option. With `virtualScroller`, the first or last rendered one. |
+| <kbd>Page&nbsp;Up</kbd> / <kbd>Page&nbsp;Down</kbd> | Moves focus up to ten options up or down. |
+| Letters | In the search field, filters and opens the list. In the list, focuses the next matching option (not with `virtualScroller`). |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move focus through the control and the open list. From an option, <kbd>Tab</kbd> moves to the next selectable group label, or leaves the control and closes the list. |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd> | In an empty search field, deselects the last option. |
+| <kbd>Escape</kbd> | Closes the list, clears the search text and focuses the control. |
+
+The options are one Tab stop: the arrow keys move between them. Select all, header controls and selectable group labels are Tab stops of their own. Header controls keep their keys, see [Custom dropdown header](#custom-dropdown-header). <span class="badge bg-info badge-sm">~5.7.45</span> Earlier versions kept <kbd>Tab</kbd> inside the open list. Disabled options and options hidden by the search are skipped. On a selectable group label, arrows, <kbd>Home</kbd> and <kbd>End</kbd> move within the group, see [Selectable groups](#selectable-groups). <kbd>Escape</kbd> is handled before template content and ignores `defaultPrevented`. While the list is open, it calls `preventDefault()`, so a surrounding modal or offcanvas stays open. A held key can still close them after the list closes.
 
 ## Customizing
 
@@ -450,7 +490,7 @@ import { MultiSelectComponent } from '@coreui/angular-pro'
 | `ariaIndicatorLabel` | `string` | `'Toggle visibility of options menu'` | Sets the accessible label (`aria-label`) for the indicator button that toggles the options menu. This label is read by screen readers. |
 | `ariaSearchLabel` | `string` | `'Search options'` | Sets the accessible label (`aria-label`) for the search input. This label is read by screen readers. |
 | `ariaTagDeleteLabel` | `string` | `'Remove'` | Sets the prefix of the accessible label (`aria-label`) for a tag delete button. The option label is appended to it. |
-| `cleaner` | `boolean \| 'active'` | `true` | Enables selection cleaner element |
+| `cleaner` | `boolean \| 'active'` | `true` | Button that clears the selection. Shown when something is selected and the control is enabled. Works while the list is open, with `'active'` also while it is closed. Clearing neither opens nor closes the list. |
 | `clearSearchOnSelect` | `boolean` | `false` | Clear current search on selecting an item |
 | `deselectAllLabel` | `string` | `'Deselect all'` | Sets the select all button label shown once everything is selected. The button is a toggle: it shows `selectAllLabel` and selects all options, then shows `deselectAllLabel` and deselects them. |
 | `deselectFilteredLabel` | `string` | `'Deselect filtered'` | Sets the deselect filtered button label, used with `selectAllMode="filtered"`. |
@@ -459,18 +499,18 @@ import { MultiSelectComponent } from '@coreui/angular-pro'
 | `itemMinWidth` | `number` | `196` | Min width of the options list (in pixels). |
 | `itemSize` | `number` | `40` | The size of the option item in the list (in pixels). |
 | `loading` | `boolean` | `false` | Add loading spinner and reduced opacity. |
-| `multiple` | `boolean` | `false` | Specifies that multiple options can be selected at once |
-| `options` | `IOption[]` | `[]` | List of option elements |
+| `multiple` | `boolean` | `false` | Specifies that multiple options can be selected at once. A change after the start keeps the selection, and switching to a single selection keeps the first selected value. With a selection, the change is reported through `valueChange` after the render (an array when turned on, the first value when turned off) and the value is written to a form control; a `value` bound in the same pass is reported instead. |
+| `options` | `IOption[] \| null` | `[]` | List of option elements |
 | `optionsGroupsSelectable` | `boolean` | `false` | With `multiple` and `optionsGroupsStyle="checkbox"`, makes each options group label a toggle that selects or deselects the group's enabled options matching the search, with a tri-state checkbox indicator (`none` / `all` / `indeterminate`) reflecting their selection. |
 | `optionsGroupsStyle` | `'checkbox' \| 'text'` | `'checkbox'` | Sets the options group label style when `optionsGroupsSelectable` is enabled: `'checkbox'` makes the label a toggle with a tri-state indicator, `'text'` keeps it a plain, non-interactive label. |
 | `optionsMaxHeight` | `string \| number` | `'auto'` | Sets maxHeight of options list in px |
 | `optionsStyle` | `'checkbox' \| 'text'` | `'checkbox'` | Sets option style |
 | `placeholder` | `string` | `'Select...'` | Specifies a short hint that is visible in the search input |
 | `popperOptions` | `Partial<Options>` | `defaultPopperOptions` | Optional popper Options object |
-| `resetSelectionOnOptionsChange` | `boolean` | `false` | Resets selection when options are changed When set to true, any previously selected options will be reset whenever the options list undergoes a change. This ensures that outdated selections are not retained when new options are provided. |
+| `resetSelectionOnOptionsChange` | `boolean` | `false` | Resets selection when options are changed When set to true, previously selected options will be deselected whenever the options list undergoes a change, and the search text is cleared. This ensures that outdated selections are not retained when new options are provided. Disabled options stay selected, and so does a new `value` bound in the same pass as new `options` or new projected options. Has no effect with `search="external"`, and with a form control on the multi-select (`ngModel`, `formControl`, `formControlName`, `formField`); the form sets the value, and dev mode logs a warning. |
 | `search` | `boolean \| SearchFn \| 'external'` | `true` | Enables search input element |
 | `searchNoResultsLabel` | `string` | `'No results found'` | Sets the label for no results when filtering |
-| `searchValue` | `string` | `''` | Sets initial search string |
+| `searchValue` | `string \| null` | `''` | Sets the search string. A change of the binding sets the text and is reported through `searchValueChange` after the render. |
 | `selectAll` | `boolean` | `true` | Enables select all button |
 | `selectAllLabel` | `string` | `'Select all'` | Sets the select all button label |
 | `selectAllMode` | `'all' \| 'filtered'` | `'all'` | Determines what the select all button operates on: all options (`'all'`) or only the ones matched by the current search (`'filtered'`). |
@@ -482,19 +522,19 @@ import { MultiSelectComponent } from '@coreui/angular-pro'
 | `selectionTypeCounterTextPluralMap` | `IPluralMap` | `{ '=1': 'item selected', 'other': 'items selected' }` | Counter selection label plural map for I18nPluralPipe |
 | `size` | `'' \| 'sm' \| 'lg'` | - | Size the component small or large. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid, which also sets `aria-invalid="true"` on the search input when `search` is on, `undefined` none. |
-| `value` | `TValue \| TValue[]` | `== true,` | Initial value of multi-select |
+| `value` | `TValue \| TValue[] \| null` | `undefined` | Sets the selected value. A change of the binding selects the new value and is reported through `valueChange` after the render. Has no effect with a form control on the multi-select (`ngModel`, `formControl`, `formControlName`, `formField`); the form sets the value, and dev mode logs a warning. |
 | `virtualScroller` | `boolean` | `false` | Enable virtual scroller for options list. |
-| `visible` | `boolean` | `false` | Toggle the visibility of the dropdown select component. |
+| `visible` | `boolean` | `false` | Toggle the visibility of the dropdown select component. A change of the binding opens or closes the list and is reported through `visibleChange` after the render; while the multi-select is disabled the list stays closed and a bound `true` is answered with `visibleChange(false)`. |
 | `visibleItems` | `number` | `8` | Amount of visible options, if set - overwrites optionsMaxHeight |
 
 ### Events
 
 | Name | Description |
 | --- | --- |
-| `searchValueChange` | Emits searchValue string for external filtering |
+| `searchValueChange` | Emits the search text when it changes, for external filtering: at once when the user types or clears it, after the render, once, for a change made by the `searchValue` input or setter. |
 | `selectionLimitReached` | Emits the active `selectionLimit` when the user tries to select more options than allowed by it. |
-| `valueChange` | Emits valueChange |
-| `visibleChange` | Emits visibleChange |
+| `valueChange` | Emits the selected value when the selection changes: at once for a user action, after the render, once, for any other change (the `value` input or setter, an option's `selected`, `multiple`, `resetSelectionOnOptionsChange`, a form control). A selection set at the start is reported too, an empty start is not. |
+| `visibleChange` | Emits the open state of the list when it changes: at once for a user action, after the render, once, for any other change (the `visible` input, `visible.set()`, disabling, a search text set while the control has the focus). A bound `true` refused while disabled is answered with `false`. |
 
 ### c-multi-select-option
 _component_
@@ -511,7 +551,7 @@ import { MultiSelectOptionComponent } from '@coreui/angular-pro'
 | `label` | `string` | `undefined` | Option label |
 | `optionsStyle` | `'checkbox' \| 'text'` | `undefined` | Option style. When not set, follows the `optionsStyle` of the parent `c-multi-select` (`'checkbox'`). |
 | `role` | `string` | `'option'` | Role for the option element. |
-| `selected` | `boolean` | `false` | Option selected. |
+| `selected` | `boolean` | `false` | Option selected. After the option is rendered, a change is reported through `selectedChange` after the render. Has no effect with a form control on the multi-select (`ngModel`, `formControl`, `formControlName`, `formField`); the form sets the selection, and dev mode logs a warning. |
 | `text` | `string` | `undefined` | Option inner text |
 | `value` | `string \| number` | `undefined` | Option value. |
 
@@ -520,7 +560,7 @@ import { MultiSelectOptionComponent } from '@coreui/angular-pro'
 | Name | Description |
 | --- | --- |
 | `focusChange` | Emits the option when it gains focus. |
-| `selectedChange` | Emits option selected change |
+| `selectedChange` | Emits the option selected state when it changes after the option is rendered: at once for a user action, after the render, once, for any other change, its own `selected` input or setter included. |
 
 ### c-multi-select-optgroup
 _component_
