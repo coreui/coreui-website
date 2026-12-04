@@ -5,6 +5,9 @@
 Drag an event to move it; drag its top or bottom edge to resize. Both
 operations snap to the `snap` step (default `15` minutes), render a live
 preview, and can be abandoned with <kbd>Escape</kbd> before release.
+An edge the view cuts off (the event continues past the visible day, hours
+or timeline window) has no handle; resize it where that edge is visible, or
+change its time in the edit dialog.
 
 ```html
 import { CScheduler } from '@coreui/react-scheduler'
@@ -41,6 +44,20 @@ export const SchedulerDndExample = () => {
   )
 }
 ```
+
+## Scrolling at the edges
+
+While you move or resize an event or select a range, holding the pointer
+within 50 px of an edge scrolls that way, faster the closer the pointer is to
+the edge, up to 300 px per second. An edge scrolls only once the pointer has
+moved towards it, so a drag that starts inside the zone waits until you head
+for the edge. The edge can belong to the scheduler's scroll area, a scrolling
+container around it or the page: the one nearest the pointer scrolls, and one
+that can go no further leaves it to the next. The preview stays under the
+pointer while the content moves, also when you scroll with the wheel, and the
+drop lands where the preview shows. Releasing, <kbd>Escape</kbd> or leaving
+the zone stops the scrolling. Pressing an event or a slot with the pointer
+cancels a keyboard grab in progress.
 
 ## Touch
 

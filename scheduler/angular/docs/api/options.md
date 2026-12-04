@@ -45,6 +45,12 @@
 | `selectionChange` | `selection` | Click selection changes. |
 | `viewChange` | `view` | View switch (toolbar, more-link jumps, `setView()`). With a controlled `view` the scheduler switches once the new view comes back. |
 
+## Templates
+
+| Template | Context | Renders |
+| --- | --- | --- |
+| `<ng-template cSchedulerSlot="eventForm">` | `{ allDay, event, labels, recurring, setValues, values }` | Your own fields in the [edit dialog](https://coreui.io/scheduler/angular/docs/customization/edit-dialog/). Import `SchedulerSlotDirective`. |
+
 ## Component instance API
 
 Grab the component with `viewChild` for the imperative surface:

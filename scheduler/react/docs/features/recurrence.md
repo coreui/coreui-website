@@ -49,7 +49,8 @@ durations stay real elapsed time.
 ## Editing occurrences
 
 Clicking any event opens the edit dialog — title, start, end, color, and a
-repeat preset. For recurring events the dialog adds an **Applies to** scope
+repeat preset. [Edit dialog](https://coreui.io/scheduler/react/docs/customization/edit-dialog/) shows how to render
+your own fields in it. For recurring events the dialog adds an **Applies to** scope
 that governs how the edit lands:
 
 | Scope | Effect of a move/resize/delete |

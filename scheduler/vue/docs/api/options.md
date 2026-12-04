@@ -46,6 +46,12 @@
 | `viewChange` | `view` | View switch (toolbar, more-link jumps, `setView()`). With a controlled `view` the scheduler switches once the new view comes back. |
 | `update:date`, `update:view` | `date`, `view` | Same moments as `dateChange` and `viewChange`, for `v-model`. |
 
+## Slots
+
+| Slot | Props | Renders |
+| --- | --- | --- |
+| `event-form` | `{ allDay, event, labels, recurring, setValues, values }` | Your own fields in the [edit dialog](https://coreui.io/scheduler/vue/docs/customization/edit-dialog/). |
+
 ## Template-ref API
 
 The component exposes the imperative surface (`CSchedulerRef`) on its

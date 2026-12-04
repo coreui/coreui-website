@@ -632,6 +632,9 @@ The resource label column width is the
 Drag an event to move it; drag its top or bottom edge to resize. Both
 operations snap to the `snap` step (default `15` minutes), render a live
 preview, and can be abandoned with <kbd>Escape</kbd> before release.
+An edge the view cuts off (the event continues past the visible day, hours
+or timeline window) has no handle; resize it where that edge is visible, or
+change its time in the edit dialog.
 
 ```ts
 import { Component } from '@angular/core'
@@ -675,6 +678,20 @@ log = ''
   }
 }
 ```
+
+## Scrolling at the edges
+
+While you move or resize an event or select a range, holding the pointer
+within 50 px of an edge scrolls that way, faster the closer the pointer is to
+the edge, up to 300 px per second. An edge scrolls only once the pointer has
+moved towards it, so a drag that starts inside the zone waits until you head
+for the edge. The edge can belong to the scheduler's scroll area, a scrolling
+container around it or the page: the one nearest the pointer scrolls, and one
+that can go no further leaves it to the next. The preview stays under the
+pointer while the content moves, also when you scroll with the wheel, and the
+drop lands where the preview shows. Releasing, <kbd>Escape</kbd> or leaving
+the zone stops the scrolling. Pressing an event or a slot with the pointer
+cancels a keyboard grab in progress.
 
 ## Touch
 
@@ -881,7 +898,8 @@ durations stay real elapsed time.
 ## Editing occurrences
 
 Clicking any event opens the edit dialog — title, start, end, color, and a
-repeat preset. For recurring events the dialog adds an **Applies to** scope
+repeat preset. [Edit dialog](https://coreui.io/scheduler/angular/docs/customization/edit-dialog/) shows how to render
+your own fields in it. For recurring events the dialog adds an **Applies to** scope
 that governs how the edit lands:
 
 | Scope | Effect of a move/resize/delete |
@@ -1026,14 +1044,23 @@ contract, not an add-on.
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Slot grid | Move the roving slot focus (hour / day). |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Empty slot | Anchor a range selection; arrows extend it; <kbd>Enter</kbd> creates the event. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Event | Grab the event; arrows move it by `snap` / day; <kbd>Enter</kbd> confirms. |
-| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Event | Grab the end edge instead — arrows resize. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Event | Grab the end edge instead — arrows resize (event boxes in the time-grid and timeline views; all-day chips in the time grid are not resized). On an event split across days this grabs the end wherever it is shown and moves focus there; when the end lies outside the view (past the visible days, hours or window), nothing is grabbed and the scheduler announces it. |
 | <kbd>F2</kbd> | Event | Open the [edit dialog](https://coreui.io/scheduler/angular/docs/features/recurrence/#editing-occurrences) (title, times, color, repeat). |
 | <kbd>Escape</kbd> | Anywhere | Close the dialog, or cancel the active drag, selection or grab (pointer drags too). |
 | <kbd>Delete</kbd> / <kbd>Backspace</kbd> | Event | Delete the event (or occurrence, per the active scope). |
 
 In the month view the arrows move by ±1 day and ±1 week; in the timeline
 <kbd>←</kbd>/<kbd>→</kbd> move in time and <kbd>↑</kbd>/<kbd>↓</kbd> between
-resources.
+resources; with the end edge grabbed, <kbd>←</kbd>/<kbd>→</kbd> resize, all-day
+bars by whole days and never below one day.
+
+While an event is grabbed or a range is being selected, each arrow step scrolls the
+view just enough to keep what changes on screen: the preview of a moved event, the
+moved edge of a resized one, the moving end of a selection. The scheduler's own
+scroll area scrolls first, then any scrolling container around it, then the page.
+Arrows that do not apply to a resize (left and right in the time grid, up and down
+in the timeline) do nothing. <kbd>Escape</kbd> returns focus to the grabbed event,
+or to the slot the selection started from.
 
 The edit dialog is a native `<dialog>` opened with `showModal()`, so it renders
 in the top layer — above surrounding app chrome whatever its `z-index`, and
@@ -1049,6 +1076,10 @@ moving it ("moved to …"), resizing, creating, deleting, cancelling, and
 rejected drops when [overlap control](https://coreui.io/scheduler/angular/docs/features/overlap/) is on. Every
 message is localizable through the [labels](https://coreui.io/scheduler/angular/docs/customization/localization/)
 system.
+
+Each arrow step of a keyboard drag or selection is announced with the times the
+change would save, the resource in the timeline and resource views and the day in
+the month view, or with "Cannot go further" when the step hits a limit.
 
 ## Semantics
 
@@ -1143,6 +1174,167 @@ Every CSS variable above has a `$scheduler-*` Sass counterpart declared
   $scheduler-max-height: 50rem
 );
 ```
+
+
+---
+
+# Angular Scheduler Edit Dialog
+
+> Render your own fields in the edit dialog while the scheduler keeps the dialog, the recurring scope and the save.
+
+Clicking an event, or pressing <kbd>F2</kbd> on it, opens the edit dialog.
+By default it edits the title, start, end, color and repeat rule. You can
+render your own fields in their place. The dialog itself stays the same: its
+heading, focus handling, <kbd>Escape</kbd>, the **Applies to** select of a
+recurring event, and the Delete, Cancel and Save buttons.
+
+The example below books workshop jobs: the form edits only the start and a
+duration, and the end follows from them.
+
+```ts
+import { Component } from '@angular/core'
+import {
+  SchedulerComponent, SchedulerSlotDirective, type EventFormValues, type SchedulerEvent
+} from '@coreui/angular-scheduler'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const day = (offset: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7) + offset)
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+const minutesBetween = (start: string, end: string) => (new Date(end).getTime() - new Date(start).getTime()) / 60_000
+
+const addMinutes = (value: string, minutes: number) => {
+  const date = new Date(value)
+  date.setMinutes(date.getMinutes() + minutes)
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+@Component({
+  selector: 'docs-scheduler-edit-dialog-example',
+  imports: [SchedulerComponent, SchedulerSlotDirective],
+  template: `
+    <c-scheduler [dayStartHour]="7" [dayEndHour]="18" [events]="events">
+      <ng-template cSchedulerSlot="eventForm" let-event="event" let-labels="labels" let-setValues="setValues" let-values="values">
+        <label class="scheduler-dialog-field">
+          <span class="scheduler-dialog-label">{{ labels.startLabel }}</span>
+          <input
+            class="form-control form-control-sm"
+            required
+            type="datetime-local"
+            [value]="values.start"
+            (input)="setValues(moveStart($any($event.target).value, values, event))"
+          />
+        </label>
+        <label class="scheduler-dialog-field">
+          <span class="scheduler-dialog-label">Duration</span>
+          <select
+            class="form-select form-select-sm"
+            (change)="setValues({ end: addMinutes(values.start, +$any($event.target).value) })"
+          >
+            @for (minutes of durationsFor(duration(values, event)); track minutes) {
+              <option [selected]="minutes === duration(values, event)" [value]="minutes">{{ minutes }} min</option>
+            }
+          </select>
+        </label>
+      </ng-template>
+    </c-scheduler>
+  `
+})
+export class SchedulerEditDialogExample {
+  readonly addMinutes = addMinutes
+  readonly durations = [30, 60, 90, 120]
+  readonly events = [
+    {
+      id: 'service', title: 'Annual service', start: `${day(1)}T09:00`, end: `${day(1)}T10:30`
+    },
+    {
+      id: 'tyres', title: 'Tyre change', start: `${day(2)}T13:00`, end: `${day(2)}T13:30`, color: '#2eb85c'
+    }
+  ]
+
+  duration(values: EventFormValues, event: SchedulerEvent): number {
+    const measured = minutesBetween(values.start, values.end)
+    return measured > 0 ? measured : minutesBetween(event.start, event.end)
+  }
+
+  durationsFor(duration: number): number[] {
+    return this.durations.includes(duration) ? this.durations : [...this.durations.filter(minutes => minutes < duration), duration, ...this.durations.filter(minutes => minutes > duration)]
+  }
+
+  moveStart(start: string, values: EventFormValues, event: SchedulerEvent): Partial<EventFormValues> {
+    return start ? { start, end: addMinutes(start, this.duration(values, event)) } : { start }
+  }
+}
+```
+
+## Custom form
+
+Put an `<ng-template cSchedulerSlot="eventForm">` inside `<c-scheduler>` and
+
+and its context carries:
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `allDay` | `boolean` | Whether the edited occurrence is all-day. |
+| `event` | `SchedulerEvent` | The event being edited, without the changes made in the dialog. |
+| `labels` | `SchedulerLabels` | The labels of this scheduler, including your overrides. |
+| `recurring` | `boolean` | Whether the occurrence belongs to a recurring event. |
+| `setValues` | `(values) => void` | Merges the given keys into the dialog values. |
+| `values` | `EventFormValues` | The current dialog values (below). |
+
+```html
+<c-scheduler [events]="events">
+  <ng-template cSchedulerSlot="eventForm" let-labels="labels" let-setValues="setValues" let-values="values">
+    <label class="scheduler-dialog-field">
+      <span class="scheduler-dialog-label">{{ labels.startLabel }}</span>
+      <input
+        class="form-control form-control-sm"
+        type="datetime-local"
+        [value]="values.start"
+        (input)="setValues({ start: $any($event.target).value })"
+      />
+    </label>
+  </ng-template>
+</c-scheduler>
+```
+
+## Values
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `start` | `string` | Start as wall-clock time in the scheduler `timeZone` (`YYYY-MM-DDTHH:mm`), or a date (`YYYY-MM-DD`) for an all-day event. |
+| `end` | `string` | End, in the same form as `start`. |
+| `title` | `string \| undefined` | Event title. A blank title is saved as `undefined`. |
+| `color` | `string \| undefined` | Event color. |
+| `rrule` | `string \| undefined` | Repeat rule without the `RRULE:` prefix. An empty rule is saved as `undefined`. |
+| `meta` | `object \| undefined` | Your own data on the event. `setValues({ meta })` replaces the whole object, so spread `event.meta` to keep the rest. |
+
+## Saving
+
+Save writes the values over the event and keeps everything they do not carry,
+such as `id`, `resourceId`, `allDay` and `exdates`. An end at or before the
+start keeps the duration the event had. The change reaches `onEventChange`
+and `dataSource.persistEvents` like any other edit, and for a recurring event
+it applies to the scope chosen in the dialog.
+
+Cancel, Escape and a click on the backdrop discard the values. The next time
+the dialog opens, they start again from the event.
+
+## Validation
+
+Your fields sit inside the dialog's `<form>`, so the browser validates them
+before Save: `required`, `min`, `max`, `pattern` or `setCustomValidity()` on
+your inputs keep the dialog open until they are valid.
+
+## Focus and styling
+
+When the dialog opens, focus moves to the first element of your form that
+can take it, or to Cancel when there is none. Wrap a field in
+`.scheduler-dialog-field` with a `.scheduler-dialog-label` caption to match
+the spacing and typography of the built-in fields.
 
 
 ---
@@ -1245,9 +1437,14 @@ Messages support `{token}` interpolation. The full set with defaults:
 | `eventCancelled` | `Cancelled` |
 | `eventCreated` | `Created {title}, {date} {start} to {end}` |
 | `eventDeleted` | `{title} deleted` |
+| `eventEndGrabbed` | `{title} end grabbed. Use the arrow keys to resize, Enter to confirm, Escape to cancel` |
+| `eventEndOutsideView` | `The end of {title} is outside the view` |
 | `eventGrabbed` | `{title} grabbed. Use the arrow keys to move, Enter to confirm, Escape to cancel` |
 | `eventMoved` | `{title} moved to {date} {start}` |
 | `eventResized` | `{title} now lasts from {start} to {end}` |
+| `eventStep` | `{start} to {end}` |
+| `eventStepLimit` | `Cannot go further` |
+| `eventStepResource` | `{resource}, {start} to {end}` |
 | `eventUpdated` | `{title} updated` |
 | `loadFailed` | `Failed to load events` |
 | `month` | `Month` |
@@ -1324,6 +1521,12 @@ Messages support `{token}` interpolation. The full set with defaults:
 | `eventChange` | `{ action, event, occurrence, revert, scope }` | Create, move, resize, update, delete. |
 | `selectionChange` | `selection` | Click selection changes. |
 | `viewChange` | `view` | View switch (toolbar, more-link jumps, `setView()`). With a controlled `view` the scheduler switches once the new view comes back. |
+
+## Templates
+
+| Template | Context | Renders |
+| --- | --- | --- |
+| `<ng-template cSchedulerSlot="eventForm">` | `{ allDay, event, labels, recurring, setValues, values }` | Your own fields in the [edit dialog](https://coreui.io/scheduler/angular/docs/customization/edit-dialog/). Import `SchedulerSlotDirective`. |
 
 ## Component instance API
 

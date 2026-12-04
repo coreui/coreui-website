@@ -30,6 +30,7 @@
 | `resourceColumnWidth` | `number` | `160` | Column width when the resource view virtualizes. |
 | `resources` | `array` | `[]` | `{ id, label?, color? }` — columns of the resource view. |
 | `selectable` | `boolean` | `true` | Allow range-select creation and click selection. |
+| `slots` | `object` | — | `{ eventForm? }` — your own fields in the [edit dialog](https://coreui.io/scheduler/react/docs/customization/edit-dialog/). |
 | `snap` | `number` | `15` | Drag/resize/create step in minutes. |
 | `timeZone` | `string` | browser | IANA zone all wall-clock math happens in. |
 | `timelineDays` | `number` | `7` | Days covered by the timeline view. |

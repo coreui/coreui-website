@@ -1,5 +1,5 @@
 /*!
-* CoreUI PRO scheduler v0.2.0 (https://coreui.io)
+* CoreUI PRO scheduler v0.3.0 (https://coreui.io)
 * Copyright 2026 The CoreUI Team (https://github.com/orgs/coreui/people)
 * License (https://coreui.io/pro/license/)
 * Bundles rrule (BSD-3-Clause), temporal-polyfill, @tanstack/store and
@@ -53,7 +53,6 @@ function requireObjectLike(arg) {
 // ../../node_modules/temporal-polyfill/chunks/internal.js
 const invalidEntity = invalidEntity$1;
 const missingField = (fieldName) => `Missing ${fieldName}`;
-const noValidFields = (validFields) => "No valid fields: " + validFields.join();
 const invalidChoice = (fieldName, val, choiceMap) => invalidEntity$1(fieldName, val) + "; must be " + Object.keys(choiceMap).join();
 const forbiddenValueOf$1 = "Cannot use valueOf";
 const invalidCallingContext = "Invalid calling context";
@@ -63,7 +62,6 @@ const invalidCalendar = (calendarId) => invalidEntity$1("Calendar", calendarId);
 const exoticCalendarRequired = (calendarId, remedy) => `Unknown calendar ${calendarId}; might need ${remedy}`;
 const invalidTimeZone = (calendarId) => invalidEntity$1("TimeZone", calendarId);
 const failedParse = (s) => `Cannot parse: ${s}`;
-const invalidSubstring = (substring) => `Invalid substring: ${substring}`;
 const constrainToRange = constrainToRange$1;
 const isObjectLike = isObjectLike$1;
 function throwRangeError(message) {
@@ -82,10 +80,11 @@ function clampEntity(entityName, num, min, max, overflow, choices) {
 	const clamped = constrainToRange(num, min, max);
 	return overflow && num !== clamped && throwRangeError(((entityName, val, min, max, choices) => choices ? numberOutOfRange(entityName, choices[val], choices[min], choices[max]) : numberOutOfRange(entityName, val, min, max))(entityName, num, min, max, choices)), clamped;
 }
-function memoize(generator, MapClass = Map) {
+function memoize(generator, MapClass = Map, maxSize = 1e4) {
 	const map = new MapClass();
 	return (key, ...otherArgs) => {
 		if (map.has(key)) return map.get(key);
+		map.size >= maxSize && map.clear();
 		const val = generator(key, ...otherArgs);
 		return map.set(key, val), val;
 	};
@@ -139,13 +138,10 @@ function sortStrings(...strss) {
 	return [].concat(...strss).sort();
 }
 function createRegExp(meat) {
-	return new RegExp(`^${meat}$`, "i");
+	return new RegExp(`^${meat}$`);
 }
 function parseSubsecNano(fracStr) {
 	return parseInt(fracStr.padEnd(9, "0"));
-}
-function parseSign(s) {
-	return s && "+" !== s ? -1 : 1;
 }
 function parseInt0(s) {
 	return void 0 === s ? 0 : parseInt(s);
@@ -243,10 +239,8 @@ const bigNanoInSec = /*@__PURE__*/ BigInt(nanoInSec);
 const bigNanoInMinute = /*@__PURE__*/ BigInt(nanoInMinute);
 const bigNanoInHour = /*@__PURE__*/ BigInt(nanoInHour);
 const bigNanoInUtcDay = /*@__PURE__*/ BigInt(nanoInUtcDay);
-function divideBigNanoToExactNumber(bigNano, divisorNano) {
-	const days = Number(bigNano / bigNanoInUtcDay);
-	const timeNano = Number(bigNano % bigNanoInUtcDay);
-	return days * (nanoInUtcDay / divisorNano) + (Math.trunc(timeNano / divisorNano) + timeNano % divisorNano / divisorNano);
+function divideNanoToNumber(numerator, denominator) {
+	return Number((numerator << 256n) / denominator) / 2 ** 256;
 }
 const timeFieldNamesAsc = /*@__PURE__*/ unitNamesAsc.slice(0, 6);
 const timeGetters = /*@__PURE__*/ createPropGetters(timeFieldNamesAsc);
@@ -457,9 +451,6 @@ function validateIsoDateTimeFields(isoDateTime) {
 function validateIsoDateFields(isoInternals) {
 	return constrainIsoDateFields(isoInternals, 1), isoInternals;
 }
-function isIsoDateFieldsValid(isoDate) {
-	return allPropsEqual(calendarDateFieldNamesAsc, isoDate, constrainIsoDateFields(isoDate));
-}
 function constrainIsoDateFields(isoDate, overflow) {
 	const { year } = isoDate;
 	const month = clampProp(isoDate, "month", 1, 12, overflow);
@@ -470,16 +461,16 @@ function constrainIsoDateFields(isoDate, overflow) {
 	};
 }
 function computeCalendarDateFields(calendar, isoDate) {
-	return calendar ? calendar.de(isoDate) : isoDate;
+	return calendar ? calendar.ae(isoDate) : isoDate;
 }
 function computeCalendarMonthCodeParts(calendar, year, month) {
-	return calendar ? calendar.N(year, month) : computeIsoMonthCodeParts(month);
+	return calendar ? calendar.L(year, month) : computeIsoMonthCodeParts(month);
 }
 function computeCalendarEraFields(calendar, isoDate) {
 	return 0 === calendar ? computeGregoryEraFields(isoDate) : calendar && calendar.h?.(isoDate) || {};
 }
 function computeCalendarIsoFieldsFromParts(calendar, year, month, day) {
-	return calendar ? calendar.fe(year, month, day) : computeIsoFieldsFromParts(year, month, day);
+	return calendar ? calendar.de(year, month, day) : computeIsoFieldsFromParts(year, month, day);
 }
 function computeCalendarMonthsInYearForYear(calendar, year) {
 	return calendar ? calendar.j(year) : 12;
@@ -494,7 +485,7 @@ function computeCalendarMonthCode(calendar, isoDate) {
 }
 function computeCalendarInLeapYear(calendar, isoDate) {
 	const { year } = computeCalendarDateFields(calendar, isoDate);
-	return calendar ? calendar.q(year) : computeIsoInLeapYear(year);
+	return calendar ? calendar.p(year) : computeIsoInLeapYear(year);
 }
 function computeCalendarMonthsInYear(calendar, isoDate) {
 	const { year } = computeCalendarDateFields(calendar, isoDate);
@@ -618,7 +609,9 @@ const directionMap = {
 };
 function coerceRoundingIncInteger(options) {
 	const roundingInc = options.roundingIncrement;
-	return void 0 === roundingInc ? 1 : toIntegerWithTrunc(roundingInc, "roundingIncrement");
+	if (void 0 === roundingInc) return 1;
+	const integer = toIntegerWithTrunc(roundingInc, "roundingIncrement");
+	return (integer < 1 || integer > 10 ** 9) && throwRangeError(invalidEntity("roundingIncrement", integer)), integer;
 }
 function coerceFractionalSecondDigits(options) {
 	let subsecDigits = options.fractionalSecondDigits;
@@ -665,9 +658,9 @@ function normalizeOptionsOrString(options, optionName) {
 function validateRoundingInc(roundingInc, smallestUnit, allowManyLargeUnits, solarMode) {
 	const upUnitNano = solarMode ? nanoInUtcDay : unitNanoMap[smallestUnit + 1];
 	if (upUnitNano) {
-		const unitNano = unitNanoMap[smallestUnit];
-		upUnitNano % ((roundingInc = clampEntity("roundingIncrement", roundingInc, 1, upUnitNano / unitNano - (solarMode ? 0 : 1), 1)) * unitNano) && throwRangeError(invalidEntity("roundingIncrement", roundingInc));
-	} else roundingInc = clampEntity("roundingIncrement", roundingInc, 1, allowManyLargeUnits ? 10 ** 9 : 1, 1);
+		const incNano = roundingInc * unitNanoMap[smallestUnit];
+		(upUnitNano % incNano || !solarMode && incNano === upUnitNano) && throwRangeError(invalidEntity("roundingIncrement", roundingInc));
+	} else !allowManyLargeUnits && roundingInc > 1 && throwRangeError(invalidEntity("roundingIncrement", roundingInc));
 	return roundingInc;
 }
 function validateUnitRange(optionName, unit, minUnit, maxUnit) {
@@ -705,10 +698,9 @@ function combineDateAndTime(isoDate, time) {
 const epochNanoMax = /*@__PURE__*/ BigInt(1e8) * bigNanoInUtcDay;
 const epochNanoMin = /*@__PURE__*/ BigInt(-1e8) * bigNanoInUtcDay;
 const plainDateEpochNanoMin = epochNanoMin - bigNanoInUtcDay;
-const isoYearMonthIndexMin = -3261848;
 function checkIsoYearMonthInBounds(isoDate) {
 	const isoYearMonthIndex = 12 * isoDate.year + isoDate.month;
-	return (isoYearMonthIndex < isoYearMonthIndexMin || isoYearMonthIndex > 3309129) && throwRangeError("Out-of-bounds date"), isoDate;
+	return (isoYearMonthIndex < -3261848 || isoYearMonthIndex > 3309129) && throwRangeError("Out-of-bounds date"), isoDate;
 }
 function checkIsoDateInBounds(isoDate, allowPlainDateLowerEdge = 1) {
 	const epochNano = isoDateToEpochNano(isoDate);
@@ -727,33 +719,32 @@ function isoDateTimeAndOffsetToEpochNano(isoDateTime, offsetNano) {
 	return checkEpochNanoInBounds(isoDateToEpochNano(isoDateTime) + BigInt(timeFieldsToNano(isoDateTime) - offsetNano));
 }
 function roundNumberToInc(num, roundingInc, roundingMode) {
-	return roundWithMode(num / roundingInc, roundingMode) * roundingInc;
+	return roundWithMode(num / roundingInc, roundingMode) * roundingInc || 0;
 }
 function roundWithMode(num, roundingMode) {
 	return roundingModeFuncs[roundingMode](num);
 }
 function totalRelativeUnit(wholeValue, sign, endEpochNano, moveValueToEpochNano) {
-	const unitWindow = clampRelativeUnitValue(wholeValue, sign, moveValueToEpochNano, endEpochNano);
-	return interpolateRelativeUnitWindow(unitWindow, Number(endEpochNano - unitWindow.I) / Number(unitWindow.O - unitWindow.I));
+	const { me: startValue, _: epochNano0, ee: epochNano1 } = clampRelativeUnitValue(wholeValue, sign, moveValueToEpochNano, endEpochNano);
+	const windowNano = epochNano1 - epochNano0;
+	return windowNano ? divideNanoToNumber(BigInt(startValue) * windowNano + BigInt(sign) * (endEpochNano - epochNano0), windowNano) : startValue;
 }
 function roundRelativeUnitWindow(unitWindow, endEpochNano, roundingInc, roundingMode) {
-	return roundNumberToInc(interpolateRelativeUnitWindow(unitWindow, computeEpochNanoFrac(endEpochNano, unitWindow.I, unitWindow.O)), roundingInc, roundingMode);
+	const fraction = computeEpochNanoFrac(endEpochNano, unitWindow._, unitWindow.ee);
+	return roundNumberToInc(unitWindow.me + fraction * (unitWindow.qe - unitWindow.me), roundingInc, roundingMode);
 }
 function clampRelativeUnitValue(startValue, valueDelta, moveValueToEpochNano, epochNanoProgress) {
 	let unitWindow = computeRelativeUnitWindow(startValue, valueDelta, moveValueToEpochNano);
-	return ((epochNanoProgress, epochNano0, epochNano1, sign) => sign > 0 ? epochNano0 <= epochNanoProgress && epochNanoProgress <= epochNano1 : epochNano1 <= epochNanoProgress && epochNanoProgress <= epochNano0)(epochNanoProgress, unitWindow.I, unitWindow.O, Math.sign(valueDelta)) || (unitWindow = computeRelativeUnitWindow(startValue + valueDelta, valueDelta, moveValueToEpochNano)), unitWindow;
+	return ((epochNanoProgress, epochNano0, epochNano1, sign) => sign > 0 ? epochNano0 <= epochNanoProgress && epochNanoProgress <= epochNano1 : epochNano1 <= epochNanoProgress && epochNanoProgress <= epochNano0)(epochNanoProgress, unitWindow._, unitWindow.ee, Math.sign(valueDelta)) || (unitWindow = computeRelativeUnitWindow(startValue + valueDelta, valueDelta, moveValueToEpochNano)), unitWindow;
 }
 function computeRelativeUnitWindow(startValue, valueDelta, moveValueToEpochNano) {
 	const endValue = startValue + valueDelta;
 	return {
-		ve: startValue,
+		me: startValue,
 		qe: endValue,
-		I: moveValueToEpochNano(startValue),
-		O: moveValueToEpochNano(endValue)
+		_: moveValueToEpochNano(startValue),
+		ee: moveValueToEpochNano(endValue)
 	};
-}
-function interpolateRelativeUnitWindow(unitWindow, fraction) {
-	return unitWindow.ve + fraction * (unitWindow.qe - unitWindow.ve);
 }
 function computeEpochNanoFrac(epochNanoProgress, epochNano0, epochNano1) {
 	const denomBig = epochNano1 - epochNano0;
@@ -791,7 +782,7 @@ function roundZonedEpochSlotsToUnit(slots, smallestUnit, roundingInc, roundingMo
 }
 function computeZonedHoursInDay(slots) {
 	const [epochNano0, epochNano1] = computeZonedDayEpochInterval(slots);
-	return divideBigNanoToExactNumber(epochNano1 - epochNano0, nanoInHour);
+	return Number(epochNano1 - epochNano0) / nanoInHour;
 }
 function computeZonedStartOfDay(slots) {
 	const { timeZone, calendar } = slots;
@@ -813,8 +804,15 @@ function roundRelativeDuration(durationFields, endEpochNano, largestUnit, smalle
 		return durationFields;
 	})(roundedDurationFields, roundedEpochNano, largestUnit, Math.max(6, smallestUnit), sign, relativeOps)), roundedDurationFields;
 }
+function roundDayTimeDuration(durationFields, largestUnit, smallestUnit, roundingInc, roundingMode) {
+	const roundedBigNano = roundBigNanoToInc(durationDayTimeToBigNano(durationFields), computeBigNanoInc(smallestUnit, roundingInc), roundingMode);
+	return {
+		...durationFieldDefaults,
+		...nanoToDurationDayTimeFields(roundedBigNano, largestUnit)
+	};
+}
 function roundDayTimeDurationByInc(durationFields, nanoInc, roundingMode) {
-	const maxUnit = Math.min(getMaxDurationUnit(durationFields), 6);
+	const maxUnit = Math.max(Math.min(getMaxDurationUnit(durationFields), 6), 3);
 	return nanoToDurationDayTimeFields(roundBigNanoToInc(durationDayTimeToBigNano(durationFields), BigInt(nanoInc), roundingMode), maxUnit);
 }
 function roundZonedEpochToDay(slots, roundingMode) {
@@ -824,15 +822,23 @@ function roundZonedEpochToDay(slots, roundingMode) {
 function roundZonedEpochToTime(slots, smallestUnit, roundingInc, roundingMode) {
 	if (0 === smallestUnit && 1 === roundingInc) return slots.epochNanoseconds;
 	const isoDateTime = zonedEpochSlotsToIso(slots);
-	return getMatchingInstantFor(slots.timeZone, roundDateTimeToInc(isoDateTime, computeNanoInc(smallestUnit, roundingInc), roundingMode), isoDateTime.offsetNanoseconds, 2, 0, 1);
+	return getInstantPreferringOffset(slots.timeZone, roundDateTimeToUnit(isoDateTime, smallestUnit, roundingInc, roundingMode), isoDateTime.offsetNanoseconds);
 }
-function roundDateTimeToInc(isoDateTime, nanoInc, roundingMode) {
-	const [roundedTimeFields, dayDelta] = roundTimeToInc(isoDateTime, nanoInc, roundingMode);
+function roundDateTimeToUnit(isoDateTime, smallestUnit, roundingInc, roundingMode) {
+	return roundDateTimeToInc(isoDateTime, computeNanoInc(smallestUnit, roundingInc), roundingMode, unitNanoMap[smallestUnit + 1]);
+}
+function roundTimeToUnit(timeFields, smallestUnit, roundingInc, roundingMode) {
+	return roundTimeToInc(timeFields, computeNanoInc(smallestUnit, roundingInc), roundingMode, unitNanoMap[smallestUnit + 1]);
+}
+function roundDateTimeToInc(isoDateTime, nanoInc, roundingMode, spanNano) {
+	const [roundedTimeFields, dayDelta] = roundTimeToInc(isoDateTime, nanoInc, roundingMode, spanNano);
 	const roundedIsoDateTime = combineDateAndTime(moveDateByDays(isoDateTime, dayDelta), roundedTimeFields);
 	return checkIsoDateTimeInBounds(roundedIsoDateTime), roundedIsoDateTime;
 }
-function roundTimeToInc(timeFields, nanoInc, roundingMode) {
-	return nanoToTimeAndDay(roundNumberToInc(timeFieldsToNano(timeFields), nanoInc, roundingMode));
+function roundTimeToInc(timeFields, nanoInc, roundingMode, spanNano = nanoInUtcDay) {
+	const timeNano = timeFieldsToNano(timeFields);
+	const remainderNano = timeNano % spanNano;
+	return nanoToTimeAndDay(timeNano - remainderNano + roundNumberToInc(remainderNano, nanoInc, roundingMode));
 }
 function nudgeRelativeDuration(sign, durationFields, endEpochNano, _largestUnit, smallestUnit, roundingInc, roundingMode, relativeOps) {
 	const smallestUnitFieldName = durationFieldNamesAsc[smallestUnit];
@@ -846,11 +852,11 @@ function nudgeRelativeDuration(sign, durationFields, endEpochNano, _largestUnit,
 	const roundedVal = roundRelativeUnitWindow(nudgeWindow, endEpochNano, roundingInc, roundingMode);
 	return baseDurationFields[smallestUnitFieldName] = roundedVal, [
 		baseDurationFields,
-		roundedVal === nudgeWindow.qe ? nudgeWindow.O : nudgeWindow.I,
+		roundedVal === nudgeWindow.qe ? nudgeWindow.ee : nudgeWindow._,
 		roundedVal !== truncedVal
 	];
 }
-function nudgeZonedTimeDuration(sign, durationFields, endEpochNano, _largestUnit, smallestUnit, roundingInc, roundingMode, relativeOps) {
+function nudgeZonedTimeDuration(sign, durationFields, _endEpochNano, _largestUnit, smallestUnit, roundingInc, roundingMode, relativeOps) {
 	const timeNano = Number(durationTimeToBigNano(durationFields));
 	const nanoInc = computeNanoInc(smallestUnit, roundingInc);
 	let roundedTimeNano = roundNumberToInc(timeNano, nanoInc, roundingMode);
@@ -858,12 +864,17 @@ function nudgeZonedTimeDuration(sign, durationFields, endEpochNano, _largestUnit
 		...durationFields,
 		...durationTimeFieldDefaults
 	};
-	const dayWindow = clampRelativeUnitValue(dateDurationFields.days, sign, (days) => (dateDurationFields.days = days, moveRelativeMarkerToEpochNano(relativeOps, dateDurationFields)), endEpochNano);
-	const dayEpochNano0 = dayWindow.I;
-	const dayEpochNano1 = dayWindow.O;
-	const beyondDayNano = roundedTimeNano - Number(dayEpochNano1 - dayEpochNano0);
+	const dayEpochNano0 = relativeOps.V(dateDurationFields);
+	const dayEpochNano1 = relativeOps.V({
+		...dateDurationFields,
+		days: dateDurationFields.days + sign
+	});
+	const daySpanNano = Number(dayEpochNano1 - dayEpochNano0);
+	Math.sign(daySpanNano) !== sign && throwRangeError("Out-of-bounds TimeZone gap");
+	const beyondDayNano = roundedTimeNano - daySpanNano;
 	let dayDelta = 0;
-	beyondDayNano && Math.sign(beyondDayNano) !== sign ? endEpochNano = dayEpochNano0 + BigInt(roundedTimeNano) : (dayDelta += sign, roundedTimeNano = roundNumberToInc(beyondDayNano, nanoInc, roundingMode), endEpochNano = dayEpochNano1 + BigInt(roundedTimeNano));
+	let nudgedEpochNano;
+	beyondDayNano && Math.sign(beyondDayNano) !== sign ? nudgedEpochNano = dayEpochNano0 + BigInt(roundedTimeNano) : (dayDelta += sign, roundedTimeNano = roundNumberToInc(beyondDayNano, nanoInc, roundingMode), nudgedEpochNano = dayEpochNano1 + BigInt(roundedTimeNano));
 	const durationTimeFields = nanoToDurationTimeFields(roundedTimeNano);
 	return [
 		{
@@ -871,7 +882,7 @@ function nudgeZonedTimeDuration(sign, durationFields, endEpochNano, _largestUnit
 			...durationTimeFields,
 			days: durationFields.days + dayDelta
 		},
-		endEpochNano,
+		nudgedEpochNano,
 		Boolean(dayDelta)
 	];
 }
@@ -908,7 +919,7 @@ function roundBigNanoToInc(bigNano, bigNanoInc, roundingMode) {
 function roundBigNanoToDayOriginInc(bigNano, bigNanoInc, roundingMode) {
 	const [day, timeNano] = divModFloorBigInt(bigNano, bigNanoInUtcDay);
 	const dayOriginNano = day * bigNanoInUtcDay;
-	return dayOriginNano + roundBigNanoToIncWithTail(timeNano, bigNanoInc, roundingMode, (dayOriginNano / bigNanoInc + timeNano / bigNanoInc) % 2n);
+	return dayOriginNano + roundBigNanoToIncWithTail(timeNano, bigNanoInc, roundingMode, dayOriginNano / bigNanoInc + timeNano / bigNanoInc & 1n);
 }
 function roundBigNanoToIncWithTail(bigNano, bigNanoInc, roundingMode, quotientTail) {
 	const quotient = bigNano / bigNanoInc;
@@ -933,11 +944,14 @@ function _zonedEpochSlotsToIso(slots) {
 		offsetNanoseconds
 	};
 }
+function getInstantPreferringOffset(timeZone, isoDateTime, offsetNano) {
+	return getMatchingInstantFor(timeZone, isoDateTime, offsetNano, 2, 0);
+}
 function getMatchingInstantFor(timeZone, isoDateTime, offsetNano, offsetDisambig = 0, epochDisambig = 0, epochFuzzy, hasZ) {
-	if (void 0 !== offsetNano && 1 === offsetDisambig && (1 === offsetDisambig || hasZ)) return isoDateTimeAndOffsetToEpochNano(isoDateTime, offsetNano);
-	2 !== offsetDisambig && 0 !== offsetDisambig || checkIsoDateInBounds(isoDateTime, 0);
-	const possibleEpochNanos = timeZone.R(isoDateTime);
+	if (hasZ || void 0 !== offsetNano && 1 === offsetDisambig) return isoDateTimeAndOffsetToEpochNano(isoDateTime, offsetNano || 0);
+	const possibleEpochNanos = timeZone.N(isoDateTime);
 	if (void 0 !== offsetNano && 3 !== offsetDisambig) {
+		checkIsoDateInBounds(isoDateTime, 0);
 		const matchingEpochNano = ((possibleEpochNanos, isoDateTime, offsetNano, fuzzy) => {
 			const zonedEpochNano = isoDateTimeToEpochNano(isoDateTime);
 			fuzzy && (offsetNano = roundToMinute(offsetNano));
@@ -949,9 +963,9 @@ function getMatchingInstantFor(timeZone, isoDateTime, offsetNano, offsetDisambig
 		if (void 0 !== matchingEpochNano) return matchingEpochNano;
 		0 === offsetDisambig && throwRangeError("Invalid TimeZone offset");
 	}
-	return hasZ ? isoDateTimeToEpochNano(isoDateTime) : getSingleInstantFor(timeZone, isoDateTime, epochDisambig, possibleEpochNanos);
+	return getSingleInstantFor(timeZone, isoDateTime, epochDisambig, possibleEpochNanos);
 }
-function getSingleInstantFor(timeZone, isoDateTime, disambig = 0, possibleEpochNanos = timeZone.R(isoDateTime)) {
+function getSingleInstantFor(timeZone, isoDateTime, disambig = 0, possibleEpochNanos = timeZone.N(isoDateTime)) {
 	if (1 === possibleEpochNanos.length) return possibleEpochNanos[0];
 	if (1 === disambig && throwRangeError("Ambiguous offset"), possibleEpochNanos.length) return possibleEpochNanos[3 === disambig ? 1 : 0];
 	const zonedEpochNano = isoDateTimeToEpochNano(isoDateTime);
@@ -960,16 +974,17 @@ function getSingleInstantFor(timeZone, isoDateTime, disambig = 0, possibleEpochN
 		return ((gapNano) => (gapNano > nanoInUtcDay && throwRangeError("Out-of-bounds TimeZone gap"), gapNano))(timeZone.B(zonedEpochNano + bigNanoInUtcDay) - startOffsetNano);
 	})(timeZone, zonedEpochNano);
 	const shiftedIsoDateTime = epochNanoToIsoDateTime(zonedEpochNano + BigInt(gapNano * (2 === disambig ? -1 : 1)));
-	return (possibleEpochNanos = timeZone.R(shiftedIsoDateTime))[2 === disambig ? 0 : possibleEpochNanos.length - 1];
+	return (possibleEpochNanos = timeZone.N(shiftedIsoDateTime))[2 === disambig ? 0 : possibleEpochNanos.length - 1];
 }
 function getStartOfDayInstantFor(timeZone, isoDateTime) {
-	const possibleEpochNanos = timeZone.R(isoDateTime);
+	const possibleEpochNanos = timeZone.N(isoDateTime);
 	if (possibleEpochNanos.length) return possibleEpochNanos[0];
 	const zonedEpochNanoDayBefore = isoDateTimeToEpochNano(isoDateTime) - bigNanoInUtcDay;
 	return timeZone.C(zonedEpochNanoDayBefore, 1);
 }
 function moveYearMonth(calendar, isoDate, durationSlots, overflow = 0) {
-	computeDurationSign(durationSlots) && clampEntity("unit", getMaxDurationUnit(durationSlots), 8, 9, 1, durationFieldNamesAsc);
+	const subMonthUnit = getMaxDurationUnit(durationSlots, 7);
+	durationSlots[durationFieldNamesAsc[subMonthUnit]] && clampEntity("unit", subMonthUnit, 8, 9, 1, durationFieldNamesAsc);
 	return moveToStartOfMonth(calendar, moveDate(calendar, checkIsoDateInBounds(moveToStartOfMonth(calendar, isoDate)), durationSlots, overflow));
 }
 function moveZonedEpochSlots(slots, durationFields, overflow = 0) {
@@ -1020,7 +1035,7 @@ function moveDateByCalendarUnits(calendar, isoDate, years, months, overflow) {
 	let { year, month, day } = computeCalendarDateFields(calendar, isoDate);
 	if (years) {
 		const [monthCodeNumber, isLeapMonth] = computeCalendarMonthCodeParts(calendar, year, month);
-		year += years, month = resolveMonthInMovedYear(calendar, monthCodeNumber, isLeapMonth, calendar ? calendar.p(year) : void 0, overflow), month = clampEntity("month", month, 1, computeCalendarMonthsInYearForYear(calendar, year), overflow);
+		year += years, month = clampEntity("month", resolveMonthInMovedYear(calendar, year, monthCodeNumber, isLeapMonth, overflow), 1, computeCalendarMonthsInYearForYear(calendar, year), overflow);
 	}
 	if (months) {
 		const yearMonthParts = addCalendarMonths(calendar, year, month, months);
@@ -1029,12 +1044,14 @@ function moveDateByCalendarUnits(calendar, isoDate, years, months, overflow) {
 	return day = clampEntity("day", day, 1, computeCalendarDaysInMonthForYearMonth(calendar, year, month), overflow), computeCalendarIsoFieldsFromParts(calendar, year, month, day);
 }
 function addCalendarMonths(calendar, year, month, monthDelta) {
-	return calendar ? calendar.ae(year, month, monthDelta) : addIsoMonths(year, month, monthDelta);
+	return calendar ? calendar.ne(year, month, monthDelta) : addIsoMonths(year, month, monthDelta);
 }
-function resolveMonthInMovedYear(calendar, monthCodeNumber, isLeapMonth, targetLeapMonth, overflow) {
+function resolveMonthInMovedYear(calendar, year, monthCodeNumber, isLeapMonth, overflow) {
+	const targetLeapMonth = calendar ? calendar.q(year) : void 0;
 	if (isLeapMonth) {
 		const leapMonthMeta = calendar ? calendar.l : void 0;
-		return void 0 !== targetLeapMonth && (leapMonthMeta < 0 || targetLeapMonth === monthCodeNumber + 1) ? targetLeapMonth : (1 === overflow && throwRangeError(invalidLeapMonth), leapMonthMeta < 0 ? -leapMonthMeta : monthCodeNumber);
+		if (void 0 !== targetLeapMonth && (leapMonthMeta < 0 || targetLeapMonth === monthCodeNumber + 1)) return targetLeapMonth;
+		if (1 === overflow && throwRangeError(invalidLeapMonth), leapMonthMeta < 0) return -leapMonthMeta;
 	}
 	return monthCodeNumberToMonth(monthCodeNumber, 0, targetLeapMonth);
 }
@@ -1051,20 +1068,23 @@ function moveDateByDays(isoDate, days) {
 	return days ? epochDaysToIsoDate(isoDateToEpochDays(isoDate) + days) : isoDate;
 }
 function getCommonCalendar(a, b) {
-	return getCalendarSlotId(a) !== getCalendarSlotId(b) && throwRangeError("Mismatching Calendars"), a;
+	return checkCalendarIdsMatch(getCalendarSlotId(a), getCalendarSlotId(b)), a;
+}
+function checkCalendarIdsMatch(calendarId0, calendarId1) {
+	calendarId0 !== calendarId1 && throwRangeError(((calendarId0, calendarId1) => `Mismatching calendars: ${calendarId0} and ${calendarId1}`)(calendarId0, calendarId1));
 }
 function getCommonTimeZone(a, b) {
-	return a.m !== b.m && throwRangeError("Mismatching TimeZones"), a;
+	return a.m !== b.m && throwRangeError(`Mismatching time zones: ${a.id} and ${b.id}`), a;
 }
 function getZonedTimeZoneId(slots) {
 	return slots.timeZone.id;
 }
 function diffZonedDateTimesRounded(calendar, startZoned, endZoned, largestUnit, smallestUnit, roundingInc, roundingMode) {
 	return largestUnit < 6 ? diffEpochNanosRounded(startZoned.epochNanoseconds, endZoned.epochNanoseconds, largestUnit, smallestUnit, roundingInc, roundingMode) : ((calendar, startZoned, endZoned, largestUnit, smallestUnit, roundingInc, roundingMode) => {
+		const timeZone = getCommonTimeZone(startZoned.timeZone, endZoned.timeZone);
 		const endEpochNano = endZoned.epochNanoseconds;
 		if (endEpochNano === startZoned.epochNanoseconds) return durationFieldDefaults;
 		let durationFields;
-		const timeZone = getCommonTimeZone(startZoned.timeZone, endZoned.timeZone);
 		return durationFields = diffZonedEpochsExact(timeZone, calendar, startZoned, endZoned, largestUnit), durationFields = roundRelativeDuration(durationFields, endEpochNano, largestUnit, smallestUnit, roundingInc, roundingMode, createZonedRelativeOps(calendar, timeZone, startZoned), 1), durationFields;
 	})(calendar, startZoned, endZoned, largestUnit, smallestUnit, roundingInc, roundingMode);
 }
@@ -1075,8 +1095,8 @@ function diffDateTimesRounded(calendar, startIsoDateTime, endIsoDateTime, larges
 		if (!sign) return durationFieldDefaults;
 		let durationFields;
 		return durationFields = diffDateTimesBig(calendar, startIsoDateTime, endIsoDateTime, sign, largestUnit), durationFields = roundRelativeDuration(durationFields, endEpochNano, largestUnit, smallestUnit, roundingInc, roundingMode, ((calendar, origin) => ({
-			ne: isoDateTimeToEpochNano(origin),
-			ke: (duration) => isoDateTimeToEpochNano(combineDateAndTime(moveDate(calendar, origin, duration), origin))
+			re: isoDateTimeToEpochNano(origin),
+			V: (duration) => isoDateTimeToEpochNano(combineDateAndTime(moveDate(calendar, origin, duration), origin))
 		}))(calendar, startIsoDateTime)), durationFields;
 	})(calendar, startIsoDateTime, endIsoDateTime, largestUnit, smallestUnit, roundingInc, roundingMode);
 }
@@ -1150,7 +1170,7 @@ function prepareZonedEpochDiff(timeZone, startZoned, endZoned, sign) {
 	let dayCorrection = 0;
 	const timeDiffNano = timeFieldsToNano(endIsoDate) - timeFieldsToNano(startIsoDate);
 	Math.sign(timeDiffNano) === -sign && dayCorrection++;
-	const maxDayCorrection = dayCorrection + (sign > 0 ? 1 : 0);
+	const maxDayCorrection = sign > 0 ? 2 : 1;
 	for (;; dayCorrection++) {
 		const midIsoDate = moveDateByDays(endIsoDate, dayCorrection * -sign);
 		const midEpochNano = getSingleInstantFor(timeZone, combineDateAndTime(midIsoDate, startIsoDate));
@@ -1173,57 +1193,27 @@ function diffCalendarDates(calendar, startIsoDate, endIsoDate, largestUnit) {
 			days
 		};
 	})(7 === largestUnit, startIsoDate, endIsoDate);
-	const yearMonthDayStart = computeCalendarDateFields(calendar, startIsoDate);
-	const yearMonthDayEnd = computeCalendarDateFields(calendar, endIsoDate);
-	if (8 === largestUnit) {
-		const { year: year0, month: month0, day: day0 } = yearMonthDayStart;
-		const { year: year1, month: month1, day: day1 } = yearMonthDayEnd;
-		const sign = Math.sign(compareNumbers(year1, year0) || compareNumbers(month1, month0) || countIsoDays(startIsoDate, endIsoDate));
-		let months = 0;
-		let days = 0;
-		if (sign) {
-			months = calendar ? calendar.ee(year0, month0, year1, month1) : diffIsoMonthSlots(year0, month0, year1, month1);
-			let anchorIsoDate = moveDateByCalendarUnits(calendar, startIsoDate, 0, months, 0);
-			sign * compareNumbers(day0, day1) > 0 && (months -= sign, anchorIsoDate = moveDateByCalendarUnits(calendar, startIsoDate, 0, months, 0)), days = countIsoDays(anchorIsoDate, endIsoDate);
-		}
-		return {
-			...durationFieldDefaults,
-			months,
-			days
-		};
-	}
-	const { year: year0, month: month0, day: day0 } = yearMonthDayStart;
-	let { year: year1, month: month1, day: day1 } = yearMonthDayEnd;
-	let yearDiff = year1 - year0;
-	let monthDiff = month1 - month0;
-	let dayDiff = day1 - day0;
-	if (yearDiff || monthDiff) {
-		const sign = Math.sign(yearDiff || monthDiff);
-		let daysInMonth1 = computeCalendarDaysInMonthForYearMonth(calendar, year1, month1);
-		let dayCorrect = 0;
-		if (Math.sign(day1 - day0) === -sign) {
-			const origDaysInMonth1 = daysInMonth1;
-			const yearMonthParts = addCalendarMonths(calendar, year1, month1, -sign);
-			({year: year1, month: month1} = yearMonthParts), yearDiff = year1 - year0, monthDiff = month1 - month0, daysInMonth1 = computeCalendarDaysInMonthForYearMonth(calendar, year1, month1), dayCorrect = sign < 0 ? -origDaysInMonth1 : daysInMonth1;
-		}
-		if (dayDiff = day1 - Math.min(day0, daysInMonth1) + dayCorrect, yearDiff) {
+	const sign = compareIsoDates(endIsoDate, startIsoDate);
+	let years = 0;
+	let months = 0;
+	let days = 0;
+	if (sign) {
+		const { year: year0, month: month0, day: day0 } = computeCalendarDateFields(calendar, startIsoDate);
+		const { year: year1, month: month1, day: day1 } = computeCalendarDateFields(calendar, endIsoDate);
+		const dayOrder = compareNumbers(day0, day1);
+		let movedMonth = month0;
+		if (9 === largestUnit && (years = year1 - year0)) {
 			const [monthCodeNumber0, isLeapMonth0] = computeCalendarMonthCodeParts(calendar, year0, month0);
 			const [monthCodeNumber1, isLeapMonth1] = computeCalendarMonthCodeParts(calendar, year1, month1);
-			const leapMonthMeta = calendar ? calendar.l : void 0;
-			if (monthDiff = void 0 !== leapMonthMeta && isLeapMonth0 && !isLeapMonth1 && (leapMonthMeta < 0 ? sign > 0 && monthCodeNumber1 === -leapMonthMeta : sign < 0 && monthCodeNumber1 === monthCodeNumber0) ? 0 : monthCodeNumber1 - monthCodeNumber0 || Number(isLeapMonth1) - Number(isLeapMonth0), Math.sign(monthDiff) === -sign) {
-				const monthCorrect = sign < 0 && -computeCalendarMonthsInYearForYear(calendar, year1);
-				year1 -= sign, yearDiff = year1 - year0, monthDiff = month1 - resolveMonthInMovedYear(calendar, monthCodeNumber0, isLeapMonth0, calendar ? calendar.p(year1) : void 0, 0) + (monthCorrect || computeCalendarMonthsInYearForYear(calendar, year1));
-			} else if (calendar) {
-				const month0Projected = resolveMonthInMovedYear(calendar, monthCodeNumber0, isLeapMonth0, calendar.p(year1), 0);
-				monthDiff = calendar.ee(year1, month0Projected, year1, month1);
-			}
+			movedMonth = resolveMonthInMovedYear(calendar, year1, monthCodeNumber0, isLeapMonth0, 0), (sign * (compareNumbers(2 * monthCodeNumber0 + Number(isLeapMonth0), 2 * monthCodeNumber1 + Number(isLeapMonth1)) || dayOrder) > 0 || sign * (compareNumbers(movedMonth, month1) || dayOrder) > 0) && (years -= sign, movedMonth = resolveMonthInMovedYear(calendar, year0 + years, monthCodeNumber0, isLeapMonth0, 0));
 		}
+		months = (calendar ? calendar.he(year0 + years, movedMonth, year1, month1) : diffIsoMonthSlots(year0 + years, movedMonth, year1, month1)) - (sign * dayOrder > 0 ? sign : 0), days = countIsoDays(years || months ? moveDateByCalendarUnits(calendar, startIsoDate, years, months, 0) : startIsoDate, endIsoDate);
 	}
 	return {
 		...durationFieldDefaults,
-		years: yearDiff,
-		months: monthDiff,
-		days: dayDiff
+		years,
+		months,
+		days
 	};
 }
 function compareIsoDates(isoDate0, isoDate1) {
@@ -1252,23 +1242,27 @@ function spanRelativeDuration(relativeToSlots, durationFields, largestUnit) {
 		];
 	})(relativeToSlots, durationFields, largestUnit);
 }
-function moveRelativeEndpointToEpochNano(relativeToSlots, durationFields) {
-	return isZonedEpochSlots(relativeToSlots) ? moveZonedEpochSlots(relativeToSlots, durationFields).epochNanoseconds : isoDateTimeToEpochNano(moveDateTime(relativeToSlots.calendar, combineDateAndTime(relativeToSlots, timeFieldDefaults), durationFields));
+function countDateDurationDays(relativeToSlots, durationFields) {
+	return durationFields.days + isoDateToEpochDays(moveDate(relativeToSlots.calendar, relativeToSlots, {
+		...durationFields,
+		...durationTimeFieldDefaults,
+		days: 0
+	})) - isoDateToEpochDays(relativeToSlots);
 }
 function moveRelativeMarkerToEpochNano(relativeOps, dateDuration) {
-	return durationHasDateParts(dateDuration) ? relativeOps.ke(dateDuration) : relativeOps.ne;
+	return durationHasDateParts(dateDuration) ? relativeOps.V(dateDuration) : relativeOps.re;
 }
 function createZonedRelativeOps(calendar, timeZone, slots) {
 	const origin = zonedEpochSlotsToIso(slots);
 	return {
-		ne: slots.epochNanoseconds,
-		ke: (duration) => getSingleInstantFor(timeZone, combineDateAndTime(moveDate(calendar, origin, duration), origin))
+		re: slots.epochNanoseconds,
+		V: (duration) => getSingleInstantFor(timeZone, combineDateAndTime(moveDate(calendar, origin, duration), origin))
 	};
 }
 function createDateRelativeOps(calendar, origin) {
 	return {
-		ne: isoDateToEpochNano(origin),
-		ke: (duration) => isoDateToEpochNano(moveDate(calendar, origin, duration))
+		re: isoDateToEpochNano(origin),
+		V: (duration) => isoDateToEpochNano(moveDate(calendar, origin, duration))
 	};
 }
 function isZonedEpochSlots(slots) {
@@ -1313,18 +1307,12 @@ function roundDuration(refineRelativeTo, slots, options) {
 			relativeToInternals
 		];
 	})(options, durationLargestUnit, refineRelativeTo);
-	if (!relativeToSlots && Math.max(durationLargestUnit, largestUnit) <= 6) return createDurationSlots(validateDurationFields(((durationFields, largestUnit, smallestUnit, roundingInc, roundingMode) => {
-		const roundedBigNano = roundBigNanoToInc(durationDayTimeToBigNano(durationFields), computeBigNanoInc(smallestUnit, roundingInc), roundingMode);
-		return {
-			...durationFieldDefaults,
-			...nanoToDurationDayTimeFields(roundedBigNano, largestUnit)
-		};
-	})(slots, largestUnit, smallestUnit, roundingInc, roundingMode)));
+	if (!relativeToSlots && Math.max(durationLargestUnit, largestUnit) <= 6) return createDurationSlots(validateDurationFields(roundDayTimeDuration(slots, largestUnit, smallestUnit, roundingInc, roundingMode)));
 	relativeToSlots || throwRangeError("Missing relativeTo");
 	const isZoned = isZonedEpochSlots(relativeToSlots);
 	if (!slots.sign && (!isZoned || largestUnit < 6)) return slots;
-	const [balancedDuration, endEpochNano, relativeOps] = spanRelativeDuration(relativeToSlots, slots, largestUnit);
-	return createDurationSlots(roundRelativeDuration(balancedDuration, endEpochNano, largestUnit, smallestUnit, roundingInc, roundingMode, relativeOps, isZoned));
+	const [balancedDuration, endEpochNano, relativeOps] = spanRelativeDuration(relativeToSlots, slots, Math.max(largestUnit, 3));
+	return createDurationSlots(largestUnit < 3 ? roundDayTimeDuration(balancedDuration, largestUnit, smallestUnit, roundingInc, roundingMode) : roundRelativeDuration(balancedDuration, endEpochNano, largestUnit, smallestUnit, roundingInc, roundingMode, relativeOps, isZoned));
 }
 function absDuration(slots) {
 	return -1 === slots.sign ? negateDuration(slots) : slots;
@@ -1347,11 +1335,14 @@ function computeDurationSign(fields, fieldNames = durationFieldNamesAsc) {
 }
 function validateDurationFields(fields) {
 	for (const calendarUnit of durationCalendarFieldNamesAsc) validateDurationCalendarUnit(calendarUnit, fields[calendarUnit]);
+	return validateDurationDayTime(fields), fields;
+}
+function validateDurationDayTime(fields) {
 	const bigNano = durationDayTimeToBigNano(fields);
-	return validateDurationTimeUnit(Number(bigNano / bigNanoInSec)), fields;
+	return validateDurationTimeUnit(Number(bigNano / bigNanoInSec)), bigNano;
 }
 function validateDurationCalendarUnit(unit, value) {
-	return clampEntity(unit, value, -4294967295, 4294967295, 1);
+	return clampEntity(unit, value, -0xffffffff, 0xffffffff, 1);
 }
 function validateDurationTimeUnit(n) {
 	Number.isSafeInteger(n) || throwRangeError("Out-of-bounds duration");
@@ -1380,8 +1371,7 @@ function nanoToDurationTimeFields(nano, largestUnit = 5) {
 function durationHasDateParts(fields) {
 	return Boolean(computeDurationSign(fields, durationDateFieldNamesAsc));
 }
-function getMaxDurationUnit(fields) {
-	let unit = 9;
+function getMaxDurationUnit(fields, unit = 9) {
 	for (; unit > 0 && !fields[durationFieldNamesAsc[unit]]; unit--);
 	return unit;
 }
@@ -1391,7 +1381,18 @@ function compareZonedEpochSlots(zonedEpochSlots0, zonedEpochSlots1) {
 function compareDurations(refineRelativeTo, durationSlots0, durationSlots1, options) {
 	const relativeToSlots = refineRelativeTo(normalizeOptions(options).relativeTo);
 	const maxUnit = Math.max(getMaxDurationUnit(durationSlots0), getMaxDurationUnit(durationSlots1));
-	return allPropsEqual(durationFieldNamesAsc, durationSlots0, durationSlots1) ? 0 : isUniformUnit(maxUnit, relativeToSlots && isZonedEpochSlots(relativeToSlots)) ? compareBigInts(durationDayTimeToBigNano(durationSlots0), durationDayTimeToBigNano(durationSlots1)) : (relativeToSlots || throwRangeError("Missing relativeTo"), compareBigInts(moveRelativeEndpointToEpochNano(relativeToSlots, durationSlots0), moveRelativeEndpointToEpochNano(relativeToSlots, durationSlots1)));
+	if (allPropsEqual(durationFieldNamesAsc, durationSlots0, durationSlots1)) return 0;
+	if (isUniformUnit(maxUnit, relativeToSlots && isZonedEpochSlots(relativeToSlots))) return compareBigInts(durationDayTimeToBigNano(durationSlots0), durationDayTimeToBigNano(durationSlots1));
+	if (relativeToSlots || throwRangeError("Missing relativeTo"), isZonedEpochSlots(relativeToSlots)) return compareBigInts(moveZonedEpochSlots(relativeToSlots, durationSlots0).epochNanoseconds, moveZonedEpochSlots(relativeToSlots, durationSlots1).epochNanoseconds);
+	const days0 = countDateDurationDays(relativeToSlots, durationSlots0);
+	const days1 = countDateDurationDays(relativeToSlots, durationSlots1);
+	return compareBigInts(validateDurationDayTime({
+		...durationSlots0,
+		days: days0
+	}), validateDurationDayTime({
+		...durationSlots1,
+		days: days1
+	}));
 }
 function compareIsoDateTimeFields(isoDateTime0, isoDateTime1) {
 	return compareIsoDateFields(isoDateTime0, isoDateTime1) || compareTimeFields(isoDateTime0, isoDateTime1);
@@ -1438,7 +1439,7 @@ function resolveCalendarYear(fields, calendar) {
 		const normalizedEra = normalizeEraName(era);
 		const eraOrigin = eraOrigins[normalizedEra];
 		void 0 === eraOrigin && throwRangeError(((era) => `Invalid era: ${era}`)(era));
-		const yearByEra = exoticCalendar?._ ? exoticCalendar._(eraYear, normalizedEra, eraOrigin) : eraYearToYear(eraYear, eraOrigin);
+		const yearByEra = exoticCalendar?.$ ? exoticCalendar.$(eraYear, normalizedEra, eraOrigin) : eraYearToYear(eraYear, eraOrigin);
 		void 0 !== year && year !== yearByEra && throwRangeError("Mismatching year/eraYear"), year = yearByEra;
 	} else void 0 === year && throwTypeError(missingYear(eraOrigins));
 	return year;
@@ -1447,7 +1448,7 @@ function resolveCalendarMonth(fields, calendar, year, monthCodeParts, overflow) 
 	let { month, monthCode } = fields;
 	if (void 0 !== monthCode) {
 		const monthByCode = ((calendar, monthCode, year, overflow, monthCodeParts = parseMonthCode(monthCode)) => {
-			const leapMonth = calendar ? calendar.p(year) : void 0;
+			const leapMonth = calendar ? calendar.q(year) : void 0;
 			const [monthCodeNumber, wantsLeapMonth] = monthCodeParts;
 			let month = monthCodeNumberToMonth(monthCodeNumber, wantsLeapMonth, leapMonth);
 			if (wantsLeapMonth) {
@@ -1472,25 +1473,14 @@ function resolveTimeFields(fields, overflow) {
 		...fields
 	}), overflow);
 }
-const offsetRegExp = /*@__PURE__*/ createRegExp("([+-])(\\d{2})(?::?(\\d{2})(?::?(\\d{2})(?:[.,](\\d{1,9}))?)?)?");
+const offsetRegExp = /^([+-])([01]\d|2[0-3])(?:(:?)([0-5]\d)(?:\3([0-5]\d)(?:[.,](\d{1,9}))?)?)?$/;
 function parseOffsetNano(s) {
 	const offsetNano = parseOffsetNanoMaybe(s);
 	return void 0 === offsetNano && throwRangeError(failedParse(s)), offsetNano;
 }
 function parseOffsetNanoMaybe(s, onlyHourMinute) {
 	const parts = offsetRegExp.exec(s);
-	if (parts && ((s) => ((s) => {
-		"T" !== s[0] && "t" !== s[0] || (s = s.slice(1));
-		const fractionIndex = s.search(/[.,]/);
-		const main = fractionIndex < 0 ? s : s.slice(0, fractionIndex);
-		const parts = main.split(":");
-		return 1 === parts.length ? /^(?:\d{2}|\d{4}|\d{6})$/i.test(main) : (2 === parts.length || 3 === parts.length) && parts.every((part) => 2 === part.length && /^\d{2}$/i.test(part));
-	})(s.slice(1)))(parts[0])) return ((parts, onlyHourMinute) => {
-		const firstSubMinutePart = parts[4] || parts[5];
-		onlyHourMinute && firstSubMinutePart && throwRangeError(invalidSubstring(firstSubMinutePart));
-		return offsetNano = (parseInt0(parts[2]) * nanoInHour + parseInt0(parts[3]) * nanoInMinute + parseInt0(parts[4]) * nanoInSec + parseSubsecNano(parts[5] || "")) * parseSign(parts[1]), Math.abs(offsetNano) >= nanoInUtcDay && throwRangeError("Out-of-bounds offset"), offsetNano;
-		var offsetNano;
-	})(parts, onlyHourMinute);
+	if (parts) return onlyHourMinute && parts[5] && throwRangeError(failedParse(s)), ((s) => s && "+" !== s ? -1 : 1)(parts[1]) * (parseInt(parts[2]) * nanoInHour + parseInt0(parts[4]) * nanoInMinute + parseInt0(parts[5]) * nanoInSec + parseSubsecNano(parts[6] || ""));
 }
 const dateFieldRefiners = {
 	era: toString,
@@ -1520,7 +1510,7 @@ function readAndRefineBagFields(bag, validFieldNames, fieldRefiners, requiredFie
 			refiner && (fieldVal = refiner(fieldVal, fieldName)), res[fieldName] = fieldVal;
 		} else requiredFieldNames && requiredFieldNames.includes(fieldName) && throwTypeError(missingField(fieldName));
 	}
-	return disallowEmpty && !anyMatching && throwTypeError(noValidFields(validFieldNames)), res;
+	return disallowEmpty && !anyMatching && throwTypeError("No valid fields: " + validFieldNames.join()), res;
 }
 function refineOverflowOptions(options) {
 	return void 0 === options ? 0 : coerceOverflow(requireObjectLike(options));
@@ -1574,10 +1564,10 @@ function createMonthDayFromRefinedFields(fields, calendar, year, monthCodeParts,
 		day = resolveCalendarDay(fields, calendar, yearMaybe, month, overflow), [monthCodeNumber, isLeapMonth] = computeCalendarMonthCodeParts(calendar, yearMaybe, month);
 	} else {
 		void 0 === fields.monthCode && throwTypeError("Missing month/monthCode"), [monthCodeNumber, isLeapMonth] = monthCodeParts;
-		const referenceYear = calendar ? calendar.re : 1972;
+		const referenceYear = calendar ? calendar.te : 1972;
 		if (void 0 !== referenceYear) day = resolveCalendarDay(fields, calendar, referenceYear, resolveCalendarMonth(fields, calendar, referenceYear, monthCodeParts, overflow), overflow);
 		else {
-			const constrainedDay = 0 === overflow && calendar ? calendar.ge?.(monthCodeNumber, isLeapMonth, fields.day) : void 0;
+			const constrainedDay = 0 === overflow && calendar ? calendar.fe?.(monthCodeNumber, isLeapMonth, fields.day) : void 0;
 			day = void 0 !== constrainedDay ? constrainedDay : fields.day;
 		}
 	}
@@ -1588,7 +1578,7 @@ function createYearMonthFromCalendarParts(calendar, year, month) {
 }
 function createMonthDayFromMonthCodeParts(calendar, monthCodeNumber, isLeapMonthArg, day, requestedDay, overflow) {
 	let isLeapMonth = isLeapMonthArg;
-	isLeapMonth && ((calendar && calendar.V?.[monthCodeNumber]) ?? 1 / 0) < requestedDay && (1 === overflow && throwRangeError(invalidLeapMonth), isLeapMonth = 0, day = constrainToRange(requestedDay, 1, (calendar && calendar.U) ?? 1 / 0));
+	isLeapMonth && ((calendar && calendar.R?.[monthCodeNumber]) ?? 1 / 0) < requestedDay && (1 === overflow && throwRangeError(invalidLeapMonth), isLeapMonth = 0, day = constrainToRange(requestedDay, 1, (calendar && calendar.O) ?? 1 / 0));
 	let res = calendar ? calendar.u(monthCodeNumber, Boolean(isLeapMonth), day) : computeIsoYearMonthFieldsForMonthDay(monthCodeNumber, Boolean(isLeapMonth));
 	for (; !res && 0 === overflow && day > 1;) day--, res = calendar ? calendar.u(monthCodeNumber, Boolean(isLeapMonth), day) : computeIsoYearMonthFieldsForMonthDay(monthCodeNumber, Boolean(isLeapMonth));
 	res || throwRangeError("Cannot guess year");
@@ -1607,7 +1597,7 @@ function formatEpochMilliToPartsRecord(intlFormat, epochMilli) {
 	return hash;
 }
 const timeZonePeriodDaysByName = {
-	"El_Aaiun": 17,
+	"El_Aaiun": 16,
 	"Tucuman": 12,
 	"Tirane": 11,
 	"Riga": 10,
@@ -1623,7 +1613,7 @@ const timeZonePeriodDaysByName = {
 	"Hebron": 6,
 	"DeNoronha": 6
 };
-const minPossibleTransitionSec = -388152e4;
+const minPossibleTransitionSec = -4e9;
 function refineTimeDisplayTuple(options, maxSmallestUnit = 4) {
 	const subsecDigits = coerceFractionalSecondDigits(options);
 	const roundingMode = coerceRoundingMode(options, 4);
@@ -1701,10 +1691,10 @@ function formatPlainTimeIso(slots, options) {
 }
 function formatDurationIso(slots, options) {
 	const [roundingMode, nanoInc, subsecDigits] = refineTimeDisplayOptions(options, 3);
-	return nanoInc > 1 && validateDurationFields(slots = {
+	return nanoInc > 1 && ((slots = {
 		...slots,
 		...roundDayTimeDurationByInc(slots, nanoInc, roundingMode)
-	}), formatDurationSlots(slots, subsecDigits);
+	}).sign = computeDurationSign(slots), validateDurationFields(slots)), formatDurationSlots(slots, subsecDigits);
 }
 function formatDurationSlots(durationSlots, subsecDigits) {
 	const { sign } = durationSlots;
@@ -1789,13 +1779,13 @@ function refineTimeZoneId(rawId) {
 function resolveTimeZoneId(rawId) {
 	return resolveTimeZoneRecord(rawId).id;
 }
-function resolveTimeZoneRecord(rawId) {
+const resolveTimeZoneRecord = /*@__PURE__*/ memoize((rawId) => {
 	const upperRawId = rawId.toUpperCase();
 	const offsetRecord = ((upperRawId) => {
 		const offsetNano = parseOffsetNanoMaybe(upperRawId, 1);
 		if (void 0 !== offsetNano) return {
 			id: formatOffsetNano(offsetNano),
-			Z: offsetNano,
+			X: offsetNano,
 			m: offsetNano
 		};
 	})(upperRawId);
@@ -1805,15 +1795,24 @@ function resolveTimeZoneRecord(rawId) {
 	};
 	const normId = "UTC" === upperRawId ? "UTC" : ((rawId) => (badCharactersRegExp.test(rawId) && throwRangeError(invalidTimeZone(rawId)), icuRegExp.test(rawId) && throwRangeError("Forbidden ICU TimeZone"), rawId.toLowerCase().split("/").map((part, partI) => (part.length <= 3 || /\d/.test(part)) && !/etc|yap/.test(part) ? part.toUpperCase() : part.replace(/baja|dumont|[a-z]+/g, (a, i) => a.length <= 2 && !partI || "in" === a || "chat" === a ? a.toUpperCase() : a.length > 2 || !i ? capitalize(a).replace(/island|noronha|murdo|rivadavia|urville/, capitalize) : a)).join("/")))(rawId);
 	return queryNamedTimeZoneRecord(normId);
-}
+});
 const queryNamedTimeZoneRecord = /*@__PURE__*/ memoize((normId) => {
 	if ("UTC" === normId) return {
 		kind: "utc",
 		id: normId,
 		m: normId
 	};
-	const upperNormId = normId.toUpperCase();
-	const format = queryTimeZoneIntlFormat(upperNormId);
+	const format = ((normId) => new RawDateTimeFormat("en-u-hc-h23", {
+		calendar: "iso8601",
+		timeZone: normId,
+		era: "short",
+		year: "numeric",
+		month: "numeric",
+		day: "numeric",
+		hour: "numeric",
+		minute: "numeric",
+		second: "numeric"
+	}))(normId);
 	return {
 		kind: "named",
 		id: normId,
@@ -1821,31 +1820,20 @@ const queryNamedTimeZoneRecord = /*@__PURE__*/ memoize((normId) => {
 		m: format.resolvedOptions().timeZone
 	};
 });
-const queryTimeZoneIntlFormat = /*@__PURE__*/ memoize((upperNormId) => new RawDateTimeFormat("en-u-hc-h23", {
-	calendar: "iso8601",
-	timeZone: upperNormId,
-	era: "short",
-	year: "numeric",
-	month: "numeric",
-	day: "numeric",
-	hour: "numeric",
-	minute: "numeric",
-	second: "numeric"
-}));
 function queryTimeZone(rawTimeZoneId) {
 	const record = resolveTimeZoneRecord(rawTimeZoneId);
 	return queryTimeZoneRecord(record.id, record);
 }
-const queryTimeZoneRecord = /*@__PURE__*/ memoize((normTimeZoneId, record) => "named" === record.kind ? new IntlTimeZone(normTimeZoneId, record.m, record.format) : new FixedTimeZone(normTimeZoneId, record.m, "fixed" === record.kind ? record.Z : 0));
+const queryTimeZoneRecord = /*@__PURE__*/ memoize((normTimeZoneId, record) => "named" === record.kind ? new IntlTimeZone(normTimeZoneId, record.m, record.format) : new FixedTimeZone(normTimeZoneId, record.m, "fixed" === record.kind ? record.X : 0));
 var FixedTimeZone = class {
 	constructor(id, compareKey, offsetNano) {
-		this.id = id, this.m = compareKey, this.Z = offsetNano;
+		this.id = id, this.m = compareKey, this.X = offsetNano;
 	}
 	B() {
-		return this.Z;
+		return this.X;
 	}
-	R(isoDateTime) {
-		return [isoDateTimeAndOffsetToEpochNano(isoDateTime, this.Z)];
+	N(isoDateTime) {
+		return [isoDateTimeAndOffsetToEpochNano(isoDateTime, this.X)];
 	}
 	C() {}
 };
@@ -1862,6 +1850,24 @@ var IntlTimeZone = class {
 				const startOffsetSec = getSample(clampedStartEpochSec);
 				const endOffsetSec = getSample(clampedEndEpochSec);
 				return startOffsetSec === endOffsetSec ? startOffsetSec : pinch(getSplit(clampedStartEpochSec, clampedEndEpochSec), startOffsetSec, endOffsetSec, epochSec);
+			}
+			function searchTransition(searchEpochSec, direction, searchLimit, epochSec = searchEpochSec) {
+				let [startEpochSec, endEpochSec] = computePeriod(searchEpochSec, periodSec);
+				const inc = periodSec * direction;
+				const inBounds = () => direction < 0 ? endEpochSec > searchLimit : startEpochSec < searchLimit;
+				for (; inBounds();) {
+					const clampedStartEpochSec = clampIntlSampleEpochSec(startEpochSec);
+					const clampedEndEpochSec = clampIntlSampleEpochSec(endEpochSec);
+					const startOffsetSec = getSample(clampedStartEpochSec);
+					const endOffsetSec = getSample(clampedEndEpochSec);
+					if (startOffsetSec !== endOffsetSec) {
+						const split = getSplit(clampedStartEpochSec, clampedEndEpochSec);
+						pinch(split, startOffsetSec, endOffsetSec);
+						const transitionEpochSec = split[0];
+						if ((compareNumbers(transitionEpochSec, epochSec) || 1) === direction) return transitionEpochSec;
+					}
+					startEpochSec += inc, endEpochSec += inc;
+				}
 			}
 			function pinch(split, startOffsetSec, endOffsetSec, forEpochSec) {
 				let offsetSec;
@@ -1883,29 +1889,13 @@ var IntlTimeZone = class {
 					return narrowOffsetSec0 === getOffsetSec(wideUtcEpochSec1) ? [zonedEpochSec - narrowOffsetSec0] : wideOffsetSec0 > wideOffsetSec1 ? [wideUtcEpochSec0, wideUtcEpochSec1] : [];
 				},
 				ze: getOffsetSec,
-				C: function getTransition(epochSec, direction) {
-					if (direction > 0 && epochSec >= 864e10) return;
-					if (direction < 0) {
-						if (epochSec <= minPossibleTransitionSec) return;
-						const lookaheadEpochSec = getCurrentEpochSec() + 94867200;
-						if (epochSec > lookaheadEpochSec) return getTransition(lookaheadEpochSec, -1);
-					}
-					let [startEpochSec, endEpochSec] = computePeriod(direction > 0 ? Math.max(epochSec, minPossibleTransitionSec) : epochSec, periodSec);
-					const inc = periodSec * direction;
-					const searchLimit = direction > 0 ? Math.max(epochSec, getCurrentEpochSec()) + 94867200 : minPossibleTransitionSec;
-					const inBounds = () => direction < 0 ? endEpochSec > searchLimit : startEpochSec < searchLimit;
-					for (; inBounds();) {
-						const clampedStartEpochSec = clampIntlSampleEpochSec(startEpochSec);
-						const clampedEndEpochSec = clampIntlSampleEpochSec(endEpochSec);
-						const startOffsetSec = getSample(clampedStartEpochSec);
-						const endOffsetSec = getSample(clampedEndEpochSec);
-						if (startOffsetSec !== endOffsetSec) {
-							const split = getSplit(clampedStartEpochSec, clampedEndEpochSec);
-							pinch(split, startOffsetSec, endOffsetSec);
-							const transitionEpochSec = split[0];
-							if ((compareNumbers(transitionEpochSec, epochSec) || 1) === direction) return transitionEpochSec;
+				C(epochSec, direction) {
+					if (!(direction > 0 && epochSec >= 864e10)) {
+						if (direction < 0) {
+							if (epochSec <= minPossibleTransitionSec) return;
+							return epochSec > 4e9 ? searchTransition(epochSec, -1, epochSec - 94867200) ?? searchTransition(4e9, -1, minPossibleTransitionSec) : searchTransition(epochSec, -1, minPossibleTransitionSec);
 						}
-						startEpochSec += inc, endEpochSec += inc;
+						return searchTransition(Math.max(epochSec, minPossibleTransitionSec) - 1, 1, Math.max(epochSec, Math.floor(Date.now() / 1e3)) + 94867200, epochSec);
 					}
 				}
 			};
@@ -1919,13 +1909,13 @@ var IntlTimeZone = class {
 			})(intlParts), parseInt(intlParts.month), parseInt(intlParts.day)) + 3600 * parseInt(intlParts.hour) + 60 * parseInt(intlParts.minute) + parseInt(intlParts.second) - epochSec;
 		})(format), ((timeZoneId) => {
 			const timeZoneName = timeZoneId.split("/").pop();
-			return timeZonePeriodDaysByName[timeZoneName] || 60;
+			return timeZonePeriodDaysByName[timeZoneName] || 19;
 		})(id));
 	}
 	B(epochNano) {
 		return this.oe.ze(((epochNano) => epochNanoToSecMod(epochNano)[0])(epochNano)) * nanoInSec;
 	}
-	R(isoDateTime) {
+	N(isoDateTime) {
 		const zonedEpochSec = 86400 * isoDateToEpochDays(isoDateTime) + timeFieldsToSec(isoDateTime);
 		const subsecNano = timeFieldsToSubsecNano(isoDateTime);
 		return this.oe.Ae(zonedEpochSec).map((epochSec) => checkEpochNanoInBounds(BigInt(epochSec) * bigNanoInSec + BigInt(subsecNano)));
@@ -1936,9 +1926,6 @@ var IntlTimeZone = class {
 		if (void 0 !== resEpochSec) return BigInt(resEpochSec) * bigNanoInSec;
 	}
 };
-function getCurrentEpochSec() {
-	return Math.floor(Date.now() / 1e3);
-}
 function createSplitTuple(startEpochSec, endEpochSec) {
 	return [startEpochSec, endEpochSec];
 }
@@ -2013,213 +2000,149 @@ function throwFailedParse(s) {
 function parseInstant(s) {
 	const organized = parseDateTimeLike(s = requireString(toPrimitiveWithStringHint(s)));
 	let offsetNano;
-	return organized || throwFailedParse(s), organized.F ? offsetNano = 0 : organized.offset ? offsetNano = parseOffsetNano(organized.offset) : throwFailedParse(s), organized.timeZoneId && parseOffsetNanoMaybe(organized.timeZoneId, 1), validateIsoDateTimeFields(organized), createEpochNanoSlots(isoDateTimeAndOffsetToEpochNano(organized, offsetNano));
+	return organized || throwFailedParse(s), organized.I ? offsetNano = 0 : organized.offset ? offsetNano = parseOffsetNano(organized.offset) : throwFailedParse(s), createEpochNanoSlots(isoDateTimeAndOffsetToEpochNano(organized, offsetNano));
 }
 function parseRelativeToSlots(s, resolveCalendar) {
 	const organized = parseDateTimeLike(requireString(s));
-	return organized || throwFailedParse(s), organized.timeZoneId ? finalizeZonedDateTime(organized, resolveCalendar, void 0) : (organized.F && throwFailedParse(s), finalizeDate(organized, resolveCalendar));
+	return organized && organized.timeZoneId ? finalizeZonedDateTime(organized, resolveCalendar, void 0) : finalizeDate(parsePlainDateLike(s), resolveCalendar);
 }
 function parseZonedDateTime(s, resolveCalendar, options) {
 	const organized = parseDateTimeLike(requireString(s));
 	return organized && organized.timeZoneId || throwFailedParse(s), finalizeZonedDateTime(organized, resolveCalendar, options);
 }
 function parsePlainDateTime(s, resolveCalendar) {
-	const organized = parseDateTimeLike(requireString(s));
-	return organized && !organized.F || throwFailedParse(s), finalizeDateTime(organized, resolveCalendar);
-}
-function parsePlainDate(s, resolveCalendar) {
-	const slots = finalizeDateLike(parsePlainDateLike(requireString(s)), void 0, resolveCalendar);
-	return createDateSlots(slots, slots.calendar);
-}
-function parsePlainYearMonth(s, resolveCalendar) {
-	const organized = parseYearMonthOnly(requireString(s));
-	if (organized) return requireIsoCalendar(organized), createDateSlots(checkIsoYearMonthInBounds(validateIsoDateFields(organized)), resolveCalendar(organized.calendarId));
-	const dateSlots = finalizeDateLike(parsePlainDateLike(s), projectIsoYearMonthDate, resolveCalendar);
-	const { calendar } = dateSlots;
-	return createDateSlots(moveToStartOfMonth(calendar, dateSlots), calendar);
-}
-function requireIsoCalendar(organized) {
-	"iso8601" !== organized.calendarId && throwRangeError(invalidSubstring(organized.calendarId));
-}
-function parsePlainMonthDay(s, resolveCalendar) {
-	const organized = parseMonthDayOnly(requireString(s));
-	if (organized) return requireIsoCalendar(organized), createDateSlots(validateIsoDateFields(organized), resolveCalendar(organized.calendarId));
-	const dateSlots = finalizeDateLike(parsePlainDateLike(s), projectIsoMonthDayDate, resolveCalendar);
-	const { calendar } = dateSlots;
-	const { year: origYear, month: origMonth, day } = computeCalendarDateFields(calendar, dateSlots);
-	const [monthCodeNumber, isLeapMonth] = computeCalendarMonthCodeParts(calendar, origYear, origMonth);
-	const { year, month } = ((calendar, monthCodeNumber, isLeapMonth, day) => {
-		const yearMonthFields = calendar ? calendar.u(monthCodeNumber, isLeapMonth, day) : computeIsoYearMonthFieldsForMonthDay(monthCodeNumber, isLeapMonth);
-		return yearMonthFields || throwRangeError("Cannot guess year"), yearMonthFields;
-	})(calendar, monthCodeNumber, isLeapMonth, day);
-	return createDateSlots(checkIsoDateInBounds(computeCalendarIsoFieldsFromParts(calendar, year, month, day)), calendar);
-}
-function parsePlainTime(s) {
-	let organized = ((s) => {
-		const parts = parseTimeOnlyParts(s);
-		return parts ? (organizeAnnotationParts(parts[13]), organizeTimeParts(parts, 1)) : void 0;
-	})(s = requireString(s));
-	if (!organized) {
-		const dateTime = parseDateTimeLike(s);
-		dateTime && dateTime.te || throwFailedParse(s), dateTime.F && throwRangeError(invalidSubstring("Z")), requireIsoCalendar(dateTime), organized = dateTime;
-	}
-	let altParsed;
-	return (altParsed = parseYearMonthOnly(s)) && isIsoDateFieldsValid(altParsed) && throwFailedParse(s), (altParsed = parseMonthDayOnly(s)) && isIsoDateFieldsValid(altParsed) && throwFailedParse(s), createTimeSlots(validateTimeFields(organized));
-}
-function parseDuration(s) {
-	const parts = durationRegExp.exec(requireString(s));
-	return parts || throwFailedParse(s), createDurationSlots(validateDurationFields(((parts) => {
-		let hasAny = 0;
-		let hasAnyFrac = 0;
-		let leftoverNano = 0;
-		let durationFields = {
-			years: parseUnit(parts[2]),
-			months: parseUnit(parts[3]),
-			weeks: parseUnit(parts[4]),
-			days: parseUnit(parts[5]),
-			hours: parseUnit(parts[6], parts[7], 5),
-			minutes: parseUnit(parts[8], parts[9], 4),
-			seconds: parseUnit(parts[10], parts[11], 3),
-			...nanoToGivenFields(leftoverNano, 2, durationFieldNamesAsc)
-		};
-		return hasAny || throwRangeError(noValidFields(durationFieldNamesAsc)), parseSign(parts[1]) < 0 && (durationFields = negateDurationFields(durationFields)), durationFields;
-		function parseUnit(wholeStr, fracStr, timeUnit) {
-			let leftoverUnits = 0;
-			let wholeUnits = 0;
-			return timeUnit && ([leftoverUnits, leftoverNano] = divModFloor(leftoverNano, unitNanoMap[timeUnit])), void 0 !== wholeStr && (hasAnyFrac && throwRangeError(invalidSubstring(wholeStr)), wholeUnits = ((s) => {
-				const n = parseInt(s);
-				return Number.isFinite(n) || throwRangeError(invalidSubstring(s)), n;
-			})(wholeStr), hasAny = 1, fracStr && (leftoverNano = parseSubsecNano(fracStr) * (unitNanoMap[timeUnit] / nanoInSec), hasAnyFrac = 1)), leftoverUnits + wholeUnits;
-		}
-	})(parts)));
-}
-function parseCalendarId(s) {
-	const res = parseDateTimeLike(s) || parseYearMonthOnly(s) || parseMonthDayOnly(s);
-	if (res) return res.calendarId;
-	const timeParts = parseTimeOnlyParts(s);
-	return timeParts ? organizeAnnotationParts(timeParts[13]).calendarId : s;
-}
-function parseTimeZoneId(s) {
-	const parsed = parseDateTimeLike(s);
-	return parsed && (parsed.timeZoneId || parsed.F && "UTC" || parsed.offset) || s;
-}
-function parsePlainDateLike(s) {
-	const organized = parseDateTimeLike(s);
-	return organized && !organized.F || throwFailedParse(s), organized;
-}
-function finalizeDateLike(organized, isoDateProjector, resolveCalendar) {
-	return isoDateProjector && "iso8601" === organized.calendarId ? (validateIsoDateFields(organized), organized.te && validateTimeFields(organized), finalizeDate(isoDateProjector(organized), resolveCalendar)) : organized.te ? finalizeDateTime(organized, resolveCalendar) : finalizeDate(organized, resolveCalendar);
-}
-function projectIsoYearMonthDate(organized) {
-	const day = 12 * organized.year + organized.month === isoYearMonthIndexMin ? 20 : 1;
-	return {
-		...organized,
-		day
-	};
-}
-function projectIsoMonthDayDate(organized) {
-	return {
-		...organized,
-		year: 1972
-	};
-}
-function finalizeZonedDateTime(organized, resolveCalendar, options) {
-	const timeZone = queryTimeZone(resolveTimeZoneId(organized.timeZoneId));
-	let epochNano;
-	if (validateIsoDateTimeFields(organized), organized.te) {
-		const offsetNano = organized.offset ? parseOffsetNano(organized.offset) : void 0;
-		const [, offsetDisambig, epochDisambig] = refineZonedFieldOptions(options);
-		epochNano = getMatchingInstantFor(timeZone, organized, offsetNano, offsetDisambig, epochDisambig, !(timeZone.Z || void 0 === organized.offset || (offset = organized.offset, offset.replace(/\D/g, "").length > 4)), organized.F);
-	} else refineZonedFieldOptions(options), epochNano = getStartOfDayInstantFor(timeZone, organized);
-	var offset;
-	return checkEpochNanoInBounds(epochNano), createZonedEpochNanoSlots(epochNano, timeZone, resolveCalendar(organized.calendarId));
-}
-function finalizeDateTime(organized, resolveCalendar) {
-	return validateIsoDateTimeFields(organized), checkIsoDateTimeInBounds(organized), {
+	const organized = parsePlainDateLike(s);
+	return checkIsoDateTimeInBounds(organized), {
 		...combineDateAndTime(organized, organized),
 		calendar: resolveCalendar(organized.calendarId)
 	};
 }
-function finalizeDate(organized, resolveCalendar) {
-	return validateIsoDateFields(organized), checkIsoDateInBounds(organized), {
-		calendar: resolveCalendar(organized.calendarId),
-		year: organized.year,
-		month: organized.month,
-		day: organized.day
+function parsePlainDate(s, resolveCalendar) {
+	return finalizeDate(parsePlainDateLike(s), resolveCalendar);
+}
+function parsePlainYearMonth(s, resolveCalendar) {
+	const organized = parseYearMonthOnly(requireString(s)) || parsePlainDateLike(s);
+	const calendar = resolveCalendar(organized.calendarId);
+	return createDateSlots(checkIsoYearMonthInBounds(moveToStartOfMonth(calendar, checkIsoYearMonthInBounds(organized))), calendar);
+}
+function parsePlainMonthDay(s, resolveCalendar) {
+	const organized = parseMonthDayOnly(requireString(s)) || parsePlainDateLike(s);
+	if ("iso8601" === organized.calendarId) return createDateSlots({
+		...organized,
+		year: 1972
+	}, resolveCalendar("iso8601"));
+	const { calendar } = finalizeDate(organized, resolveCalendar);
+	const { year: origYear, month: origMonth, day } = computeCalendarDateFields(calendar, organized);
+	const [monthCodeNumber, isLeapMonth] = computeCalendarMonthCodeParts(calendar, origYear, origMonth);
+	const yearMonthFields = calendar ? calendar.u(monthCodeNumber, isLeapMonth, day) : computeIsoYearMonthFieldsForMonthDay(monthCodeNumber, isLeapMonth);
+	return yearMonthFields || throwRangeError("Cannot guess year"), createDateSlots(checkIsoDateInBounds(computeCalendarIsoFieldsFromParts(calendar, yearMonthFields.year, yearMonthFields.month, day)), calendar);
+}
+function parsePlainTime(s) {
+	const organized = parseDateTimeLike(s = requireString(s)) || parseTimeOnly(s);
+	return (!organized || !organized.se || organized.I || parseYearMonthOnly(s) || parseMonthDayOnly(s)) && throwFailedParse(s), createTimeSlots(organized);
+}
+function parseDuration(s) {
+	const parts = durationRegExp.exec(requireString(s));
+	parts && !invalidDurationRegExp.test(s) || throwFailedParse(s);
+	const fraction = nanoToGivenFields(3600 * parseSubsecNano(parts[7] || "") + 60 * parseSubsecNano(parts[9] || "") + parseSubsecNano(parts[11] || ""), 4, durationFieldNamesAsc);
+	const durationFields = {
+		...fraction,
+		years: parseInt0(parts[2]),
+		months: parseInt0(parts[3]),
+		weeks: parseInt0(parts[4]),
+		days: parseInt0(parts[5]),
+		hours: parseInt0(parts[6]),
+		minutes: parseInt0(parts[8]) + fraction.minutes,
+		seconds: parseInt0(parts[10]) + fraction.seconds
 	};
+	return createDurationSlots(validateDurationFields("-" === parts[1] ? negateDurationFields(durationFields) : durationFields));
 }
-function timeRegExpStr(separatorIndex) {
-	return `(\\d{2})(?:(:?)(\\d{2})(?:\\${separatorIndex}(\\d{2})(?:[.,](\\d{1,9}))?)?)?`;
+function parseCalendarId(s) {
+	const organized = parseDateTimeLike(s) || parseYearMonthOnly(s) || parseMonthDayOnly(s) || parseTimeOnly(s);
+	return organized ? organized.calendarId : s;
 }
-const dateTimeRegExpStr = "(?:(?:([+-])(\\d{6}))|(\\d{4}))(-?)(\\d{2})\\4(\\d{2})(?:[T ]" + timeRegExpStr(8) + "(Z|([+-])" + timeRegExpStr(15) + ")?)?";
-const yearMonthRegExp = /*@__PURE__*/ createRegExp("(?:(?:([+-])(\\d{6}))|(\\d{4}))-?(\\d{2})((?:\\[(!?)([^\\]]*)\\]){0,9})");
-const monthDayRegExp = /*@__PURE__*/ createRegExp("(?:--)?(\\d{2})-?(\\d{2})((?:\\[(!?)([^\\]]*)\\]){0,9})");
-const dateTimeRegExp = /*@__PURE__*/ createRegExp(dateTimeRegExpStr + "((?:\\[(!?)([^\\]]*)\\]){0,9})");
-const timeRegExp = /*@__PURE__*/ createRegExp("T?" + timeRegExpStr(2) + `(([+-])${timeRegExpStr(9)})?((?:\\[(!?)([^\\]]*)\\]){0,9})`);
-const annotationRegExp = /*@__PURE__*/ new RegExp("\\[(!?)([^\\]]*)\\]", "g");
-const durationRegExp = /*@__PURE__*/ createRegExp("([+-])?P(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(?:T(?!$)(?:(\\d+)(?:[.,](\\d{1,9}))?H)?(?:(\\d+)(?:[.,](\\d{1,9}))?M)?(?:(\\d+)(?:[.,](\\d{1,9}))?S)?)?");
+function parseTimeZoneId(s) {
+	const parsed = parseDateTimeLike(s);
+	return parsed && (parsed.timeZoneId || parsed.I && "UTC" || parsed.offset) || s;
+}
+function parsePlainDateLike(s) {
+	const organized = parseDateTimeLike(requireString(s));
+	return organized && !organized.I || throwFailedParse(s), organized;
+}
+function finalizeZonedDateTime(organized, resolveCalendar, options) {
+	const timeZone = queryTimeZone(resolveTimeZoneId(organized.timeZoneId));
+	let epochNano;
+	if (organized.se) {
+		const offsetNano = organized.offset ? parseOffsetNano(organized.offset) : void 0;
+		const [, offsetDisambig, epochDisambig] = refineZonedFieldOptions(options);
+		epochNano = getMatchingInstantFor(timeZone, organized, offsetNano, offsetDisambig, epochDisambig, !(timeZone.X || void 0 === organized.offset || (offset = organized.offset, offset.length > 6)), organized.I);
+	} else refineZonedFieldOptions(options), epochNano = getStartOfDayInstantFor(timeZone, organized);
+	var offset;
+	return checkEpochNanoInBounds(epochNano), createZonedEpochNanoSlots(epochNano, timeZone, resolveCalendar(organized.calendarId));
+}
+function finalizeDate(organized, resolveCalendar) {
+	return createDateSlots(checkIsoDateInBounds(organized), resolveCalendar(organized.calendarId));
+}
+function timeRegExpStr(separatorIndex, leapSecondStr = "") {
+	return `([01]\\d|2[0-3])(?:(:?)([0-5]\\d)(?:\\${separatorIndex}([0-5]\\d${leapSecondStr})(?:[.,](\\d{1,9}))?)?)?`;
+}
+const dateTimeRegExpStr = "((?!-0{6})[+-]\\d{6}|\\d{4})(-?)(0[1-9]|1[0-2])\\2(0[1-9]|[12]\\d|3[01])(?:[Tt ]" + timeRegExpStr(6, "|60") + "(?:([Zz])|(([+-])" + timeRegExpStr(14) + "))?)?";
+const yearMonthRegExp = /*@__PURE__*/ createRegExp("((?!-0{6})[+-]\\d{6}|\\d{4})-?(0[1-9]|1[0-2])(?:\\[!?([+-](?:[01]\\d|2[0-3])(?::?[0-5]\\d)?|[a-zA-Z._][\\w.+-]*(?:/[a-zA-Z._][\\w.+-]*)*)\\])?((?:\\[!?[a-z_][a-z\\d_-]*=[a-zA-Z\\d]+(?:-[a-zA-Z\\d]+)*\\])*)");
+const monthDayRegExp = /*@__PURE__*/ createRegExp("(?:--)?(0[1-9]|1[0-2])-?(0[1-9]|[12]\\d|3[01])(?:\\[!?([+-](?:[01]\\d|2[0-3])(?::?[0-5]\\d)?|[a-zA-Z._][\\w.+-]*(?:/[a-zA-Z._][\\w.+-]*)*)\\])?((?:\\[!?[a-z_][a-z\\d_-]*=[a-zA-Z\\d]+(?:-[a-zA-Z\\d]+)*\\])*)");
+const dateTimeRegExp = /*@__PURE__*/ createRegExp(dateTimeRegExpStr + "(?:\\[!?([+-](?:[01]\\d|2[0-3])(?::?[0-5]\\d)?|[a-zA-Z._][\\w.+-]*(?:/[a-zA-Z._][\\w.+-]*)*)\\])?((?:\\[!?[a-z_][a-z\\d_-]*=[a-zA-Z\\d]+(?:-[a-zA-Z\\d]+)*\\])*)");
+const annotationRegExp = /\[(!?)([^=]+)=([^\]]+)/g;
+const durationRegExp = /^([+-])?P(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(?:T(?:(\d+)(?:[.,](\d{1,9}))?H)?(?:(\d+)(?:[.,](\d{1,9}))?M)?(?:(\d+)(?:[.,](\d{1,9}))?S)?)?$/i;
+const invalidDurationRegExp = /[PT]$|[.,]\d+[HMS]./i;
 function parseDateTimeLike(s) {
 	const parts = dateTimeRegExp.exec(s);
-	return parts ? ((parts) => {
-		const zOrOffset = parts[12];
-		const hasZ = "Z" === (zOrOffset || "").toUpperCase();
-		return {
-			year: organizeIsoYearParts(parts),
-			month: parseInt(parts[5]),
-			day: parseInt(parts[6]),
-			...organizeTimeParts(parts, 7),
-			...organizeAnnotationParts(parts[19]),
-			te: Boolean(parts[7]),
-			F: hasZ,
-			offset: hasZ ? void 0 : zOrOffset
-		};
-	})(parts) : void 0;
+	if (!parts) return;
+	return validateIsoDateFields(((parts) => ({
+		year: parseInt(parts[1]),
+		month: parseInt(parts[3]),
+		day: parseInt(parts[4]),
+		...nanoToTimeAndDay(parseSubsecNano(parts[9] || ""))[0],
+		hour: parseInt0(parts[5]),
+		minute: parseInt0(parts[7]),
+		second: Math.min(parseInt0(parts[8]), 59),
+		...organizeAnnotationParts(parts[18], parts[19]),
+		se: !!parts[5],
+		I: !!parts[10],
+		offset: parts[11]
+	}))(parts));
 }
 function parseYearMonthOnly(s) {
 	const parts = yearMonthRegExp.exec(s);
-	if (parts) return ((parts) => ({
-		year: organizeIsoYearParts(parts),
-		month: parseInt(parts[4]),
+	return parts ? requireIsoCalendar(((parts) => ({
+		year: parseInt(parts[1]),
+		month: parseInt(parts[2]),
 		day: 1,
-		...organizeAnnotationParts(parts[5])
-	}))(parts);
+		...organizeAnnotationParts(parts[3], parts[4])
+	}))(parts)) : void 0;
 }
 function parseMonthDayOnly(s) {
 	const parts = monthDayRegExp.exec(s);
-	return parts ? ((parts) => ({
-		year: 1972,
-		month: parseInt(parts[1]),
-		day: parseInt(parts[2]),
-		...organizeAnnotationParts(parts[3])
-	}))(parts) : void 0;
+	if (parts) {
+		const organized = ((parts) => ({
+			year: 1972,
+			month: parseInt(parts[1]),
+			day: parseInt(parts[2]),
+			...organizeAnnotationParts(parts[3], parts[4])
+		}))(parts);
+		if (allPropsEqual(calendarDateFieldNamesAsc, isoDate = organized, constrainIsoDateFields(isoDate))) return requireIsoCalendar(organized);
+	}
+	var isoDate;
 }
-function parseTimeOnlyParts(s) {
-	const parts = timeRegExp.exec(s);
-	if (parts) return parts[6] && parseOffsetNano(parts[6]), parts;
+function requireIsoCalendar(organized) {
+	return "iso8601" !== organized.calendarId && throwFailedParse(organized.calendarId), organized;
 }
-function organizeTimeParts(parts, hourIndex) {
-	const second = parseInt0(parts[hourIndex + 3]);
-	return {
-		...nanoToTimeAndDay(parseSubsecNano(parts[hourIndex + 4] || ""))[0],
-		hour: parseInt0(parts[hourIndex]),
-		minute: parseInt0(parts[hourIndex + 2]),
-		second: 60 === second ? 59 : second
-	};
+function parseTimeOnly(s) {
+	const organized = parseDateTimeLike(s.replace(/^t?/i, "0000-01-01T"));
+	return organized && !organized.I ? organized : void 0;
 }
-function organizeIsoYearParts(parts) {
-	const yearSign = parseSign(parts[1]);
-	const year = parseInt(parts[2] || parts[3]);
-	return yearSign < 0 && !year && throwRangeError(invalidSubstring(-0)), yearSign * year;
-}
-function organizeAnnotationParts(s) {
+function organizeAnnotationParts(timeZoneId, s) {
 	let calendarIsCritical;
-	let timeZoneId;
 	const calendarIds = [];
-	return s.replace(annotationRegExp, (whole, criticalStr, mainStr) => {
-		const isCritical = Boolean(criticalStr);
-		const [val, name] = mainStr.split("=").reverse();
-		return name ? "u-ca" === name ? (calendarIds.push(val.toLowerCase()), calendarIsCritical || (calendarIsCritical = isCritical)) : (isCritical || /[A-Z]/.test(name)) && throwRangeError(invalidSubstring(whole)) : (timeZoneId && throwRangeError(invalidSubstring(whole)), timeZoneId = val), "";
-	}), calendarIds.length > 1 && calendarIsCritical && throwRangeError(invalidSubstring(s)), {
+	return s.replace(annotationRegExp, (whole, criticalStr, key, value) => ("u-ca" === key ? (calendarIds.push(value.toLowerCase()), calendarIsCritical || (calendarIsCritical = criticalStr)) : criticalStr && throwFailedParse(whole), "")), calendarIds.length > 1 && calendarIsCritical && throwFailedParse(s), {
 		timeZoneId,
 		calendarId: calendarIds[0] || "iso8601"
 	};
@@ -2338,7 +2261,7 @@ function totalDuration(refineRelativeTo, slots, options) {
 	const isZoned = relativeToSlots && isZonedEpochSlots(relativeToSlots);
 	if (!relativeToSlots && isUniformUnit(maxUnit, isZoned)) return totalDayTimeDuration(slots, totalUnit);
 	if (relativeToSlots || throwRangeError("Missing relativeTo"), !slots.sign && (!isZoned || totalUnit < 6)) return 0;
-	const [balancedDuration, endEpochNano, relativeOps] = spanRelativeDuration(relativeToSlots, slots, totalUnit);
+	const [balancedDuration, endEpochNano, relativeOps] = spanRelativeDuration(relativeToSlots, slots, Math.max(totalUnit, 3));
 	return isUniformUnit(totalUnit, isZoned) ? totalDayTimeDuration(balancedDuration, totalUnit) : ((durationFields, endEpochNano, totalUnit, relativeOps) => {
 		const fieldName = durationFieldNamesAsc[totalUnit];
 		const baseDurationFields = clearDurationFields(totalUnit, durationFields);
@@ -2346,7 +2269,7 @@ function totalDuration(refineRelativeTo, slots, options) {
 	})(balancedDuration, endEpochNano, totalUnit, relativeOps);
 }
 function totalDayTimeDuration(durationFields, totalUnit) {
-	return divideBigNanoToExactNumber(durationDayTimeToBigNano(durationFields), unitNanoMap[totalUnit]);
+	return divideNanoToNumber(durationDayTimeToBigNano(durationFields), BigInt(unitNanoMap[totalUnit]));
 }
 function instantToZonedDateTime(instantSlots, timeZone, calendar) {
 	return createZonedEpochNanoSlots(instantSlots.epochNanoseconds, timeZone, calendar);
@@ -2407,8 +2330,7 @@ function applyZonedFormatTimeZone(options, timeZoneId) {
 	return void 0 !== options.timeZone && throwTypeError("Cannot specify TimeZone"), options.timeZone = timeZoneId, options;
 }
 function checkResolvedCalendarCompatible(format, slots, strictCalendarCheck) {
-	const resolvedCalendarId = format.resolvedOptions().calendar;
-	!strictCalendarCheck && slots.calendar === void 0 || getCalendarSlotId(slots.calendar) === resolvedCalendarId || throwRangeError("Mismatching Calendars");
+	(strictCalendarCheck || slots.calendar !== void 0) && checkCalendarIdsMatch(getCalendarSlotId(slots.calendar), format.resolvedOptions().calendar);
 }
 function createOptionsTransformer(shapeFieldNames, invalidShapeFieldNames, ignoredFieldNames, defaultShapeFields, dateStyleReplacementFields) {
 	const shapeFieldNameSet = new Set(shapeFieldNames);
@@ -2527,11 +2449,8 @@ const transformMonthDayOptions = /*@__PURE__*/ createOptionsTransformer([
 });
 function zonedDateTimeWithPlainTime(zonedDateTimeSlots, plainTimeFields) {
 	const { timeZone } = zonedDateTimeSlots;
-	const isoDateTime = zonedEpochSlotsToIso(zonedDateTimeSlots);
-	const { offsetNanoseconds } = isoDateTime;
-	const time = plainTimeFields || timeFieldDefaults;
-	let epochNano;
-	return epochNano = plainTimeFields ? getMatchingInstantFor(timeZone, combineDateAndTime(isoDateTime, time), offsetNanoseconds, 2) : getStartOfDayInstantFor(timeZone, combineDateAndTime(isoDateTime, time)), createZonedEpochNanoSlots(epochNano, timeZone, zonedDateTimeSlots.calendar);
+	const newIsoDateTime = combineDateAndTime(zonedEpochSlotsToIso(zonedDateTimeSlots), plainTimeFields || timeFieldDefaults);
+	return createZonedEpochNanoSlots(plainTimeFields ? getSingleInstantFor(timeZone, newIsoDateTime) : getStartOfDayInstantFor(timeZone, newIsoDateTime), timeZone, zonedDateTimeSlots.calendar);
 }
 function refineDirectionOptions(options) {
 	const normalizedOptions = normalizeOptionsOrString(options, "direction");
@@ -2547,7 +2466,7 @@ function getCurrentEpochNano() {
 	return BigInt(Date.now()) * bigNanoInMilli;
 }
 function getCurrentTimeZoneId() {
-	return new RawDateTimeFormat().resolvedOptions().timeZone;
+	return new RawDateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 // ../../node_modules/temporal-polyfill/chunks/apiHelpers.js
 const PlainYearMonthBranding = "PlainYearMonth";
@@ -2566,9 +2485,9 @@ function defineTemporalClass(branding, cls, getSlots, ...getterMaps) {
 		configurable: 1
 	}), Object.assign({}, ...getterMaps))), cls;
 }
-const attachDebugString = "noop" === noop.name ? (instance) => {
+const attachDebugString = "noop" !== noop.name || globalThis.process ? noop : (instance) => {
 	Object.defineProperty(instance, "_str_", { value: instance.toJSON() });
-} : noop;
+};
 function invalidRecordType() {
 	throwTypeError(invalidCallingContext);
 }
@@ -3158,7 +3077,7 @@ const PlainTime = /*@__PURE__*/ defineTemporalClass(PlainTimeBranding, class {
 	round(options) {
 		const slots = getPlainTimeSlots(this);
 		const [smallestUnit, roundingInc, roundingMode] = refineRoundingOptions(options, 5);
-		return createPlainTime(roundTimeToInc(slots, computeNanoInc(smallestUnit, roundingInc), roundingMode)[0]);
+		return createPlainTime(roundTimeToUnit(slots, smallestUnit, roundingInc, roundingMode)[0]);
 	}
 	equals(other) {
 		return plainTimesEqual(getPlainTimeSlots(this), toPlainTimeSlots(other));
@@ -3257,7 +3176,7 @@ const PlainDateTime = /*@__PURE__*/ defineTemporalClass(PlainDateTimeBranding, c
 	round(options) {
 		const slots = getPlainDateTimeSlots(this);
 		const [smallestUnit, roundingInc, roundingMode] = refineRoundingOptions(options);
-		return createPlainDateTime(createDateTimeSlots(roundDateTimeToInc(slots, computeNanoInc(smallestUnit, roundingInc), roundingMode), slots.calendar));
+		return createPlainDateTime(createDateTimeSlots(roundDateTimeToUnit(slots, smallestUnit, roundingInc, roundingMode), slots.calendar));
 	}
 	equals(otherArg) {
 		return plainDateTimesEqual(getPlainDateTimeSlots(this), toPlainDateTimeSlots(otherArg));
@@ -3918,7 +3837,7 @@ var Store = class {
 };
 // ../scheduler-core/dist/js/index.mjs
 /*!
-* CoreUI PRO scheduler-core v0.2.0 (https://coreui.io)
+* CoreUI PRO scheduler-core v0.3.0 (https://coreui.io)
 * Copyright 2026 The CoreUI Team (https://github.com/orgs/coreui/people)
 * License (https://coreui.io/pro/license/)
 * Bundles rrule (BSD-3-Clause) — see THIRD-PARTY-NOTICES.md in this package
@@ -4052,10 +3971,123 @@ function segmentIntoDays(occurrence, days, timeZone) {
 		segments.push({
 			dayIndex,
 			startMinutes: compare(clippedStart, dayStart) === 0 ? 0 : minutesInDay(clippedStart),
-			endMinutes: compare(clippedEnd, dayEnd) === 0 ? MINUTES_IN_DAY : minutesInDay(clippedEnd)
+			endMinutes: compare(clippedEnd, dayEnd) === 0 ? MINUTES_IN_DAY : minutesInDay(clippedEnd),
+			continuesBefore: compare(occurrence.start, dayStart) < 0,
+			continuesAfter: compare(occurrence.end, dayEnd) > 0
 		});
 	}
 	return segments;
+}
+const DEFAULT_EDGE = 50;
+const DEFAULT_MAX_SPEED = 300;
+const MAX_FRAME_SECONDS = .1;
+/**
+* Creates the edge scroller of a pointer drag: inside a zone along the edge of a scrolling
+* element, the element scrolls towards that edge, faster the closer the pointer is (the square
+* of the depth into the zone), measured in pixels per second so the frame rate does not matter.
+* An edge only scrolls once the pointer has moved towards it.
+*
+* @param options - Zone width and top speed
+* @returns The edge scroller
+*/
+function createEdgeScroll(options = {}) {
+	const edge = options.edge ?? DEFAULT_EDGE;
+	const maxSpeed = options.maxSpeed ?? DEFAULT_MAX_SPEED;
+	let point = null;
+	let moved = /* @__PURE__ */ new Set();
+	let carry = {
+		key: "",
+		value: 0
+	};
+	return {
+		get point() {
+			return point;
+		},
+		start(x, y) {
+			point = {
+				x,
+				y
+			};
+			moved = /* @__PURE__ */ new Set();
+			carry = {
+				key: "",
+				value: 0
+			};
+		},
+		move(x, y) {
+			if (point) {
+				if (x !== point.x) moved.add(x < point.x ? "left" : "right");
+				if (y !== point.y) moved.add(y < point.y ? "top" : "bottom");
+			}
+			point = {
+				x,
+				y
+			};
+		},
+		step(viewports, seconds) {
+			if (!point) return null;
+			const { x, y } = point;
+			let best = null;
+			for (const [index, viewport] of viewports.entries()) {
+				const { rect, scrollLeft, scrollTop, maxLeft, maxTop } = viewport;
+				if (y < rect.top || y > rect.bottom || x < rect.left - (viewport.inset ?? 0) || x > rect.right) continue;
+				const distances = {
+					top: y - rect.top,
+					bottom: rect.bottom - y,
+					left: Math.max(x - rect.left, 0),
+					right: rect.right - x
+				};
+				const rooms = {
+					top: scrollTop,
+					bottom: maxTop - scrollTop,
+					left: scrollLeft,
+					right: maxLeft - scrollLeft
+				};
+				for (const side of moved) {
+					const distance = distances[side];
+					if (distance < edge && rooms[side] >= 1 && (!best || distance < best.distance)) best = {
+						index,
+						side,
+						distance,
+						room: rooms[side]
+					};
+				}
+			}
+			if (!best) {
+				carry = {
+					key: "",
+					value: 0
+				};
+				return null;
+			}
+			const { index: target, side, distance, room } = best;
+			const key = `${target}:${side}`;
+			const depth = (edge - distance) / edge;
+			const value = (carry.key === key ? carry.value : 0) + depth * depth * maxSpeed * Math.min(seconds, MAX_FRAME_SECONDS);
+			const pixels = Math.min(Math.trunc(value), Math.trunc(room));
+			carry = {
+				key,
+				value: value - Math.trunc(value)
+			};
+			const delta = (side === "top" || side === "left" ? -pixels : pixels) || 0;
+			const vertical = side === "top" || side === "bottom";
+			return viewports.map((_, index) => index === target ? {
+				dx: vertical ? 0 : delta,
+				dy: vertical ? delta : 0
+			} : {
+				dx: 0,
+				dy: 0
+			});
+		},
+		stop() {
+			point = null;
+			moved = /* @__PURE__ */ new Set();
+			carry = {
+				key: "",
+				value: 0
+			};
+		}
+	};
 }
 /**
 * --------------------------------------------------------------------------
@@ -4067,8 +4099,14 @@ function segmentIntoDays(occurrence, days, timeZone) {
 * threshold. Pointer and keyboard drive the same transitions, so preview,
 * commit, and cancel semantics are identical for both by construction.
 */
-const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+const clamp$1 = (value, min, max) => Math.min(Math.max(value, min), max);
 const nudgeMinutes = (minutes, step) => minutes === 0 ? 0 : Math.sign(minutes) * Math.max(Math.abs(minutes), step);
+const moveLead = (from, to, fallback) => {
+	const shift = Math.sign(to.startMinutes - from.startMinutes);
+	if (shift === 0) return fallback;
+	return shift < 0 ? "start" : "end";
+};
+const isForward = (anchor, focus) => anchor.column < focus.column || anchor.column === focus.column && anchor.minutes <= focus.minutes;
 function createInteractionMachine(options = {}) {
 	const { snap = 15, dayMinutes = MINUTES_IN_DAY, minMinutes = 0, minDurationMinutes = snap, pressThresholdPx = 3, onChange, onCommit, onClick } = options;
 	let columnCount = options.columnCount ?? Number.POSITIVE_INFINITY;
@@ -4078,7 +4116,8 @@ function createInteractionMachine(options = {}) {
 	const snapRound = (minutes, step = snap) => Math.round(minutes / step) * step;
 	const snapFloor = (minutes) => Math.floor(minutes / snap) * snap;
 	const snapCeil = (minutes) => Math.ceil(minutes / snap) * snap;
-	const clampColumn = (column) => clamp(column, 0, columnCount - 1);
+	const clampColumn = (column) => clamp$1(column, 0, columnCount - 1);
+	const minDurationFor = (step) => Math.max(minDurationMinutes, step);
 	const setState = (next) => {
 		state = next;
 		onChange?.(next);
@@ -4090,7 +4129,7 @@ function createInteractionMachine(options = {}) {
 	};
 	const movePreview = (origin, deltaColumns, rawDeltaMinutes, step) => {
 		const duration = origin.endMinutes - origin.startMinutes;
-		const startMinutes = clamp(origin.startMinutes + snapRound(rawDeltaMinutes, step), minMinutes, dayMinutes - duration);
+		const startMinutes = clamp$1(origin.startMinutes + snapRound(rawDeltaMinutes, step), minMinutes, dayMinutes - duration);
 		return {
 			column: clampColumn(origin.column + deltaColumns),
 			startMinutes,
@@ -4098,16 +4137,16 @@ function createInteractionMachine(options = {}) {
 		};
 	};
 	const resizePreview = (origin, handle, rawDeltaMinutes, step) => {
-		const minDuration = Math.max(minDurationMinutes, step);
+		const minDuration = minDurationFor(step);
 		if (handle === "end") {
-			const endMinutes = clamp(snapRound(origin.endMinutes + rawDeltaMinutes, step), origin.startMinutes + minDuration, dayMinutes);
+			const endMinutes = clamp$1(snapRound(origin.endMinutes + rawDeltaMinutes, step), origin.startMinutes + minDuration, dayMinutes);
 			return {
 				column: origin.column,
 				startMinutes: origin.startMinutes,
 				endMinutes
 			};
 		}
-		const startMinutes = clamp(snapRound(origin.startMinutes + rawDeltaMinutes, step), minMinutes, origin.endMinutes - minDuration);
+		const startMinutes = clamp$1(snapRound(origin.startMinutes + rawDeltaMinutes, step), minMinutes, origin.endMinutes - minDuration);
 		return {
 			column: origin.column,
 			startMinutes,
@@ -4115,7 +4154,7 @@ function createInteractionMachine(options = {}) {
 		};
 	};
 	const selectionRange = (anchor, focus) => {
-		const forward = anchor.column < focus.column || anchor.column === focus.column && anchor.minutes <= focus.minutes;
+		const forward = isForward(anchor, focus);
 		const from = forward ? anchor : focus;
 		const to = forward ? focus : anchor;
 		const startMinutes = snapFloor(from.minutes);
@@ -4123,9 +4162,9 @@ function createInteractionMachine(options = {}) {
 		if (from.column === to.column && endMinutes <= startMinutes) endMinutes = startMinutes + snap;
 		return {
 			startColumn: clampColumn(from.column),
-			startMinutes: clamp(startMinutes, minMinutes, dayMinutes - snap),
+			startMinutes: clamp$1(startMinutes, minMinutes, dayMinutes - snap),
 			endColumn: clampColumn(to.column),
-			endMinutes: clamp(endMinutes, minMinutes + snap, dayMinutes)
+			endMinutes: clamp$1(endMinutes, minMinutes + snap, dayMinutes)
 		};
 	};
 	const updateDrag = (pointer) => {
@@ -4133,25 +4172,34 @@ function createInteractionMachine(options = {}) {
 		const rawDeltaMinutes = pointer.point.minutes - press.pointer.point.minutes;
 		const deltaColumns = pointer.point.column - press.pointer.point.column;
 		if (drag) {
-			if (drag.mode === "move") setState({
-				type: "drag-move",
-				occurrenceKey: drag.occurrenceKey,
-				preview: movePreview(drag.origin, deltaColumns, rawDeltaMinutes, drag.snap)
-			});
-			else {
+			if (drag.mode === "move") {
+				const preview = movePreview(drag.origin, deltaColumns, rawDeltaMinutes, drag.snap);
+				const previous = state.type === "drag-move" ? state : null;
+				setState({
+					type: "drag-move",
+					occurrenceKey: drag.occurrenceKey,
+					preview,
+					lead: moveLead(previous?.preview ?? drag.origin, preview, previous?.lead ?? "end"),
+					origin: drag.origin
+				});
+			} else {
 				const handle = drag.mode === "resize-start" ? "start" : "end";
 				setState({
 					type: "drag-resize",
 					occurrenceKey: drag.occurrenceKey,
 					handle,
-					preview: resizePreview(drag.origin, handle, rawDeltaMinutes, drag.snap)
+					preview: resizePreview(drag.origin, handle, rawDeltaMinutes, drag.snap),
+					origin: drag.origin
 				});
 			}
 			return;
 		}
+		const anchor = press.pointer.point;
 		setState({
 			type: "select-range",
-			range: selectionRange(press.pointer.point, pointer.point)
+			range: selectionRange(anchor, pointer.point),
+			lead: isForward(anchor, pointer.point) ? "end" : "start",
+			point: pointer.point
 		});
 	};
 	const commitState = () => {
@@ -4229,15 +4277,22 @@ function createInteractionMachine(options = {}) {
 			if (mode === "move") setState({
 				type: "drag-move",
 				occurrenceKey,
-				preview: movePreview(drag.origin, 0, 0, dragSnap)
+				preview: movePreview(drag.origin, 0, 0, dragSnap),
+				lead: "end",
+				origin: drag.origin
 			});
 			else {
-				const handle = mode === "resize-start" ? "start" : "end";
+				const { column, startMinutes, endMinutes } = drag.origin;
 				setState({
 					type: "drag-resize",
 					occurrenceKey,
-					handle,
-					preview: resizePreview(drag.origin, handle, 0, dragSnap)
+					handle: mode === "resize-start" ? "start" : "end",
+					preview: {
+						column,
+						startMinutes,
+						endMinutes
+					},
+					origin: drag.origin
 				});
 			}
 		},
@@ -4248,30 +4303,35 @@ function createInteractionMachine(options = {}) {
 			const columns = delta.columns ?? 0;
 			if (state.type === "drag-move") {
 				const duration = preview.endMinutes - preview.startMinutes;
-				const startMinutes = clamp(preview.startMinutes + minutes, minMinutes, dayMinutes - duration);
+				const startMinutes = clamp$1(preview.startMinutes + minutes, minMinutes, dayMinutes - duration);
+				const next = {
+					column: clampColumn(preview.column + columns),
+					startMinutes,
+					endMinutes: startMinutes + duration
+				};
 				setState({
 					type: "drag-move",
 					occurrenceKey: state.occurrenceKey,
-					preview: {
-						column: clampColumn(preview.column + columns),
-						startMinutes,
-						endMinutes: startMinutes + duration
-					}
+					preview: next,
+					lead: moveLead(preview, next, state.lead),
+					origin: drag.origin
 				});
 				return;
 			}
+			const minDuration = minDurationFor(drag.snap);
 			const next = state.handle === "end" ? {
 				...preview,
-				endMinutes: clamp(preview.endMinutes + minutes, preview.startMinutes + minDurationMinutes, dayMinutes)
+				endMinutes: clamp$1(preview.endMinutes + minutes, preview.startMinutes + minDuration, dayMinutes)
 			} : {
 				...preview,
-				startMinutes: clamp(preview.startMinutes + minutes, minMinutes, preview.endMinutes - minDurationMinutes)
+				startMinutes: clamp$1(preview.startMinutes + minutes, minMinutes, preview.endMinutes - minDuration)
 			};
 			setState({
 				type: "drag-resize",
 				occurrenceKey: state.occurrenceKey,
 				handle: state.handle,
-				preview: next
+				preview: next,
+				origin: drag.origin
 			});
 		},
 		commit() {
@@ -4282,36 +4342,135 @@ function createInteractionMachine(options = {}) {
 		}
 	};
 }
-function resolveNavigation(position, key, bounds) {
-	const clampColumn = (column) => Math.min(Math.max(column, 0), bounds.columns - 1);
-	const clampSlot = (slot) => Math.min(Math.max(slot, 0), bounds.slots - 1);
-	switch (key) {
-		case "up": return {
-			...position,
-			slot: clampSlot(position.slot - 1)
+/**
+* Tells whether a drag is under way: a move, a resize or a range selection past the press.
+*
+* @param state - The interaction state
+* @returns `true` while something is being dragged
+*/
+function isDragging(state) {
+	return state.type === "drag-move" || state.type === "drag-resize" || state.type === "select-range";
+}
+/**
+* Says what a drag in this state has to keep visible: the dragged edge of a resize, the moving
+* end of a selection, or the whole preview of a move, falling back to the side it heads to.
+*
+* @param state - The interaction state
+* @returns The reveal focus, or `null` when nothing is being dragged
+*/
+function revealFocus(state) {
+	if (state.type === "drag-resize") return {
+		lead: state.handle,
+		edgeOnly: true
+	};
+	if (state.type === "select-range") return {
+		lead: state.lead,
+		edgeOnly: true
+	};
+	if (state.type === "drag-move") return {
+		lead: state.lead,
+		edgeOnly: false
+	};
+	return null;
+}
+const axisDelta = (viewStart, viewEnd, start, end, lead) => {
+	if (end - start > viewEnd - viewStart) return lead === "start" ? start - viewStart : end - viewEnd;
+	if (start < viewStart) return start - viewStart;
+	return end > viewEnd ? end - viewEnd : 0;
+};
+/**
+* Computes the smallest scroll that brings a target into a viewport. A target larger than the
+* viewport is aligned by its `lead` side; with `edgeOnly` the target shrinks to its `lead` edge
+* along the time axis first.
+*
+* @param viewport - The visible rectangle of the scrolling element, in client coordinates
+* @param target - The rectangle to show, in the same coordinates
+* @param focus - What to keep visible, from {@link revealFocus}
+* @param axis - The time axis: `y` in the time grid, `x` in the timeline
+* @returns How far to scroll on each axis; positive values scroll right and down
+*/
+function revealDelta(viewport, target, focus, axis) {
+	let shown = target;
+	if (focus.edgeOnly) shown = axis === "y" ? {
+		...target,
+		top: focus.lead === "end" ? target.bottom : target.top,
+		bottom: focus.lead === "end" ? target.bottom : target.top
+	} : {
+		...target,
+		left: focus.lead === "end" ? target.right : target.left,
+		right: focus.lead === "end" ? target.right : target.left
+	};
+	return {
+		dx: axisDelta(viewport.left, viewport.right, shown.left, shown.right, focus.lead),
+		dy: axisDelta(viewport.top, viewport.bottom, shown.top, shown.bottom, focus.lead)
+	};
+}
+/**
+* Lists the columns a virtualized grid keeps rendered during a drag: for a move or a resize the
+* column of the grabbed box, so the focused box stays in the document, and the preview column;
+* for a selection its first and last column, one of which holds the focused anchor slot.
+*
+* @param state - The interaction state
+* @returns Column indexes, possibly repeated; empty when nothing is being dragged
+*/
+function dragColumns(state) {
+	if (state.type === "select-range") return [state.range.startColumn, state.range.endColumn];
+	if (state.type === "drag-move" || state.type === "drag-resize") return [state.origin.column, state.preview.column];
+	return [];
+}
+/**
+* Tells whether a step left the drag where it was because it hit a limit: a move or a resize
+* whose preview did not change, or a selection whose moving point did not change.
+*
+* @param before - The state before the step
+* @param after - The state after the step
+* @returns `true` when the step changed nothing
+*/
+function isSameStep(before, after) {
+	if (before.type === "select-range" && after.type === "select-range") return before.point.column === after.point.column && before.point.minutes === after.point.minutes;
+	if ((before.type === "drag-move" || before.type === "drag-resize") && before.type === after.type) return before.preview.column === after.preview.column && before.preview.startMinutes === after.preview.startMinutes && before.preview.endMinutes === after.preview.endMinutes;
+	return false;
+}
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+/**
+* Plans the scrolls that bring a target on screen through a chain of scrolling elements, from
+* the innermost outward (the window last). Each element scrolls the smallest distance it can,
+* within its scroll range, and the target moves with it before the next element is asked.
+*
+* @param target - The rectangle to show, in client coordinates
+* @param viewports - The scrolling elements from the innermost outward
+* @param focus - What to keep visible, from {@link revealFocus}
+* @param axis - The time axis: `y` in the time grid, `x` in the timeline
+* @returns One scroll per viewport, in the same order; zero where nothing has to move
+*/
+function revealScrolls(target, viewports, focus, axis) {
+	let shown = target;
+	return viewports.map((viewport) => {
+		const wanted = revealDelta(viewport.rect, shown, focus, axis);
+		const dx = clamp(wanted.dx, -viewport.scrollLeft, viewport.maxLeft - viewport.scrollLeft);
+		const dy = clamp(wanted.dy, -viewport.scrollTop, viewport.maxTop - viewport.scrollTop);
+		shown = {
+			top: shown.top - dy,
+			bottom: shown.bottom - dy,
+			left: shown.left - dx,
+			right: shown.right - dx
 		};
-		case "down": return {
-			...position,
-			slot: clampSlot(position.slot + 1)
+		return {
+			dx,
+			dy
 		};
-		case "left": return {
-			...position,
-			column: clampColumn(position.column - 1)
-		};
-		case "right": return {
-			...position,
-			column: clampColumn(position.column + 1)
-		};
-		case "home": return {
-			...position,
-			slot: 0
-		};
-		case "end": return {
-			...position,
-			slot: bounds.slots - 1
-		};
-		default: return position;
-	}
+	});
+}
+/**
+* Tells whether an arrow step applies to the drag: a resize only moves along the time axis, so
+* a step across columns or rows does nothing and is not announced.
+*
+* @param state - The interaction state before the step
+* @param step - The step the key asks for
+* @returns `false` when the binding should ignore the key
+*/
+function stepApplies(state, step) {
+	return state.type !== "drag-resize" || Boolean(step.minutes);
 }
 const DEFAULT_LABELS = {
 	agenda: "Agenda",
@@ -4327,9 +4486,14 @@ const DEFAULT_LABELS = {
 	eventCancelled: "Cancelled",
 	eventCreated: "Created {title}, {date} {start} to {end}",
 	eventDeleted: "{title} deleted",
+	eventEndGrabbed: "{title} end grabbed. Use the arrow keys to resize, Enter to confirm, Escape to cancel",
+	eventEndOutsideView: "The end of {title} is outside the view",
 	eventGrabbed: "{title} grabbed. Use the arrow keys to move, Enter to confirm, Escape to cancel",
 	eventMoved: "{title} moved to {date} {start}",
 	eventResized: "{title} now lasts from {start} to {end}",
+	eventStep: "{start} to {end}",
+	eventStepLimit: "Cannot go further",
+	eventStepResource: "{resource}, {start} to {end}",
 	eventUpdated: "{title} updated",
 	loadFailed: "Failed to load events",
 	month: "Month",
@@ -4408,6 +4572,261 @@ function createDateLabelFormat(locale) {
 	return { format(date) {
 		return formatter.format(Date.UTC(date.year, date.month - 1, date.day));
 	} };
+}
+/**
+* Creates the formatter announcements use for times, days and span ends, so every binding says
+* them the same way.
+*
+* @param locale - The locale, or `undefined` for the runtime default
+* @param timeZone - The zone times are shown in
+* @returns The formatter
+*/
+function createMomentFormat(locale, timeZone) {
+	const clock = createDateTimeFormat(locale, {
+		hour: "2-digit",
+		minute: "2-digit",
+		timeZone
+	});
+	const label = createDateLabelFormat(locale);
+	const time = (value) => clock.format(new Date(value.epochMilliseconds));
+	const day = (value) => label.format(value);
+	return {
+		time,
+		day,
+		end: (start, end) => start.toPlainDate().equals(end.toPlainDate()) ? time(end) : `${day(end.toPlainDate())} ${time(end)}`
+	};
+}
+/**
+* --------------------------------------------------------------------------
+* CoreUI PRO scheduler-core interaction/step.ts
+* License (https://coreui.io/pro/license/)
+* --------------------------------------------------------------------------
+*/
+const atMinutes = (date, minutes, timeZone) => date.toZonedDateTime({ timeZone }).toPlainDateTime().add({ minutes }).toZonedDateTime(timeZone, { disambiguation: "compatible" });
+const dayIndex = (days, offset) => Math.max(Math.min(Math.floor(offset / MINUTES_IN_DAY), days.length - 1), 0);
+const dayAt = (days, offset) => days.length > 0 ? days[dayIndex(days, offset)] : void 0;
+const atOffset = (days, offset, timeZone) => {
+	const index = dayIndex(days, offset);
+	return days.length > 0 ? atMinutes(days[index], offset - index * MINUTES_IN_DAY, timeZone) : null;
+};
+const columnDay = (context, column) => context.view === "month" ? context.monthDays?.[column] : context.columns?.[column]?.date;
+const pointDay = (context, column, minutes) => context.view === "timeline" ? dayAt(context.timeline?.days ?? [], minutes) : columnDay(context, column);
+const resourceOf = (context, column) => {
+	if (context.view === "timeline") {
+		const row = context.timeline?.rows[column];
+		return row ? row.resource.label ?? row.resource.id : void 0;
+	}
+	const entry = context.view === "resource" ? context.columns?.[column] : void 0;
+	return entry ? entry.label ?? entry.resourceId : void 0;
+};
+const edgeAt = (context, column, minutes) => {
+	if (context.view === "timeline") return atOffset(context.timeline?.days ?? [], minutes, context.timeZone);
+	const day = columnDay(context, column);
+	return day ? atMinutes(day, minutes, context.timeZone) : null;
+};
+const daysSpan = (start, endExclusive) => ({
+	kind: "day",
+	start,
+	last: Temporal.PlainDate.compare(endExclusive, start) > 0 ? endExclusive.subtract({ days: 1 }) : start
+});
+const moveSpan = (state, occurrence, context) => {
+	const deltaMinutes = state.preview.startMinutes - state.origin.startMinutes;
+	const days = context.view === "timeline" || context.view === "resource" ? 0 : state.preview.column - state.origin.column;
+	if (occurrence.allDay) {
+		const shift = days + (context.view === "timeline" ? Math.round(deltaMinutes / MINUTES_IN_DAY) : 0);
+		return daysSpan(occurrence.start.toPlainDate().add({ days: shift }), occurrence.end.toPlainDate().add({ days: shift }));
+	}
+	const start = occurrence.start.toPlainDateTime().add({ days }).add({ minutes: deltaMinutes }).toZonedDateTime(context.timeZone, { disambiguation: "compatible" });
+	return {
+		kind: "time",
+		start,
+		end: start.add(exactDuration(occurrence.start, occurrence.end))
+	};
+};
+const resizeSpan = (state, occurrence, context) => {
+	const { preview } = state;
+	if (occurrence.allDay) {
+		const first = context.timeline?.days[0] ?? occurrence.start.toPlainDate();
+		const start = state.handle === "start" ? first.add({ days: Math.round(preview.startMinutes / MINUTES_IN_DAY) }) : occurrence.start.toPlainDate();
+		const end = state.handle === "end" ? first.add({ days: Math.round(preview.endMinutes / MINUTES_IN_DAY) }) : occurrence.end.toPlainDate();
+		return daysSpan(start, end);
+	}
+	const start = state.handle === "start" ? edgeAt(context, preview.column, preview.startMinutes) : occurrence.start;
+	const end = state.handle === "end" ? edgeAt(context, preview.column, preview.endMinutes) : occurrence.end;
+	return start && end ? {
+		kind: "time",
+		start,
+		end
+	} : null;
+};
+const stepSpan = (state, context) => {
+	if (state.type === "select-range") {
+		const start = edgeAt(context, state.range.startColumn, state.range.startMinutes);
+		const end = edgeAt(context, state.range.endColumn, state.range.endMinutes);
+		return start && end ? {
+			kind: "time",
+			start,
+			end
+		} : null;
+	}
+	if (state.type !== "drag-move" && state.type !== "drag-resize" || !context.occurrence) return null;
+	return state.type === "drag-move" ? moveSpan(state, context.occurrence, context) : resizeSpan(state, context.occurrence, context);
+};
+const referenceDay = (state, context) => {
+	if (state.type === "select-range") {
+		const fromStart = state.lead === "end";
+		return pointDay(context, fromStart ? state.range.startColumn : state.range.endColumn, fromStart ? state.range.startMinutes : state.range.endMinutes);
+	}
+	return state.type === "drag-move" || state.type === "drag-resize" ? pointDay(context, state.origin.column, state.origin.startMinutes) : void 0;
+};
+const stepColumn = (state) => state.type === "select-range" ? state.range.startColumn : state.type === "idle" || state.type === "pressed" ? 0 : state.preview.column;
+/**
+* Describes where a keyboard drag or selection now is, in the terms the commit will write: a
+* move shifts the occurrence by the preview's offset and keeps its duration, a resize keeps the
+* other edge. The start names its day when it is not on the day of the grabbed box (for a
+* selection, the anchor's day); the end names its day when it is not on the start's day; the
+* timeline and resource views name the resource; all-day events give days, the month view the
+* day the event moves to.
+*
+* @param state - The interaction state after the step
+* @param context - The view, its models, the dragged occurrence, the labels and the formatting settings
+* @returns The text, or an empty string when nothing is being dragged
+*/
+function describeStep(state, context) {
+	const span = stepSpan(state, context);
+	if (!span) return "";
+	const format = createMomentFormat(context.locale, context.timeZone);
+	if (context.view === "month") return format.day(span.kind === "day" ? span.start : span.start.toPlainDate());
+	const resource = resourceOf(context, stepColumn(state));
+	const template = resource === void 0 ? context.labels.eventStep : context.labels.eventStepResource;
+	if (span.kind === "day") {
+		const start = format.day(span.start);
+		return span.last.equals(span.start) && resource === void 0 ? start : interpolate(template, {
+			start,
+			end: format.day(span.last),
+			resource: resource ?? ""
+		});
+	}
+	const reference = referenceDay(state, context) ?? span.start.toPlainDate();
+	return interpolate(template, {
+		start: span.start.toPlainDate().equals(reference) ? format.time(span.start) : `${format.day(span.start.toPlainDate())} ${format.time(span.start)}`,
+		end: format.end(span.start, span.end),
+		resource: resource ?? ""
+	});
+}
+/**
+* Gives the polite announcement for one keyboard step: the limit message when the step changed
+* nothing, otherwise {@link describeStep}.
+*
+* @param before - The state before the step
+* @param after - The state after the step
+* @param context - As for {@link describeStep}
+* @returns The text to announce
+*/
+function stepAnnouncement(before, after, context) {
+	return isSameStep(before, after) ? context.labels.eventStepLimit : describeStep(after, context);
+}
+function resolveNavigation(position, key, bounds) {
+	const clampColumn = (column) => Math.min(Math.max(column, 0), bounds.columns - 1);
+	const clampSlot = (slot) => Math.min(Math.max(slot, 0), bounds.slots - 1);
+	switch (key) {
+		case "up": return {
+			...position,
+			slot: clampSlot(position.slot - 1)
+		};
+		case "down": return {
+			...position,
+			slot: clampSlot(position.slot + 1)
+		};
+		case "left": return {
+			...position,
+			column: clampColumn(position.column - 1)
+		};
+		case "right": return {
+			...position,
+			column: clampColumn(position.column + 1)
+		};
+		case "home": return {
+			...position,
+			slot: 0
+		};
+		case "end": return {
+			...position,
+			slot: bounds.slots - 1
+		};
+		default: return position;
+	}
+}
+/**
+* Format a zoned instant as the wall-clock value of a `datetime-local` input.
+*
+* @param value - Instant in the scheduler time zone.
+* @returns `YYYY-MM-DDTHH:mm`.
+*/
+function localDateTimeValue(value) {
+	return `${value.toPlainDate().toString()}T${String(value.hour).padStart(2, "0")}:${String(value.minute).padStart(2, "0")}`;
+}
+/**
+* Seed the edit dialog draft from an occurrence.
+*
+* @param occurrence - Occurrence the dialog edits.
+* @returns Draft values: wall-clock `start`/`end` in the occurrence zone (dates only for all-day), the rest from the event.
+*/
+function createEventFormValues(occurrence) {
+	const { event } = occurrence;
+	const boundary = (value) => occurrence.allDay ? value.toPlainDate().toString() : localDateTimeValue(value);
+	return {
+		color: event.color,
+		end: boundary(occurrence.end),
+		meta: event.meta,
+		rrule: event.rrule?.replace(/^RRULE:/i, ""),
+		start: boundary(occurrence.start),
+		title: event.title
+	};
+}
+/**
+* Apply the edit dialog draft to the edited event.
+*
+* @param occurrence - Occurrence the dialog edits.
+* @param values - Draft values.
+* @param timeZone - Scheduler time zone the wall-clock values are read in.
+* @returns The updated event with its zoned bounds, or `null` when `start` or `end` is empty or not a date. An `end` at or before `start` keeps the occurrence duration (whole days for an all-day occurrence).
+*/
+function applyEventFormValues(occurrence, values, timeZone) {
+	let start;
+	let end;
+	try {
+		start = toZoned(values.start, timeZone);
+		end = toZoned(values.end, timeZone);
+	} catch {
+		return null;
+	}
+	let endValue = values.end;
+	if (Temporal.ZonedDateTime.compare(end, start) <= 0) {
+		if (occurrence.allDay) {
+			const endDate = start.toPlainDate().add(occurrence.start.toPlainDate().until(occurrence.end.toPlainDate()));
+			end = endDate.toZonedDateTime({ timeZone });
+			endValue = endDate.toString();
+		} else {
+			end = start.add(exactDuration(occurrence.start, occurrence.end));
+			endValue = toISO(end);
+		}
+	}
+	const event = {
+		...occurrence.event,
+		color: values.color,
+		end: endValue,
+		meta: values.meta,
+		rrule: values.rrule || void 0,
+		start: values.start,
+		title: values.title?.trim() || void 0
+	};
+	if (event.meta === void 0) delete event.meta;
+	return {
+		end,
+		event,
+		start
+	};
 }
 var ALL_WEEKDAYS = [
 	"MO",
@@ -5937,8 +6356,7 @@ function parseWeekday(value) {
 		var parts = day.match(/^([+-]?\d{1,2})([A-Z]{2})$/);
 		if (!parts || parts.length < 3) throw new SyntaxError("Invalid weekday string: ".concat(day));
 		var n = Number(parts[1]);
-		var wday = Days[parts[2]].weekday;
-		return new Weekday(wday, n);
+		return new Weekday(Days[parts[2]].weekday, n);
 	});
 }
 var DateWithZone = function() {
@@ -6512,8 +6930,7 @@ function iter(iterResult, options) {
 			if (!isPresent(currentDay)) continue;
 			var date = fromOrdinal(ii.yearordinal + currentDay);
 			for (var k = 0; k < timeset.length; k++) {
-				var time = timeset[k];
-				var res = combine(date, time);
+				var res = combine(date, timeset[k]);
 				if (until && res > until) return emitResult(iterResult);
 				if (res >= dtstart) {
 					var rezonedDate = rezoneIfNeeded(res, options);
@@ -7381,7 +7798,7 @@ function computeViewModel(state, options = {}) {
 		const inColumns = state.view === "resource" ? columns.flatMap((column, index) => column.resourceId === occurrence.event.resourceId ? [index] : []) : null;
 		if (state.view === "resource" && inColumns?.length === 0) continue;
 		const segments = segmentIntoDays(occurrence, days, timeZone);
-		for (const [segmentIndex, segment] of segments.entries()) {
+		for (const segment of segments) {
 			const startMinutes = Math.max(segment.startMinutes, dayStartMinutes);
 			const endMinutes = Math.min(segment.endMinutes, dayEndMinutes);
 			if (startMinutes >= endMinutes) continue;
@@ -7394,8 +7811,8 @@ function computeViewModel(state, options = {}) {
 			});
 			itemMeta.set(key, {
 				occurrence,
-				continuesBefore: segmentIndex > 0,
-				continuesAfter: segmentIndex < segments.length - 1
+				continuesBefore: segment.continuesBefore || segment.startMinutes < dayStartMinutes,
+				continuesAfter: segment.continuesAfter || segment.endMinutes > dayEndMinutes
 			});
 		}
 	}
@@ -8148,18 +8565,21 @@ const debounce = (targetWindow, fn, ms) => {
 	} });
 };
 // ../../node_modules/@tanstack/virtual-core/dist/esm/scroll-classifier.js
-function classifyScrollEvent({ offset, isScrolling, elementMax, holdOffset, scrollOffset, pendingWrite, clampedMaxAtWrite }) {
+function classifyScrollEvent({ offset, isScrolling, elementMax, holdOffset, scrollOffset, pendingWrite, clampedMaxAtWrite, ownWriteAt }) {
 	var _a;
 	if (isScrolling && pendingWrite === null && offset === scrollOffset) return "spurious";
 	if (pendingWrite !== null && Math.abs(offset - pendingWrite.target) < 1.5) return "readBack";
 	if (pendingWrite !== null && !pendingWrite.smooth && elementMax !== null && pendingWrite.target > elementMax + holdOffset + .5 && Math.abs(offset - (elementMax + holdOffset)) < 1.5) return "clampedReadBack";
 	if (pendingWrite !== null && !pendingWrite.smooth && ((_a = pendingWrite.lowMaxes) == null ? void 0 : _a.some((max) => Math.abs(offset - max) < 1.5))) return "clampedReadBack";
 	if (clampedMaxAtWrite !== null && Math.abs(offset - clampedMaxAtWrite) < 1.5) return "clampedEcho";
+	if (!isScrolling && ownWriteAt !== null && Math.abs(offset - ownWriteAt) < 1.5) return "restEcho";
 	return "external";
 }
 const isAnimating = (phase) => phase === "smooth" || phase === "smoothFinishing";
 function externalRetiresCommand({ kind, offset, command, target }) {
-	return kind !== "spurious" && kind !== "readBack" && kind !== "clampedReadBack" && (command == null ? void 0 : command.index) != null && command.phase !== "queued" && !isAnimating(command.phase) && !approxEqual(offset, command.lastTargetOffset) && !approxEqual(offset, target()) && kind !== "clampedEcho";
+	let fresh;
+	const freshTarget = () => fresh ?? (fresh = target());
+	return kind !== "spurious" && kind !== "readBack" && kind !== "clampedReadBack" && (command == null ? void 0 : command.index) != null && command.phase !== "queued" && !isAnimating(command.phase) && !approxEqual(offset, command.lastTargetOffset) && !approxEqual(offset, freshTarget()) && (kind !== "restEcho" || freshTarget() === command.lastTargetOffset) && kind !== "clampedEcho";
 }
 const FLING_WINDOW_MS = 40;
 function flingSpedUp(samples) {
@@ -8199,6 +8619,14 @@ let _iosMomentumOverridesWritesResult;
 const iosMomentumOverridesWrites = () => {
 	if (_iosMomentumOverridesWritesResult !== void 0) return _iosMomentumOverridesWritesResult;
 	return _iosMomentumOverridesWritesResult = isIOSWebKit() && typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("overflow-anchor: auto");
+};
+const momentumOverridesWrites = () => !isIOSWebKit() || iosMomentumOverridesWrites();
+let _isWebKitResult;
+const isWebKit = () => {
+	if (_isWebKitResult !== void 0) return _isWebKitResult;
+	if (typeof navigator === "undefined") return _isWebKitResult = false;
+	const ua = navigator.userAgent;
+	return _isWebKitResult = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android|jsdom|HappyDOM/.test(ua);
 };
 const touchListenerOptions = {
 	capture: true,
@@ -8264,7 +8692,7 @@ var IosGesture = class {
 		};
 		this._openTail = (moved, awaitingFling) => {
 			const win = this.host.getWindow();
-			if (!isIOSWebKit() || win == null) return;
+			if (win == null) return;
 			this.end();
 			const tail = {
 				phase: "tail",
@@ -8397,9 +8825,12 @@ const measureElement = (element, entry, instance) => {
 	return element[instance.options.horizontal ? "offsetWidth" : "offsetHeight"];
 };
 const scrollWithAdjustments = (offset, { adjustments = 0, behavior }, instance) => {
-	var _a, _b;
-	(_b = (_a = instance.scrollElement) == null ? void 0 : _a.scrollTo) == null || _b.call(_a, {
-		[instance.options.horizontal ? "left" : "top"]: offset + adjustments,
+	var _a;
+	const { scrollElement, options } = instance;
+	const adjustedOffset = offset + adjustments;
+	const isRtlElement = options.horizontal && options.isRtl && scrollElement !== null && "ownerDocument" in scrollElement;
+	(_a = scrollElement == null ? void 0 : scrollElement.scrollTo) == null || _a.call(scrollElement, {
+		[options.horizontal ? "left" : "top"]: isRtlElement ? -adjustedOffset : adjustedOffset,
 		behavior
 	});
 };
@@ -8433,18 +8864,27 @@ var Virtualizer = class {
 		this.measurementsCache = [];
 		this._singleLaneMeasurements = null;
 		this.itemSizeCache = /* @__PURE__ */ new Map();
+		this.elementKeys = /* @__PURE__ */ new WeakMap();
 		this.itemSizeCacheVersion = 0;
+		this.builtMeasurementOptions = null;
+		this.builtItemSizeCacheVersion = -1;
+		this.pendingResizes = [];
 		this.laneAssignments = /* @__PURE__ */ new Map();
 		this.pendingMin = null;
 		this.prevLanes = void 0;
 		this.lanesChangedFlag = false;
 		this.lanesSettling = false;
+		this.initialMeasurementsCacheApplied = false;
 		this.pendingScrollAnchor = null;
 		this.scrollRect = null;
 		this.scrollOffset = null;
 		this.scrollDirection = null;
 		this._holdOffset = 0;
+		this._wheelTimer = null;
+		this._edgeFlushFrame = null;
 		this._reportedOverscroll = false;
+		this._trailing = 0;
+		this._drawnListEnd = 1e400;
 		this._iosGesture = new IosGesture({
 			getWindow: () => this.targetWindow,
 			now: () => this.now(),
@@ -8470,9 +8910,11 @@ var Virtualizer = class {
 		});
 		this._lastElementOffset = null;
 		this.pendingWrite = null;
+		this._ownWriteAt = null;
 		this._clampedAdjustment = null;
 		this.elementsCache = /* @__PURE__ */ new Map();
 		this._resizeBatch = null;
+		this._dropQueued = false;
 		this.now = () => {
 			var _a, _b, _c;
 			return ((_c = (_b = (_a = this.targetWindow) == null ? void 0 : _a.performance) == null ? void 0 : _b.now) == null ? void 0 : _c.call(_b)) ?? Date.now();
@@ -8480,6 +8922,9 @@ var Virtualizer = class {
 		this.observer = /* @__PURE__ */ (() => {
 			let _ro = null;
 			let _frames = null;
+			let delivering = false;
+			let observeQueued = false;
+			const pendingObservations = /* @__PURE__ */ new Set();
 			const get = () => {
 				if (_ro) return _ro;
 				const targetWindow = this.targetWindow;
@@ -8498,10 +8943,19 @@ var Virtualizer = class {
 								this._noteClampMax();
 								this._flushHoldIfReady(true);
 								this._retryClampedAdjustment();
+								this.measureElement(null);
 							}
 						}
 					};
-					this.options.useAnimationFrameWithResizeObserver ? frames.schedule(run) : run();
+					if (this.options.useAnimationFrameWithResizeObserver) frames.schedule(run);
+					else {
+						delivering = true;
+						try {
+							run();
+						} finally {
+							delivering = false;
+						}
+					}
 				});
 			};
 			const measureEntry = (entry) => {
@@ -8523,16 +8977,44 @@ var Virtualizer = class {
 					var _a;
 					(_a = get()) == null || _a.disconnect();
 					_frames?.cancel();
+					pendingObservations.clear();
+					observeQueued = false;
 					_ro = null;
 					_frames = null;
 				},
 				observe: (target) => {
-					var _a;
-					return (_a = get()) == null ? void 0 : _a.observe(target, { box: "border-box" });
+					const observer = get();
+					if (!observer) return;
+					if (!delivering) {
+						observer.observe(target, { box: "border-box" });
+						return;
+					}
+					pendingObservations.add(target);
+					if (!observeQueued) {
+						observeQueued = true;
+						_frames?.schedule(() => {
+							observeQueued = false;
+							pendingObservations.forEach((node) => {
+								if (node.isConnected) _ro?.observe(node, { box: "border-box" });
+							});
+							pendingObservations.clear();
+						});
+					}
 				},
 				unobserve: (target) => {
 					var _a;
-					return (_a = get()) == null ? void 0 : _a.unobserve(target);
+					pendingObservations.delete(target);
+					(_a = get()) == null || _a.unobserve(target);
+				},
+				isDelivering: () => delivering,
+				asDelivery: (fn) => {
+					const prev = delivering;
+					delivering = true;
+					try {
+						fn();
+					} finally {
+						delivering = prev;
+					}
 				}
 			};
 		})();
@@ -8632,7 +9114,7 @@ var Virtualizer = class {
 				};
 				else {
 					this._holdOffset += anchorDelta;
-					this._followOffsetTarget(anchorDelta);
+					this._followAnchor(anchorDelta);
 				}
 			}
 		};
@@ -8673,9 +9155,17 @@ var Virtualizer = class {
 			this.isScrolling = false;
 			this.scrollDirection = null;
 			this._holdOffset = 0;
+			if (this.targetWindow) {
+				if (this._wheelTimer !== null) this.targetWindow.clearTimeout(this._wheelTimer);
+				if (this._edgeFlushFrame !== null) this.targetWindow.cancelAnimationFrame(this._edgeFlushFrame);
+			}
+			this._wheelTimer = null;
+			this._edgeFlushFrame = null;
 			this._reportedOverscroll = false;
+			this._trailing = 0;
 			this._clampedAdjustment = null;
 			this.pendingWrite = null;
+			this._ownWriteAt = null;
 			this.scrollElement = null;
 			this.targetWindow = null;
 		};
@@ -8699,13 +9189,17 @@ var Virtualizer = class {
 				this.elementsCache.forEach((cached) => {
 					this.observer.observe(cached);
 				});
+				let observing = false;
 				this.unsubs.push(this.options.observeElementRect(this, (rect) => {
 					this.scrollRect = rect;
 					this.maybeNotify();
+					if (observing) this.measureElement(null);
 				}));
+				observing = true;
 				this.unsubs.push(this.options.observeElementOffset(this, (offset, isScrolling) => {
 					var _a2, _b, _c, _d;
 					const elementMax = isScrolling ? this._elementMaxScrollOffset() : null;
+					this._readTrailing(elementMax);
 					const wasOverscrolled = this._reportedOverscroll;
 					this._reportedOverscroll = offset < 0 || elementMax !== null && offset > elementMax + 1;
 					const elementOffset = offset;
@@ -8722,6 +9216,8 @@ var Virtualizer = class {
 						target: () => this.getScrollStateTarget(this.scrollState)
 					})) this.scrollState = null;
 					this.pendingWrite = null;
+					if (kind === "readBack" || kind === "clampedReadBack" || kind === "clampedEcho") this._ownWriteAt = offset;
+					else if (kind !== "restEcho") this._ownWriteAt = null;
 					if (this._clampedAdjustment !== null && Math.abs(offset - this._clampedAdjustment.maxAtWrite) >= 1.5) this._clampedAdjustment = null;
 					const prevOffset = this.getScrollOffset();
 					const prevDirection = this.scrollDirection;
@@ -8747,11 +9243,32 @@ var Virtualizer = class {
 						external: kind === "external" && ((_b = this.scrollState) == null ? void 0 : _b.phase) !== "smooth" && ((_c = this.scrollState) == null ? void 0 : _c.phase) !== "smoothFinishing"
 					}) && ((_d = this.scrollState) == null ? void 0 : _d.phase) === "queued") this.scrollState = null;
 					this._flushHoldIfReady(true);
+					this._flushHoldAtTop();
 					if (this.scrollState) this.scheduleScrollReconcile();
 					this.maybeNotify();
 				}));
-				if ("addEventListener" in this.scrollElement) this.unsubs.push(this._iosGesture.listen(this.scrollElement));
+				if ("addEventListener" in this.scrollElement) {
+					const target = this.scrollElement;
+					this.unsubs.push(this._iosGesture.listen(target));
+					if (isWebKit()) {
+						const onWheel = () => {
+							const win = this.targetWindow;
+							if (win === null) return;
+							if (this._wheelTimer !== null) win.clearTimeout(this._wheelTimer);
+							this._wheelTimer = win.setTimeout(() => {
+								this._wheelTimer = null;
+								this._flushHoldIfReady(true);
+								this._retryClampedAdjustment();
+							}, 150);
+							this._flushHoldAtTop();
+						};
+						target.addEventListener("wheel", onWheel, addEventListenerOptions);
+						this.unsubs.push(() => target.removeEventListener("wheel", onWheel));
+					}
+				}
 				this._scrollToOffset(this.getScrollOffset());
+				this._readTrailing(this._elementMaxScrollOffset());
+				this.maybeNotify();
 			}
 			this._noteClampMax();
 			const anchor = this.pendingScrollAnchor;
@@ -8760,11 +9277,11 @@ var Virtualizer = class {
 				if (anchor.kind === "anchor") {
 					if (!this._canWriteScroll()) {
 						this._holdOffset += anchor.delta;
-						this._followOffsetTarget(anchor.delta);
+						this._followAnchor(anchor.delta);
 						this.notify(false);
-					} else if (isSmoothScroll(this.scrollState) && !approxEqual(this.getScrollOffset() - anchor.delta, this.scrollState.lastTargetOffset));
+					} else if (isSmoothScroll(this.scrollState) && !this._landedBeforeAnchor(this.scrollState, anchor.delta));
 					else {
-						this._followOffsetTarget(anchor.delta);
+						this._followAnchor(anchor.delta);
 						this._scrollToOffset(this.getScrollOffset());
 					}
 				} else this.scrollToEnd({ behavior: anchor.behavior });
@@ -8781,7 +9298,8 @@ var Virtualizer = class {
 				holdOffset: this._holdOffset,
 				scrollOffset: this.scrollOffset,
 				pendingWrite: this.pendingWrite,
-				clampedMaxAtWrite: ((_a = this._clampedAdjustment) == null ? void 0 : _a.maxAtWrite) ?? null
+				clampedMaxAtWrite: ((_a = this._clampedAdjustment) == null ? void 0 : _a.maxAtWrite) ?? null,
+				ownWriteAt: this._ownWriteAt
 			});
 		};
 		this._retryClampedAdjustment = () => {
@@ -8816,7 +9334,26 @@ var Virtualizer = class {
 			if (typeof el.scrollY === "number") return horizontal ? el.scrollX : el.scrollY;
 			return null;
 		};
-		this._canWriteScroll = () => !(isIOSWebKit() && this._iosGesture.inMotion()) && !this._reportedOverscroll;
+		this._canWriteScroll = () => !(isIOSWebKit() && this._iosGesture.inMotion()) && !this._reportedOverscroll && this._wheelTimer === null;
+		this._holdAtTop = () => {
+			if (this._holdOffset === 0) return false;
+			const offset = this._readElementOffset();
+			return offset !== null && Math.min(offset, offset + this._holdOffset) < this.options.scrollMargin + 1;
+		};
+		this._flushHoldAtTop = () => {
+			const win = this.targetWindow;
+			if (win === null || this._wheelTimer === null || this._edgeFlushFrame !== null || !this._holdAtTop()) return;
+			this._edgeFlushFrame = win.requestAnimationFrame(() => {
+				this._edgeFlushFrame = win.requestAnimationFrame(() => {
+					this._edgeFlushFrame = null;
+					if (this._wheelTimer === null || !this._holdAtTop()) return;
+					win.clearTimeout(this._wheelTimer);
+					this._wheelTimer = null;
+					this._flushHoldIfReady(true);
+					this._retryClampedAdjustment();
+				});
+			});
+		};
 		this._flushHoldIfReady = (sync) => {
 			var _a;
 			if (this._holdOffset === 0) return;
@@ -8844,7 +9381,7 @@ var Virtualizer = class {
 				this.scrollOffset = null;
 				return 0;
 			}
-			this.scrollOffset = this.scrollOffset ?? (typeof this.options.initialOffset === "function" ? this.options.initialOffset() : this.options.initialOffset);
+			this.scrollOffset = this.scrollOffset ?? (typeof this.options.initialOffset === "function" ? this.options.initialOffset(this) : this.options.initialOffset);
 			return this.scrollOffset;
 		};
 		this.getMeasurementOptions = memo(() => [
@@ -8872,14 +9409,19 @@ var Virtualizer = class {
 			};
 		}, { key: false });
 		this.isIndexInRange = (index) => index >= 0 && index < this.options.count;
-		this.getMeasurements = memo(() => [this.getMeasurementOptions(), this.itemSizeCacheVersion], ({ count, paddingStart, scrollMargin, getItemKey, enabled, lanes, laneAssignmentMode, gap }, _itemSizeCacheVersion) => {
+		this.getMeasurements = memo(() => [this.getMeasurementOptions(), this.itemSizeCacheVersion], (measurementOptions, itemSizeCacheVersion) => {
 			var _a;
+			const { count, paddingStart, scrollMargin, getItemKey, enabled, lanes, laneAssignmentMode, gap } = measurementOptions;
+			this.builtMeasurementOptions = measurementOptions;
+			this.builtItemSizeCacheVersion = itemSizeCacheVersion;
+			this.pendingResizes = [];
 			const itemSizeCache = this.itemSizeCache;
 			if (!enabled) {
 				this.measurementsCache = [];
 				this._singleLaneMeasurements = null;
 				this.itemSizeCache.clear();
 				this.laneAssignments.clear();
+				this.initialMeasurementsCacheApplied = false;
 				return [];
 			}
 			if (this.laneAssignments.size > count) {
@@ -8894,7 +9436,8 @@ var Virtualizer = class {
 				this.laneAssignments.clear();
 				this.pendingMin = null;
 			}
-			if (this.measurementsCache.length === 0 && !this.lanesSettling) {
+			if (!this.initialMeasurementsCacheApplied && this.measurementsCache.length === 0 && !this.lanesSettling) {
+				this.initialMeasurementsCacheApplied = true;
 				this.measurementsCache = this.options.initialMeasurementsCache;
 				this.measurementsCache.forEach((item) => {
 					this.itemSizeCache.set(item.key, item.size);
@@ -9003,13 +9546,16 @@ var Virtualizer = class {
 			this.getMeasurements(),
 			this.getSize(),
 			this.getScrollOffset(),
-			this.options.lanes
-		], (measurements, outerSize, scrollOffset, lanes) => {
+			this.options.lanes,
+			this._getLayoutTotalSize() + this.options.scrollMargin,
+			this._trailing
+		], (measurements, outerSize, scrollOffset, lanes, listEnd, trailing) => {
 			if (measurements.length === 0 || outerSize === 0) {
 				this.range = null;
 				return null;
 			}
-			this.range = calculateRangeImpl(measurements, outerSize, scrollOffset, lanes, lanes === 1 && this._singleLaneMeasurements !== null ? this._singleLaneMeasurements.flat : null);
+			const maxScrollOffset = Math.max(listEnd + trailing - outerSize, 0);
+			this.range = calculateRangeImpl(measurements, outerSize, Math.min(scrollOffset, maxScrollOffset), lanes, lanes === 1 && this._singleLaneMeasurements !== null ? this._singleLaneMeasurements.flat : null);
 			return this.range;
 		}, {
 			key: false,
@@ -9069,13 +9615,32 @@ var Virtualizer = class {
 			}
 			return true;
 		};
+		this.dropDisconnected = () => {
+			this.elementsCache.forEach((cached, key) => {
+				if (!cached.isConnected) {
+					this.observer.unobserve(cached);
+					this.elementsCache.delete(key);
+				}
+			});
+		};
 		this.measureElement = (node) => {
 			if (!node) {
-				this.elementsCache.forEach((cached, key2) => {
-					if (!cached.isConnected) {
-						this.observer.unobserve(cached);
-						this.elementsCache.delete(key2);
-					}
+				this.dropDisconnected();
+				if (!this._dropQueued) {
+					this._dropQueued = true;
+					queueMicrotask(() => {
+						this._dropQueued = false;
+						this.dropDisconnected();
+					});
+				}
+				return;
+			}
+			if (!node.isConnected && !node.getAttribute(this.options.indexAttribute)) {
+				const delivering = this.observer.isDelivering();
+				queueMicrotask(() => {
+					if (!node.getAttribute(this.options.indexAttribute)) this.indexFromElement(node);
+					else if (delivering) this.observer.asDelivery(() => this.measureElement(node));
+					else this.measureElement(node);
 				});
 				return;
 			}
@@ -9085,22 +9650,36 @@ var Virtualizer = class {
 			const prevNode = this.elementsCache.get(key);
 			if (prevNode !== node) {
 				if (prevNode) this.observer.unobserve(prevNode);
+				const prevKey = this.elementKeys.get(node);
+				if (prevKey !== void 0 && this.elementsCache.get(prevKey) === node) {
+					this.elementsCache.delete(prevKey);
+					this.observer.unobserve(node);
+				}
 				this.observer.observe(node);
 				this.elementsCache.set(key, node);
+				this.elementKeys.set(node, key);
 			}
 			if (node.isConnected && (!this.isScrolling || this.scrollState) && this.shouldMeasureDuringScroll(index)) this.resizeItem(index, this.options.measureElement(node, void 0, this));
 		};
+		this.onlyPendingResizesSinceBuild = () => this.itemSizeCacheVersion === this.builtItemSizeCacheVersion + this.pendingResizes.length;
+		this.canShiftFromPendingResizes = () => this.options.lanes === 1 && this._singleLaneMeasurements !== null && this.shouldAdjustScrollPositionOnItemSizeChange === void 0 && !this.lanesChangedFlag && !this.lanesSettling && this.getMeasurementOptions() === this.builtMeasurementOptions && this.onlyPendingResizesSinceBuild();
 		this.resizeItem = (index, size) => {
 			var _a, _b, _c;
 			if (!this.isIndexInRange(index)) return;
-			if ((_a = this._resizeBatch) == null ? void 0 : _a.sync) this.getMeasurements();
+			if (this.getMeasurementOptions() !== this.builtMeasurementOptions || !this.onlyPendingResizesSinceBuild()) this.getMeasurements();
+			let startShift = 0;
+			if ((_a = this._resizeBatch) == null ? void 0 : _a.sync) {
+				if (this.canShiftFromPendingResizes()) {
+					for (const resize of this.pendingResizes) if (resize.index < index) startShift += resize.delta;
+				} else this.getMeasurements();
+			}
 			let cachedSize;
 			let itemStart;
 			let key;
 			const flat = (_b = this._singleLaneMeasurements) == null ? void 0 : _b.flat;
 			if (this.options.lanes === 1 && flat != null) {
 				key = this.options.getItemKey(index);
-				itemStart = flat[index * 2];
+				itemStart = flat[index * 2] + startShift;
 				cachedSize = flat[index * 2 + 1];
 			} else {
 				const item = this.measurementsCache[index];
@@ -9127,6 +9706,10 @@ var Virtualizer = class {
 				if (this.pendingMin === null || index < this.pendingMin) this.pendingMin = index;
 				this.itemSizeCache.set(key, size);
 				this.itemSizeCacheVersion++;
+				this.pendingResizes.push({
+					index,
+					delta
+				});
 				let adjustedSync = false;
 				if (!this._awaitingCommandReadBack()) {
 					if (wasAtEnd) adjustedSync = this.applyScrollAdjustment(this._getLayoutTotalSize() - prevTotalSize);
@@ -9141,6 +9724,9 @@ var Virtualizer = class {
 				this._noteClampMax();
 				this._flushHoldIfReady(true);
 				this._retryClampedAdjustment();
+			} else if (this.options.lanes > 1 && !this.options.useCachedMeasurements && !this.laneAssignments.has(index)) {
+				const item = this.getMeasurements()[index];
+				if (item) this.laneAssignments.set(index, item.lane);
 			}
 		};
 		this.getVirtualItems = memo(() => [
@@ -9187,6 +9773,11 @@ var Virtualizer = class {
 			if (((_a = this.pendingScrollAnchor) == null ? void 0 : _a.kind) === "anchor") offset += this.pendingScrollAnchor.delta;
 			return offset;
 		};
+		this._readTrailing = (elementMax) => {
+			if (elementMax === null) return;
+			const trailing = elementMax + this.getSize() - this._drawnListEnd;
+			this._trailing = trailing > 0 ? trailing : 0;
+		};
 		this._elementMaxScrollOffset = () => {
 			const el = this.scrollElement;
 			if (el === null) return null;
@@ -9212,7 +9803,13 @@ var Virtualizer = class {
 			const property = this.options.horizontal ? "overflow-x" : "overflow-y";
 			const value = style.getPropertyValue(property);
 			const priority = style.getPropertyPriority(property);
+			const crossSize = () => this.options.horizontal ? scroller.clientHeight : scroller.clientWidth;
+			const crossSizeBefore = crossSize();
 			style.setProperty(property, "hidden", "important");
+			if (crossSize() !== crossSizeBefore) {
+				style.setProperty(property, value, priority);
+				return;
+			}
 			const stop = {
 				restore: () => {
 					if (style.getPropertyValue(property) !== "hidden" || style.getPropertyPriority(property) !== "important") return false;
@@ -9238,7 +9835,7 @@ var Virtualizer = class {
 			} : null;
 		};
 		this.getVirtualDistanceFromEnd = () => {
-			return Math.max(this._getLayoutTotalSize() - this.getSize() - this.getScrollOffset(), 0);
+			return Math.max(this._getLayoutTotalSize() + this.options.scrollMargin - this.getSize() - this.getScrollOffset(), 0);
 		};
 		this.getDistanceFromEnd = () => {
 			return Math.max(this.getMaxScrollOffset() - this.getScrollOffset(), 0);
@@ -9260,7 +9857,7 @@ var Virtualizer = class {
 			index = Math.max(0, Math.min(index, this.options.count - 1));
 			const size = this.getSize();
 			const scrollOffset = this.getScrollOffset();
-			const item = this.measurementsCache[index];
+			const item = this.getMeasurements()[index];
 			if (!item) return;
 			if (align === "auto") {
 				if (item.end >= scrollOffset + size - this.options.scrollPaddingEnd) align = "end";
@@ -9316,12 +9913,16 @@ var Virtualizer = class {
 			}
 			this.scrollState = null;
 		};
-		this.getTotalSize = () => Math.max(this._getLayoutTotalSize() - this._holdOffset, 0);
+		this.getTotalSize = () => {
+			const total = Math.max(this._getLayoutTotalSize() - this._holdOffset, 0);
+			this._drawnListEnd = total + this.options.scrollMargin;
+			return total;
+		};
 		this._getLayoutTotalSize = () => {
 			var _a, _b;
 			const measurements = this.getMeasurements();
 			let end;
-			if (measurements.length === 0) end = this.options.paddingStart;
+			if (measurements.length === 0) end = this.options.scrollMargin + this.options.paddingStart;
 			else if (this.options.lanes === 1) {
 				const lastIdx = measurements.length - 1;
 				const flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
@@ -9372,6 +9973,12 @@ var Virtualizer = class {
 		};
 		this._followOffsetTarget = (delta) => {
 			if (this.scrollState !== null && this.scrollState.index == null) this.scrollState.lastTargetOffset += delta;
+		};
+		this._landedBeforeAnchor = (state, delta) => state.phase !== "queued" && (state.stableFrames > 0 || approxEqual(this.getScrollOffset() - delta, state.lastTargetOffset));
+		this._followAnchor = (delta) => {
+			this._followOffsetTarget(delta);
+			const state = this.scrollState;
+			if ((state == null ? void 0 : state.index) != null && !state.toEnd && this._landedBeforeAnchor(state, delta)) this.scrollState = null;
 		};
 		this.measure = () => {
 			this.pendingMin = null;
@@ -9466,11 +10073,17 @@ var Virtualizer = class {
 		this.scheduleScrollReconcile();
 	}
 	_startScroll(target, offset, behavior, kind) {
+		if (this._wheelTimer !== null && this.targetWindow) {
+			this.targetWindow.clearTimeout(this._wheelTimer);
+			this._wheelTimer = null;
+			this.scrollState = null;
+			this._flushHoldIfReady(true);
+		}
 		this.pendingScrollAnchor = null;
 		this._clampedAdjustment = null;
 		const tail = this._iosGesture.tail();
 		if (kind === "absolute" && tail !== null) {
-			if (tail === "fling" && iosMomentumOverridesWrites()) {
+			if (tail === "fling" && momentumOverridesWrites()) {
 				this._stopMomentum(() => {
 					const state = this.scrollState;
 					if ((state == null ? void 0 : state.phase) !== "queued" || this._iosGesture.tail() !== "fling" || this._reportedOverscroll) return;
@@ -9491,6 +10104,12 @@ var Virtualizer = class {
 				return;
 			}
 			this._iosGesture.end();
+		}
+		if (offset < this._holdOffset && this._canWriteScroll()) {
+			this.scrollState = null;
+			this._flushHoldIfReady(true);
+			this._clampedAdjustment = null;
+			offset = Math.min(offset, Math.max(this.getMaxScrollOffset(), 0));
 		}
 		this.scrollState = {
 			...target,
@@ -9567,6 +10186,72 @@ function calculateRangeImpl(measurements, outerSize, scrollOffset, lanes, flat) 
 		endIndex
 	};
 }
+// src/scroll.ts
+const scrollViewport = (scroller, inset = 0) => {
+	const style = getComputedStyle(scroller);
+	const x = /auto|scroll/.test(style.overflowX);
+	const y = /auto|scroll/.test(style.overflowY);
+	const rect = scroller.getBoundingClientRect();
+	const top = rect.top + scroller.clientTop;
+	const left = rect.left + scroller.clientLeft;
+	return {
+		rect: {
+			top,
+			left: left + inset,
+			bottom: top + scroller.clientHeight,
+			right: left + scroller.clientWidth
+		},
+		scrollLeft: x ? scroller.scrollLeft : 0,
+		scrollTop: y ? scroller.scrollTop : 0,
+		maxLeft: x ? scroller.scrollWidth - scroller.clientWidth : 0,
+		maxTop: y ? scroller.scrollHeight - scroller.clientHeight : 0,
+		inset
+	};
+};
+const scrollChain = (body) => {
+	const chain = [body];
+	for (let node = body.parentElement; node; node = node.parentElement) {
+		const style = getComputedStyle(node);
+		if (node !== document.scrollingElement && /auto|scroll/.test(`${style.overflowX} ${style.overflowY}`)) chain.push(node);
+	}
+	return chain;
+};
+const windowViewport = () => {
+	const page = document.scrollingElement ?? document.documentElement;
+	const { clientHeight, clientWidth } = document.documentElement;
+	const root = getComputedStyle(document.documentElement);
+	const style = root.overflow === "visible" ? getComputedStyle(document.body) : root;
+	const x = !/hidden|clip/.test(style.overflowX);
+	const y = !/hidden|clip/.test(style.overflowY);
+	return {
+		rect: {
+			top: 0,
+			left: 0,
+			bottom: clientHeight,
+			right: clientWidth
+		},
+		scrollLeft: window.scrollX,
+		scrollTop: window.scrollY,
+		maxLeft: x ? page.scrollWidth - clientWidth : 0,
+		maxTop: y ? page.scrollHeight - clientHeight : 0
+	};
+};
+const applyScrolls = (chain, deltas) => {
+	for (const [index, { dx, dy }] of deltas.entries()) {
+		const scroller = chain[index];
+		if (!dx && !dy) continue;
+		if (scroller) scroller.scrollTo({
+			left: scroller.scrollLeft + dx,
+			top: scroller.scrollTop + dy,
+			behavior: "instant"
+		});
+		else window.scrollBy({
+			left: dx,
+			top: dy,
+			behavior: "instant"
+		});
+	}
+};
 // src/render.ts
 const VIRTUALIZE_MIN_COLUMNS = 12;
 const isVirtualized = (ctx) => ctx.view === "resource" && (ctx.viewModel?.columns.length ?? 0) > VIRTUALIZE_MIN_COLUMNS;
@@ -9580,7 +10265,6 @@ const el = (tag, className, part) => {
 	if (part) node.dataset.part = part;
 	return node;
 };
-const localDateTimeValue = (value) => `${value.toPlainDate().toString()}T${String(value.hour).padStart(2, "0")}:${String(value.minute).padStart(2, "0")}`;
 const eventColor = (occurrence, resources) => occurrence.event.color ?? resources.find((resource) => resource.id === occurrence.event.resourceId)?.color;
 function createRenderer(element, callbacks) {
 	element.classList.add("scheduler");
@@ -9645,6 +10329,7 @@ function createRenderer(element, callbacks) {
 	const selectionOverlay = el("div", "scheduler-selection-overlay", "selection-overlay");
 	const boxRefs = /* @__PURE__ */ new Map();
 	const eventLayers = /* @__PURE__ */ new Map();
+	const columnNodes = /* @__PURE__ */ new Map();
 	const monthCells = [];
 	let nowIndicators = [];
 	let context = null;
@@ -9659,7 +10344,7 @@ function createRenderer(element, callbacks) {
 		windowFrame = requestAnimationFrame(() => {
 			windowFrame = 0;
 			if (context && isTimeGridView(context.view)) {
-				renderGrid(context);
+				renderGrid(context, true);
 				applyPreview(lastState);
 				callbacks.onWindowChange?.();
 			}
@@ -9846,7 +10531,7 @@ function createRenderer(element, callbacks) {
 		if (ctx.selection.includes(occurrence.key)) eventEl.setAttribute("aria-selected", "true");
 		return eventEl;
 	};
-	const renderGrid = (ctx) => {
+	const renderGrid = (ctx, reuse = false) => {
 		grid.className = "scheduler-grid";
 		monthCells.length = 0;
 		boxRefs.clear();
@@ -9864,7 +10549,7 @@ function createRenderer(element, callbacks) {
 			renderTimeline(ctx);
 			return;
 		}
-		renderTimeGrid(ctx);
+		renderTimeGrid(ctx, reuse);
 	};
 	const renderTimeline = (ctx) => {
 		const model = ctx.timelineModel;
@@ -9899,11 +10584,11 @@ function createRenderer(element, callbacks) {
 				bar.style.width = `${Math.max((box.endMinutes - box.startMinutes) * ppm - 2, 6)}px`;
 				bar.style.top = `${box.track * TIMELINE_LANE_HEIGHT + 2}px`;
 				bar.style.height = `32px`;
-				const startHandle = el("div", "scheduler-event-resize scheduler-event-resize-start", "resize-handle-start");
 				const barTitle = el("span", "scheduler-event-title", "event-title");
 				barTitle.textContent = occurrence.event.title ?? "";
-				const endHandle = el("div", "scheduler-event-resize scheduler-event-resize-end", "resize-handle-end");
-				bar.append(startHandle, barTitle, endHandle);
+				if (!box.continuesBefore) bar.append(el("div", "scheduler-event-resize scheduler-event-resize-start", "resize-handle-start"));
+				bar.append(barTitle);
+				if (!box.continuesAfter) bar.append(el("div", "scheduler-event-resize scheduler-event-resize-end", "resize-handle-end"));
 				canvas.append(bar);
 				boxRefs.set(box.key, {
 					box,
@@ -9921,8 +10606,9 @@ function createRenderer(element, callbacks) {
 		}));
 		updateNow(ctx.now);
 	};
-	const renderTimeGrid = (ctx) => {
+	const renderTimeGrid = (ctx, reuse) => {
 		if (!ctx.viewModel) return;
+		if (!reuse) columnNodes.clear();
 		const ppm = ctx.hourHeight / 60;
 		const startMinutes = ctx.dayStartHour * 60;
 		const endMinutes = ctx.dayEndHour * 60;
@@ -9942,9 +10628,19 @@ function createRenderer(element, callbacks) {
 		if (virtualize) {
 			const instance = ensureVirtualizer(ctx);
 			grid.style.width = `${instance.getTotalSize()}px`;
-			columnIndexes = instance.getVirtualItems().map((item) => item.index);
+			const rendered = /* @__PURE__ */ new Set([...instance.getVirtualItems().map((item) => item.index), ...dragColumns(lastState)]);
+			columnIndexes = columnIndexes.filter((index) => rendered.has(index));
 		} else grid.style.width = "";
-		grid.replaceChildren(...columnIndexes.map((columnIndex) => {
+		const nodes = columnIndexes.map((columnIndex) => {
+			const cached = columnNodes.get(columnIndex);
+			if (cached) {
+				eventLayers.set(columnIndex, cached.layer);
+				for (const [key, ref] of cached.refs) boxRefs.set(key, ref);
+				if (cached.indicator) nowIndicators.push(cached.indicator);
+				return cached.element;
+			}
+			const refs = [];
+			let indicator = null;
 			const columnLayout = ctx.viewModel.columnLayouts[columnIndex];
 			const { date, label, resourceId } = columnLayout.column;
 			const columnLabel = resourceId === void 0 ? weekdayFormatter.format(toUTCDate(date)) : label ?? resourceId;
@@ -9979,29 +10675,48 @@ function createRenderer(element, callbacks) {
 				eventEl.style.width = `calc(${box.widthPct}% - 2px)`;
 				eventEl.classList.toggle("scheduler-event-continues-before", box.continuesBefore);
 				eventEl.classList.toggle("scheduler-event-continues-after", box.continuesAfter);
-				const startHandle = el("div", "scheduler-event-resize scheduler-event-resize-start", "resize-handle-start");
 				const time = el("div", "scheduler-event-time");
 				time.textContent = timeRange;
 				const eventTitle = el("div", "scheduler-event-title", "event-title");
 				eventTitle.textContent = occurrence.event.title ?? "";
-				const endHandle = el("div", "scheduler-event-resize scheduler-event-resize-end", "resize-handle-end");
-				eventEl.append(startHandle, time, eventTitle, endHandle);
+				if (!box.continuesBefore) eventEl.append(el("div", "scheduler-event-resize scheduler-event-resize-start", "resize-handle-start"));
+				eventEl.append(time, eventTitle);
+				if (!box.continuesAfter) eventEl.append(el("div", "scheduler-event-resize scheduler-event-resize-end", "resize-handle-end"));
 				events.append(eventEl);
-				boxRefs.set(box.key, {
+				const ref = {
 					box,
 					columnIndex,
 					element: eventEl
-				});
+				};
+				boxRefs.set(box.key, ref);
+				refs.push([box.key, ref]);
 			}
 			if (ctx.now && columnLayout.column.date.equals(ctx.now.toPlainDate())) {
-				const indicator = el("div", "scheduler-now-indicator", "now-indicator");
+				indicator = el("div", "scheduler-now-indicator", "now-indicator");
 				events.append(indicator);
 				nowIndicators.push(indicator);
 			}
 			column.append(events);
+			columnNodes.set(columnIndex, {
+				element: column,
+				layer: events,
+				refs,
+				indicator
+			});
 			return column;
-		}));
+		});
+		for (const index of columnNodes.keys()) if (!columnIndexes.includes(index)) columnNodes.delete(index);
+		if (reuse) placeColumns(nodes);
+		else grid.replaceChildren(...nodes);
 		updateNow(ctx.now);
+	};
+	const placeColumns = (nodes) => {
+		const keep = new Set(nodes);
+		for (const child of grid.children) if (!keep.has(child)) child.remove();
+		let anchor = grid.firstElementChild;
+		for (const node of nodes) if (node === anchor) anchor = node.nextElementSibling;
+		else if (anchor) anchor.before(node);
+		else grid.append(node);
 	};
 	const appendNonWorking = (column, date, ctx, ppm, startMinutes, endMinutes) => {
 		if (!ctx.businessHours) return;
@@ -10173,7 +10888,7 @@ function createRenderer(element, callbacks) {
 		wrap.append(caption, input);
 		return wrap;
 	};
-	const selectField = (part, labelText, options, value) => {
+	const selectField = (part, labelText, options, value, onChange) => {
 		const select = el("select", "form-select form-select-sm", part);
 		const known = options.some(([optionValue]) => optionValue === value);
 		for (const [optionValue, text] of known ? options : [...options, [value, value]]) {
@@ -10183,17 +10898,50 @@ function createRenderer(element, callbacks) {
 			select.append(option);
 		}
 		select.value = value;
+		if (onChange) select.addEventListener("change", () => onChange(select.value));
 		return field(labelText, select);
+	};
+	let dialogSlot = null;
+	const disposeDialogSlot = () => {
+		dialogSlot?.dispose?.();
+		dialogSlot = null;
+	};
+	const input = (part, type, value, onInput, className = "") => {
+		const node = el("input", `form-control form-control-sm${className}`, part);
+		node.type = type;
+		node.value = value;
+		node.addEventListener("input", () => onInput(node.value));
+		return node;
+	};
+	const eventFormFields = (context) => {
+		const { labels, setValues, values } = context;
+		const boundaryType = context.allDay ? "date" : "datetime-local";
+		const color = /^#[0-9a-f]{6}$/i.test(values.color ?? "") ? values.color : "#321fdb";
+		return [
+			field(labels.titleLabel, input("title-input", "text", values.title ?? "", (title) => setValues({ title }))),
+			field(labels.startLabel, input("start-input", boundaryType, values.start, (start) => setValues({ start }))),
+			field(labels.endLabel, input("end-input", boundaryType, values.end, (end) => setValues({ end }))),
+			field(labels.colorLabel, input("color-input", "color", color, (value) => setValues({ color: value }), " scheduler-dialog-color")),
+			selectField("repeat-select", labels.repeat, [
+				["", labels.repeatNone],
+				["FREQ=DAILY", labels.repeatDaily],
+				["FREQ=WEEKLY", labels.repeatWeekly],
+				["FREQ=MONTHLY", labels.repeatMonthly]
+			], values.rrule ?? "", (rrule) => setValues({ rrule }))
+		];
 	};
 	const renderDialog = (ctx) => {
 		const occurrence = ctx.dialogOccurrence;
-		if (!occurrence) {
+		const values = ctx.dialogValues;
+		if (!occurrence || !values) {
 			if (dialogHost.open) dialogHost.close();
+			disposeDialogSlot();
 			dialogHost.remove();
 			return;
 		}
 		if (dialogHost.isConnected && dialogHost.dataset.coreuiKey === occurrence.key) return;
 		const { labels } = ctx;
+		disposeDialogSlot();
 		dialogHost.replaceChildren();
 		dialogHost.setAttribute("aria-label", labels.editEvent);
 		dialogHost.dataset.coreuiKey = occurrence.key;
@@ -10201,35 +10949,20 @@ function createRenderer(element, callbacks) {
 		const heading = el("div", "scheduler-dialog-title");
 		heading.textContent = labels.editEvent;
 		card.append(heading);
-		const titleInput = el("input", "form-control form-control-sm", "title-input");
-		titleInput.type = "text";
-		titleInput.value = occurrence.event.title ?? "";
-		card.append(field(labels.titleLabel, titleInput));
-		const startInput = el("input", "form-control form-control-sm", "start-input");
-		const endInput = el("input", "form-control form-control-sm", "end-input");
-		if (occurrence.allDay) {
-			startInput.type = "date";
-			startInput.value = occurrence.start.toPlainDate().toString();
-			endInput.type = "date";
-			endInput.value = occurrence.end.toPlainDate().toString();
-		} else {
-			startInput.type = "datetime-local";
-			startInput.value = localDateTimeValue(occurrence.start);
-			endInput.type = "datetime-local";
-			endInput.value = localDateTimeValue(occurrence.end);
-		}
-		card.append(field(labels.startLabel, startInput), field(labels.endLabel, endInput));
-		const colorInput = el("input", "form-control form-control-sm scheduler-dialog-color", "color-input");
-		colorInput.type = "color";
-		colorInput.value = /^#[0-9a-f]{6}$/i.test(occurrence.event.color ?? "") ? occurrence.event.color : "#321fdb";
-		colorInput.dataset.coreuiInitial = colorInput.value;
-		card.append(field(labels.colorLabel, colorInput));
-		card.append(selectField("repeat-select", labels.repeat, [
-			["", labels.repeatNone],
-			["FREQ=DAILY", labels.repeatDaily],
-			["FREQ=WEEKLY", labels.repeatWeekly],
-			["FREQ=MONTHLY", labels.repeatMonthly]
-		], occurrence.event.rrule?.replace(/^RRULE:/i, "") ?? ""));
+		const body = el("div", "scheduler-dialog-body", "dialog-body");
+		const context = {
+			allDay: occurrence.allDay,
+			event: occurrence.event,
+			labels,
+			recurring: occurrence.recurring,
+			setValues: (values) => callbacks.onDialogValues?.(values),
+			values: { ...values }
+		};
+		if (ctx.slots.eventForm) {
+			dialogSlot = ctx.slots.eventForm(context);
+			body.append(dialogSlot.element);
+		} else body.append(...eventFormFields(context));
+		card.append(body);
 		if (occurrence.recurring) card.append(selectField("scope-select", labels.editScope, [
 			["occurrence", labels.scopeOccurrence],
 			["future", labels.scopeFuture],
@@ -10274,6 +11007,77 @@ function createRenderer(element, callbacks) {
 		if (color) target.style.setProperty("--cui-scheduler-event-bg", color);
 		else target.style.removeProperty("--cui-scheduler-event-bg");
 	};
+	const stickyWidth = (ctx) => {
+		if (ctx.view === "timeline") return grid.querySelector(".scheduler-timeline-label")?.getBoundingClientRect().width ?? 0;
+		return isTimeGridView(ctx.view) ? timeAxis.getBoundingClientRect().width : 0;
+	};
+	const spanRect = (ctx, column, startMinutes, endMinutes) => {
+		if (ctx.view === "timeline") {
+			const canvas = eventLayers.get(column);
+			if (!canvas) return null;
+			const rect = canvas.getBoundingClientRect();
+			const ppm = ctx.timelineHourWidth / 60;
+			return {
+				top: rect.top,
+				bottom: rect.bottom,
+				left: rect.left + startMinutes * ppm,
+				right: rect.left + endMinutes * ppm
+			};
+		}
+		const layer = eventLayers.get(column);
+		const gridRect = grid.getBoundingClientRect();
+		let left = gridRect.left + column * ctx.resourceColumnWidth;
+		let right = left + ctx.resourceColumnWidth;
+		if (layer) ({left, right} = layer.getBoundingClientRect());
+		const ppm = ctx.hourHeight / 60;
+		const dayStart = ctx.dayStartHour * 60;
+		return {
+			left,
+			right,
+			top: gridRect.top + (startMinutes - dayStart) * ppm,
+			bottom: gridRect.top + (endMinutes - dayStart) * ppm
+		};
+	};
+	const interactionRect = (state) => {
+		if (!context) return null;
+		if (context.view === "month") return state.type === "drag-move" ? monthCells[state.preview.column]?.getBoundingClientRect() ?? null : null;
+		if (state.type === "select-range") {
+			const first = spanRect(context, state.range.startColumn, state.range.startMinutes, state.range.startMinutes);
+			const last = spanRect(context, state.range.endColumn, state.range.endMinutes, state.range.endMinutes);
+			if (!first || !last) return null;
+			return context.view === "timeline" ? {
+				left: first.left,
+				right: last.right,
+				top: Math.min(first.top, last.top),
+				bottom: Math.max(first.bottom, last.bottom)
+			} : {
+				top: first.top,
+				bottom: last.bottom,
+				left: Math.min(first.left, last.left),
+				right: Math.max(first.right, last.right)
+			};
+		}
+		if (state.type === "drag-move" || state.type === "drag-resize") return spanRect(context, state.preview.column, state.preview.startMinutes, state.preview.endMinutes);
+		return null;
+	};
+	const scrollTargets = () => {
+		if (!context || !body.clientWidth) return null;
+		const ctx = context;
+		const chain = scrollChain(body);
+		return {
+			chain,
+			viewports: [...chain.map((scroller, index) => scrollViewport(scroller, index === 0 ? stickyWidth(ctx) : 0)), windowViewport()]
+		};
+	};
+	const revealTarget = (target, focus, axis) => {
+		const targets = scrollTargets();
+		if (targets) applyScrolls(targets.chain, revealScrolls(target, targets.viewports, focus, axis));
+	};
+	const reveal = (state) => {
+		const focus = revealFocus(state);
+		const target = interactionRect(state);
+		if (context && focus && target) revealTarget(target, focus, context.view === "timeline" ? "x" : "y");
+	};
 	const applyPreview = (state) => {
 		if (!context) return;
 		lastState = state;
@@ -10282,7 +11086,7 @@ function createRenderer(element, callbacks) {
 		const startMinutes = context.dayStartHour * 60;
 		dragPreview.remove();
 		selectionOverlay.remove();
-		element.classList.toggle("scheduler-interacting", state.type === "drag-move" || state.type === "drag-resize" || state.type === "select-range");
+		element.classList.toggle("scheduler-interacting", isDragging(state));
 		if (context.view === "month") {
 			applyMonthPreview(state);
 			return;
@@ -10401,22 +11205,42 @@ function createRenderer(element, callbacks) {
 		findBoxByOccurrence(occurrenceKey) {
 			for (const ref of boxRefs.values()) if (ref.box.occurrence.key === occurrenceKey) return ref;
 		},
-		focusEvent(occurrenceKey) {
+		focusEvent(occurrenceKey, options) {
 			const ref = this.findBoxByOccurrence(occurrenceKey);
 			if (ref) {
-				ref.element.focus();
+				ref.element.focus(options);
 				return;
 			}
 			for (const chip of element.querySelectorAll("[data-part=\"event\"]")) if (chip.dataset.coreuiKey === occurrenceKey) {
-				chip.focus();
+				chip.focus(options);
 				return;
 			}
 		},
 		preview(state) {
 			applyPreview(state);
 		},
+		reveal(state) {
+			reveal(state);
+		},
+		edgeScroll(edge, seconds) {
+			const targets = scrollTargets();
+			const deltas = targets && edge.step(targets.viewports, seconds);
+			if (!targets || !deltas) return false;
+			applyScrolls(targets.chain, deltas);
+			return true;
+		},
+		revealElement(target) {
+			revealTarget(target.getBoundingClientRect(), {
+				lead: "start",
+				edgeOnly: false
+			}, "y");
+		},
 		focusDialog() {
-			dialogHost.querySelector("[data-part=\"title-input\"]")?.focus();
+			const takesFocus = (target) => {
+				target.focus();
+				return target.getRootNode().activeElement === target;
+			};
+			if (![...dialogHost.querySelectorAll(`[data-part="dialog-body"] :is(a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"]))`)].some((field) => takesFocus(field))) dialogHost.querySelector("[data-part=\"dialog-cancel\"]")?.focus();
 		},
 		updateNow(now) {
 			updateNow(now);
@@ -10430,6 +11254,7 @@ function createRenderer(element, callbacks) {
 			element.classList.toggle("scheduler-is-loading", loading);
 		},
 		dispose() {
+			disposeDialogSlot();
 			if (windowFrame) {
 				cancelAnimationFrame(windowFrame);
 				windowFrame = 0;
@@ -10491,6 +11316,7 @@ const Default = {
 	resourceColumnWidth: 160,
 	resources: [],
 	selectable: true,
+	slots: {},
 	snap: 15,
 	timeZone: null,
 	timelineDays: 7,
@@ -10516,6 +11342,7 @@ const DefaultType = {
 	resourceColumnWidth: "number",
 	resources: "array",
 	selectable: "boolean",
+	slots: "object",
 	snap: "number",
 	timeZone: "(string|null)",
 	timelineDays: "number",
@@ -10540,7 +11367,10 @@ var Scheduler = class extends BaseComponent {
 		this._nowTimer = null;
 		this._machineMode = "grid";
 		this._pointerSession = null;
+		this._edgeScroll = createEdgeScroll();
+		this._edgeFrame = 0;
 		this._keyboardGrab = null;
+		this._keyboardGrabBox = null;
 		this._slotFocus = {
 			column: 0,
 			slot: 0
@@ -10548,6 +11378,7 @@ var Scheduler = class extends BaseComponent {
 		this._slotSelection = null;
 		this._dialog = null;
 		this._dialogFocusPending = false;
+		this._dialogValues = null;
 		this._fetchedRange = null;
 		this._fetchToken = 0;
 		this._touchPending = null;
@@ -10565,6 +11396,13 @@ var Scheduler = class extends BaseComponent {
 		this._onWindowPointerMove = (event) => this._handlePointerMove(event);
 		this._onWindowPointerUp = (event) => this._handlePointerUp(event);
 		this._onWindowPointerCancel = () => this._cancelInteraction();
+		this._onSessionScroll = () => {
+			const { point } = this._edgeScroll;
+			if (this._pointerSession && point) this._machine.pointerMove(this._normalizePointer({
+				clientX: point.x,
+				clientY: point.y
+			}));
+		};
 		this._onWindowKeyDown = (event) => {
 			if (event.key === "Escape") this._cancelInteraction();
 		};
@@ -10598,7 +11436,13 @@ var Scheduler = class extends BaseComponent {
 				this._changeDate(dateISO);
 				this.setView("day");
 			},
-			onDialogDismiss: () => this._closeDialog()
+			onDialogDismiss: () => this._closeDialog(),
+			onDialogValues: (values) => {
+				if (this._dialogValues) this._dialogValues = {
+					...this._dialogValues,
+					...values
+				};
+			}
 		});
 		this._unsubscribe = this._store.store.subscribe(() => this._render()).unsubscribe;
 		this._addEventListeners();
@@ -10663,6 +11507,7 @@ var Scheduler = class extends BaseComponent {
 	}
 	dispose() {
 		this._machine.cancel();
+		this._stopEdgeScroll();
 		this._clearTouchPress();
 		this._endTouchDrag();
 		this._teardownWindowListeners();
@@ -10766,6 +11611,7 @@ var Scheduler = class extends BaseComponent {
 			dayStartHour: this._config.dayStartHour,
 			dayList: this._dayList,
 			dialogOccurrence,
+			dialogValues: dialogOccurrence ? this._dialogValues : null,
 			hourHeight: this._config.hourHeight,
 			labels: this._labels,
 			locale: this._config.locale ?? void 0,
@@ -10777,6 +11623,7 @@ var Scheduler = class extends BaseComponent {
 			resources: state.resources,
 			selection: state.selection,
 			showResourceButton: state.resources.length > 0,
+			slots: this._config.slots,
 			timeZone: state.timeZone,
 			timelineHourWidth: this._config.timelineHourWidth,
 			timelineModel: this._timeline,
@@ -10793,7 +11640,7 @@ var Scheduler = class extends BaseComponent {
 		if (this._dialogFocusPending && dialogOccurrence) {
 			this._dialogFocusPending = false;
 			this._renderer.focusDialog();
-		} else if (focusedKey && !dialogOccurrence) this._renderer.focusEvent(focusedKey);
+		} else if (focusedKey && !dialogOccurrence) this._renderer.focusEvent(focusedKey, { preventScroll: true });
 		this._maybeFetch();
 	}
 	_visibleWindow() {
@@ -10864,12 +11711,14 @@ var Scheduler = class extends BaseComponent {
 		window.addEventListener("pointerup", this._onWindowPointerUp);
 		window.addEventListener("pointercancel", this._onWindowPointerCancel);
 		window.addEventListener("keydown", this._onWindowKeyDown);
+		window.addEventListener("scroll", this._onSessionScroll, true);
 	}
 	_teardownWindowListeners() {
 		window.removeEventListener("pointermove", this._onWindowPointerMove);
 		window.removeEventListener("pointerup", this._onWindowPointerUp);
 		window.removeEventListener("pointercancel", this._onWindowPointerCancel);
 		window.removeEventListener("keydown", this._onWindowKeyDown);
+		window.removeEventListener("scroll", this._onSessionScroll, true);
 	}
 	_normalizePointer(event) {
 		const gridRect = this._renderer.refs.grid.getBoundingClientRect();
@@ -11037,7 +11886,9 @@ var Scheduler = class extends BaseComponent {
 		}
 		event.preventDefault();
 		if (this._pointerSession) this._machine.cancel();
+		this._dropKeyboardGrab();
 		this._pointerSession = { pointerId: event.pointerId };
+		this._edgeScroll.start(event.clientX, event.clientY);
 		this._capturePointer(event.pointerId);
 		this._setupWindowListeners();
 		this._machine.pointerDown(this._normalizePointer(event), target);
@@ -11054,6 +11905,7 @@ var Scheduler = class extends BaseComponent {
 	}
 	_beginTouchPress(event, target) {
 		this._clearTouchPress();
+		this._dropKeyboardGrab();
 		const pointer = this._normalizePointer(event);
 		window.addEventListener("touchmove", this._onTouchMove, { passive: false });
 		window.addEventListener("pointerup", this._onTouchTapUp);
@@ -11069,6 +11921,7 @@ var Scheduler = class extends BaseComponent {
 				window.removeEventListener("pointerup", this._onTouchTapUp);
 				this._touchDragging = true;
 				this._pointerSession = { pointerId: pending.pointerId };
+				this._edgeScroll.start(pending.x, pending.y);
 				this._capturePointer(pending.pointerId);
 				this._setupWindowListeners();
 				this._machine.pointerDown(pointer, pending.target);
@@ -11084,7 +11937,36 @@ var Scheduler = class extends BaseComponent {
 		window.removeEventListener("pointerup", this._onTouchTapUp);
 	}
 	_handlePointerMove(event) {
-		if (this._pointerSession && event.pointerId === this._pointerSession.pointerId) this._machine.pointerMove(this._normalizePointer(event));
+		if (this._pointerSession && event.pointerId === this._pointerSession.pointerId) {
+			this._edgeScroll.move(event.clientX, event.clientY);
+			this._machine.pointerMove(this._normalizePointer(event));
+			this._startEdgeScroll();
+		}
+	}
+	_startEdgeScroll() {
+		if (this._edgeFrame || !isDragging(this._machine.getState())) return;
+		let last = performance.now();
+		const frame = (time) => {
+			this._edgeFrame = 0;
+			const seconds = Math.max(time - last, 0) / 1e3;
+			last = time;
+			if (this._pointerSession && isDragging(this._machine.getState()) && this._renderer.edgeScroll(this._edgeScroll, seconds)) this._edgeFrame = requestAnimationFrame(frame);
+		};
+		this._edgeFrame = requestAnimationFrame(frame);
+	}
+	_stopEdgeScroll() {
+		cancelAnimationFrame(this._edgeFrame);
+		this._edgeFrame = 0;
+		this._edgeScroll.stop();
+	}
+	_dropKeyboardGrab() {
+		if ((this._keyboardGrab || this._slotSelection) && this._machine.getState().type !== "idle") {
+			this._machine.cancel();
+			this._renderer.announce(this._labels.eventCancelled);
+		}
+		this._keyboardGrab = null;
+		this._keyboardGrabBox = null;
+		this._slotSelection = null;
 	}
 	_handlePointerUp(event) {
 		if (this._pointerSession && event.pointerId === this._pointerSession.pointerId) {
@@ -11092,6 +11974,7 @@ var Scheduler = class extends BaseComponent {
 			this._releasePointer(event.pointerId);
 			this._endTouchDrag();
 			this._teardownWindowListeners();
+			this._stopEdgeScroll();
 			this._machine.pointerUp();
 		}
 	}
@@ -11108,15 +11991,67 @@ var Scheduler = class extends BaseComponent {
 		}
 		this._clearTouchPress();
 		this._endTouchDrag();
+		this._stopEdgeScroll();
 		if (this._pointerSession) this._releasePointer(this._pointerSession.pointerId);
+		const grabbed = this._keyboardGrab;
+		const grabbedBox = this._keyboardGrabBox;
+		const selecting = this._slotSelection !== null;
 		this._pointerSession = null;
 		this._keyboardGrab = null;
+		this._keyboardGrabBox = null;
 		this._slotSelection = null;
 		this._teardownWindowListeners();
 		if (this._machine.getState().type !== "idle") {
 			this._machine.cancel();
 			this._renderer.announce(this._labels.eventCancelled);
 		}
+		const box = grabbedBox ? this._renderer.getBox(grabbedBox) : void 0;
+		if (box) box.element.focus();
+		else if (grabbed) this._renderer.focusEvent(grabbed);
+		else if (selecting) this._applySlotFocus(true);
+		if ((grabbed || selecting) && document.activeElement && this._element.contains(document.activeElement)) this._renderer.revealElement(document.activeElement);
+	}
+	_grabEvent(element, key, shiftKey) {
+		const occurrence = this._occurrenceByKey(key);
+		const title = occurrence?.event.title ?? "";
+		const ownBoxKey = element.dataset.coreuiBoxKey ?? "";
+		const resize = shiftKey && (this._isTimeGrid() || this._store.store.state.view === "timeline") && Boolean(this._renderer.getBox(ownBoxKey));
+		const boxKey = resize ? this._endBoxKey(key) : ownBoxKey;
+		if (boxKey === void 0) {
+			this._renderer.announce(interpolate(this._labels.eventEndOutsideView, { title }));
+			return;
+		}
+		const origin = this._keyboardOrigin(element, key, boxKey, resize);
+		if (!origin) return;
+		if (boxKey !== ownBoxKey) this._renderer.getBox(boxKey)?.element.focus();
+		this._keyboardGrab = key;
+		this._keyboardGrabBox = boxKey;
+		this._machine.grab(key, origin, resize ? "resize-end" : "move", (occurrence && this._dragSnap(occurrence)) ?? this._config.snap);
+		this._renderer.announce(interpolate(resize ? this._labels.eventEndGrabbed : this._labels.eventGrabbed, { title }));
+	}
+	_stepEvent(nudge) {
+		const before = this._machine.getState();
+		if (!stepApplies(before, nudge)) return;
+		this._machine.nudge(nudge);
+		this._announceStep(before);
+	}
+	_announceStep(before) {
+		const state = this._machine.getState();
+		const { timeZone, view } = this._store.store.state;
+		this._renderer.announce(stepAnnouncement(before, state, {
+			view,
+			labels: this._labels,
+			locale: this._config.locale ?? void 0,
+			timeZone,
+			occurrence: state.type === "drag-move" || state.type === "drag-resize" ? this._occurrenceByKey(state.occurrenceKey) : void 0,
+			columns: this._viewModel?.columns,
+			timeline: this._timeline,
+			monthDays: this._month?.days
+		}));
+		this._renderer.reveal(state);
+	}
+	_endBoxKey(key) {
+		return (this._timeline ? this._timeline.rows.flatMap((row) => row.boxes) : this._viewModel?.columnLayouts.flatMap((layout) => layout.boxes) ?? []).find((box) => box.occurrence.key === key && !box.continuesAfter)?.key;
 	}
 	_handleEventKeydown(event) {
 		const element = event.target.closest(SELECTOR_EVENT);
@@ -11140,12 +12075,7 @@ var Scheduler = class extends BaseComponent {
 				this._machine.commit();
 				return;
 			}
-			const origin = this._keyboardOrigin(element, key);
-			const occurrence = this._occurrenceByKey(key);
-			if (!origin) return;
-			this._keyboardGrab = key;
-			this._machine.grab(key, origin, event.shiftKey && this._isTimeGrid() ? "resize-end" : "move", (occurrence && this._dragSnap(occurrence)) ?? this._config.snap);
-			this._renderer.announce(interpolate(this._labels.eventGrabbed, { title: occurrence?.event.title ?? "" }));
+			this._grabEvent(element, key, event.shiftKey);
 			return;
 		}
 		if (!grabbed) return;
@@ -11171,10 +12101,10 @@ var Scheduler = class extends BaseComponent {
 		}[event.key];
 		if (nudge) {
 			event.preventDefault();
-			this._machine.nudge(nudge);
+			this._stepEvent(nudge);
 		}
 	}
-	_keyboardOrigin(element, key) {
+	_keyboardOrigin(element, key, boxKey, resize) {
 		if (this._store.store.state.view === "month") {
 			const occurrence = this._occurrenceByKey(key);
 			const dayIndex = Number(element.dataset.coreuiDayIndex ?? element.closest(SELECTOR_MONTH_DAY)?.dataset.coreuiDayIndex ?? 0);
@@ -11186,13 +12116,12 @@ var Scheduler = class extends BaseComponent {
 			};
 		}
 		if (this._store.store.state.view === "agenda") return null;
-		const boxKey = element.dataset.coreuiBoxKey;
-		const ref = boxKey ? this._renderer.getBox(boxKey) : void 0;
+		const ref = this._renderer.getBox(boxKey);
 		if (!ref) return null;
 		return {
 			column: ref.columnIndex,
 			startMinutes: ref.box.startMinutes,
-			endMinutes: ref.box.startMinutes + ref.box.height
+			endMinutes: resize ? ref.box.endMinutes : ref.box.startMinutes + ref.box.height
 		};
 	}
 	_handleSlotKeydown(event) {
@@ -11218,6 +12147,7 @@ var Scheduler = class extends BaseComponent {
 			const extension = extensions[event.key];
 			if (extension) {
 				event.preventDefault();
+				const before = this._machine.getState();
 				this._slotSelection = {
 					column: Math.min(Math.max(this._slotSelection.column + (extension.columns ?? 0), 0), this._columnCount() - 1),
 					minutes: Math.min(Math.max(this._slotSelection.minutes + (extension.minutes ?? 0), startMinutes), endMinutes)
@@ -11232,6 +12162,7 @@ var Scheduler = class extends BaseComponent {
 						y: 100
 					}
 				});
+				this._announceStep(before);
 			}
 			return;
 		}
@@ -11262,6 +12193,7 @@ var Scheduler = class extends BaseComponent {
 					y: 100
 				}
 			});
+			this._announceStep({ type: "idle" });
 			return;
 		}
 		const navigationKey = NAVIGATION_KEYS[event.key];
@@ -11302,6 +12234,8 @@ var Scheduler = class extends BaseComponent {
 		if (!this._config.selectable) return;
 		const selection = click.occurrenceKey ? [click.occurrenceKey] : [];
 		this._dialog = click.occurrenceKey ?? null;
+		const occurrence = this._dialog ? this._occurrenceByKey(this._dialog) : void 0;
+		this._dialogValues = occurrence ? createEventFormValues(occurrence) : null;
 		this._dialogFocusPending = Boolean(click.occurrenceKey);
 		this._store.setSelection(selection);
 		EventHandler.trigger(this._element, EVENT_SELECTION_CHANGE, { selection });
@@ -11316,38 +12250,17 @@ var Scheduler = class extends BaseComponent {
 	}
 	_saveDialog() {
 		const occurrence = this._dialog ? this._occurrenceByKey(this._dialog) : void 0;
-		if (!occurrence) return;
-		const value = (part) => this._element.querySelector(`[data-part="${part}"]`)?.value ?? "";
-		const title = value("title-input").trim() || void 0;
-		const start = value("start-input");
-		let end = value("end-input");
-		const colorInput = this._element.querySelector("[data-part=\"color-input\"]");
-		const color = colorInput && colorInput.value !== colorInput.dataset.coreuiInitial ? colorInput.value : occurrence.event.color;
-		const rrule = value("repeat-select") || void 0;
-		const scopeValue = value("scope-select");
-		if (!start || !end) return;
-		const { timeZone } = this._store.store.state;
-		const startZoned = toZoned(start, timeZone);
-		let endZoned = toZoned(end, timeZone);
-		if (Temporal.ZonedDateTime.compare(endZoned, startZoned) <= 0) {
-			endZoned = startZoned.add(exactDuration(occurrence.start, occurrence.end));
-			end = toISO(endZoned);
-		}
-		if (!occurrence.allDay && this._blocksCommit(occurrence, startZoned, endZoned, occurrence.event.resourceId)) return;
+		const result = occurrence && this._dialogValues ? applyEventFormValues(occurrence, this._dialogValues, this._store.store.state.timeZone) : null;
+		if (!occurrence || !result) return;
+		if (!occurrence.allDay && this._blocksCommit(occurrence, result.start, result.end, occurrence.event.resourceId)) return;
+		const scope = this._element.querySelector("[data-part=\"scope-select\"]")?.value;
 		this._dialog = null;
 		this._applyPatch({
 			action: "update",
-			event: {
-				...occurrence.event,
-				title,
-				color,
-				rrule,
-				start,
-				end
-			},
+			event: result.event,
 			occurrenceKey: occurrence.recurring ? occurrence.key : void 0,
-			scope: occurrence.recurring ? scopeValue : void 0
-		}, occurrence, interpolate(this._labels.eventUpdated, { title: title ?? "" }));
+			scope: occurrence.recurring ? scope : void 0
+		}, occurrence, interpolate(this._labels.eventUpdated, { title: result.event.title ?? "" }));
 	}
 	_blocksBusinessHours(start, end) {
 		const hours = this._config.businessHours;
@@ -11379,6 +12292,7 @@ var Scheduler = class extends BaseComponent {
 	}
 	_handleCommit(commit) {
 		this._keyboardGrab = null;
+		this._keyboardGrabBox = null;
 		if (commit.action === "select") {
 			this._createFromSelection(commit.range);
 			return;
@@ -11451,7 +12365,7 @@ var Scheduler = class extends BaseComponent {
 		}, occurrence, interpolate(this._labels.eventResized, {
 			title: occurrence.event.title ?? "",
 			start: this._formatTime(start),
-			end: this._formatTime(end)
+			end: this._formatEnd(start, end)
 		}));
 	}
 	_timelineZoned(offsetMinutes) {
@@ -11472,10 +12386,11 @@ var Scheduler = class extends BaseComponent {
 			const shiftDays = commit.action === "move" ? Math.round(commit.deltaMinutes / MINUTES_IN_DAY) : 0;
 			const startDate = commit.action === "resize" && commit.handle === "start" ? model.days[0].add({ days: Math.round(preview.startMinutes / MINUTES_IN_DAY) }) : occurrence.start.toPlainDate().add({ days: shiftDays });
 			const endDate = commit.action === "resize" && commit.handle === "end" ? model.days[0].add({ days: Math.round(preview.endMinutes / MINUTES_IN_DAY) }) : occurrence.end.toPlainDate().add({ days: shiftDays });
+			const endExclusive = Temporal.PlainDate.compare(endDate, startDate) > 0 ? endDate : startDate.add({ days: 1 });
 			const event = {
 				...occurrence.event,
 				start: startDate.toString(),
-				end: (Temporal.PlainDate.compare(endDate, startDate) > 0 ? endDate : startDate.add({ days: 1 })).toString(),
+				end: endExclusive.toString(),
 				resourceId
 			};
 			this._applyPatch({
@@ -11483,7 +12398,11 @@ var Scheduler = class extends BaseComponent {
 				event,
 				occurrenceKey: occurrence.recurring ? occurrence.key : void 0,
 				scope
-			}, occurrence, interpolate(this._labels.eventUpdated, { title: occurrence.event.title ?? "" }));
+			}, occurrence, commit.action === "resize" ? interpolate(this._labels.eventResized, {
+				title: occurrence.event.title ?? "",
+				start: this._formatDay(startDate),
+				end: this._formatDay(endExclusive.subtract({ days: 1 }))
+			}) : interpolate(this._labels.eventUpdated, { title: occurrence.event.title ?? "" }));
 			return;
 		}
 		if (commit.action === "move") {
@@ -11512,7 +12431,7 @@ var Scheduler = class extends BaseComponent {
 		}) : interpolate(this._labels.eventResized, {
 			title: occurrence.event.title ?? "",
 			start: this._formatTime(start),
-			end: this._formatTime(end)
+			end: this._formatEnd(start, end)
 		}));
 	}
 	_createFromSelection(range) {
@@ -11632,6 +12551,9 @@ var Scheduler = class extends BaseComponent {
 	}
 	_formatDay(value) {
 		return createDateLabelFormat(this._config.locale ?? void 0).format(value);
+	}
+	_formatEnd(start, end) {
+		return createMomentFormat(this._config.locale ?? void 0, this._store.store.state.timeZone).end(start, end);
 	}
 };
 export { DEFAULT_LABELS, Scheduler };

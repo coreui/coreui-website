@@ -90,9 +90,14 @@ Messages support `{token}` interpolation. The full set with defaults:
 | `eventCancelled` | `Cancelled` |
 | `eventCreated` | `Created {title}, {date} {start} to {end}` |
 | `eventDeleted` | `{title} deleted` |
+| `eventEndGrabbed` | `{title} end grabbed. Use the arrow keys to resize, Enter to confirm, Escape to cancel` |
+| `eventEndOutsideView` | `The end of {title} is outside the view` |
 | `eventGrabbed` | `{title} grabbed. Use the arrow keys to move, Enter to confirm, Escape to cancel` |
 | `eventMoved` | `{title} moved to {date} {start}` |
 | `eventResized` | `{title} now lasts from {start} to {end}` |
+| `eventStep` | `{start} to {end}` |
+| `eventStepLimit` | `Cannot go further` |
+| `eventStepResource` | `{resource}, {start} to {end}` |
 | `eventUpdated` | `{title} updated` |
 | `loadFailed` | `Failed to load events` |
 | `month` | `Month` |

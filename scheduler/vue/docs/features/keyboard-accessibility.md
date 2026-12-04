@@ -14,14 +14,23 @@ contract, not an add-on.
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Slot grid | Move the roving slot focus (hour / day). |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Empty slot | Anchor a range selection; arrows extend it; <kbd>Enter</kbd> creates the event. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Event | Grab the event; arrows move it by `snap` / day; <kbd>Enter</kbd> confirms. |
-| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Event | Grab the end edge instead — arrows resize. |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Event | Grab the end edge instead — arrows resize (event boxes in the time-grid and timeline views; all-day chips in the time grid are not resized). On an event split across days this grabs the end wherever it is shown and moves focus there; when the end lies outside the view (past the visible days, hours or window), nothing is grabbed and the scheduler announces it. |
 | <kbd>F2</kbd> | Event | Open the [edit dialog](https://coreui.io/scheduler/vue/docs/features/recurrence/#editing-occurrences) (title, times, color, repeat). |
 | <kbd>Escape</kbd> | Anywhere | Close the dialog, or cancel the active drag, selection or grab (pointer drags too). |
 | <kbd>Delete</kbd> / <kbd>Backspace</kbd> | Event | Delete the event (or occurrence, per the active scope). |
 
 In the month view the arrows move by ±1 day and ±1 week; in the timeline
 <kbd>←</kbd>/<kbd>→</kbd> move in time and <kbd>↑</kbd>/<kbd>↓</kbd> between
-resources.
+resources; with the end edge grabbed, <kbd>←</kbd>/<kbd>→</kbd> resize, all-day
+bars by whole days and never below one day.
+
+While an event is grabbed or a range is being selected, each arrow step scrolls the
+view just enough to keep what changes on screen: the preview of a moved event, the
+moved edge of a resized one, the moving end of a selection. The scheduler's own
+scroll area scrolls first, then any scrolling container around it, then the page.
+Arrows that do not apply to a resize (left and right in the time grid, up and down
+in the timeline) do nothing. <kbd>Escape</kbd> returns focus to the grabbed event,
+or to the slot the selection started from.
 
 The edit dialog is a native `<dialog>` opened with `showModal()`, so it renders
 in the top layer — above surrounding app chrome whatever its `z-index`, and
@@ -37,6 +46,10 @@ moving it ("moved to …"), resizing, creating, deleting, cancelling, and
 rejected drops when [overlap control](https://coreui.io/scheduler/vue/docs/features/overlap/) is on. Every
 message is localizable through the [labels](https://coreui.io/scheduler/vue/docs/customization/localization/)
 system.
+
+Each arrow step of a keyboard drag or selection is announced with the times the
+change would save, the resource in the timeline and resource views and the day in
+the month view, or with "Cannot go further" when the step hits a limit.
 
 ## Semantics
 
