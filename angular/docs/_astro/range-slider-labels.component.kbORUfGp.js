@@ -1,0 +1,3 @@
+import{i as e}from"./_router_module-chunk.B4U6zzUq.js";import{Mn as t,Nn as n,Yt as r,un as i}from"./common.Dr8Sj-vM.js";import{un as a}from"./coreui-angular-pro.CAdIXPTN.js";var o=()=>[`Start`,`Middle`,`End`],s=()=>[30,70],c=class e{static{this.ɵfac=function(t){return new(t||e)}}static{this.ɵcmp=r({type:e,selectors:[[`docs-range-slider-labels`]],decls:1,vars:4,consts:[[3,`labels`,`value`]],template:function(e,r){e&1&&i(0,`c-range-slider`,0),e&2&&t(`labels`,n(2,o))(`value`,n(3,s))},dependencies:[a],styles:[`[_nghost-%COMP%]   .range-slider[_ngcontent-%COMP%] {
+  margin-bottom: 1rem !important;
+}`]})}};c.clientProviders=[e([])];export{c as RangeSliderLabelsComponent};
