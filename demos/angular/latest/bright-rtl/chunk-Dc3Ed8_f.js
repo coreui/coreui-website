@@ -1,0 +1,1 @@
+var e=[{path:``,loadComponent:()=>import(`./chunk-C14pJO_s.js`).then(t=>t.SchedulerViewComponent),data:{title:`Scheduler`}}];export{e as routes};

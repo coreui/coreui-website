@@ -1,0 +1,1 @@
+var e=[{path:``,data:{title:`Error pages`},children:[{path:``,redirectTo:`404`,pathMatch:`full`},{path:`404`,loadComponent:()=>import(`./chunk-DOzg647q.js`).then(t=>t.Page404Component),data:{title:`Page 404`}},{path:`500`,loadComponent:()=>import(`./chunk-C096xe8P.js`).then(t=>t.Page500Component),data:{title:`Page 500`}}]}];export{e as routes};

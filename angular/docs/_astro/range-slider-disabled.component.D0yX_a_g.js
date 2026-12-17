@@ -1,0 +1,3 @@
+import{i as e}from"./_router_module-chunk.B4U6zzUq.js";import{At as t,Mn as n,Nn as r,Yt as i,un as a}from"./common.Dr8Sj-vM.js";import{un as o}from"./coreui-angular-pro.CAdIXPTN.js";var s=()=>[50,75],c=class e{static{this.ɵfac=function(t){return new(t||e)}}static{this.ɵcmp=i({type:e,selectors:[[`docs-range-slider-disabled`]],decls:2,vars:3,consts:[[`disabled`,``,3,`value`]],template:function(e,i){e&1&&a(0,`c-range-slider`,0)(1,`c-range-slider`,0),e&2&&(n(`value`,50),t(),n(`value`,r(2,s)))},dependencies:[o],styles:[`[_nghost-%COMP%]   .range-slider[_ngcontent-%COMP%]:not(:last-child) {
+  margin-bottom: 1rem !important;
+}`]})}};c.clientProviders=[e([])];export{c as RangeSliderDisabledComponent};

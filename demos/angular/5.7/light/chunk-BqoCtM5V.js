@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-Cf8NA-ex.js`).then(t=>t.SmartTablesComponent),data:{title:`Smart Table`}}];export{o as routes};

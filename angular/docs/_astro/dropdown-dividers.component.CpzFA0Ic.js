@@ -1,0 +1,6 @@
+import{i as e,t}from"./_router_module-chunk.B4U6zzUq.js";import{At as n,Mn as r,Nn as i,Yt as a,hn as o,ir as s,mn as c,un as l}from"./common.Dr8Sj-vM.js";import{Q as u,X as d}from"./coreui-angular-pro.CAdIXPTN.js";var f=()=>[],p=class e{static{this.ɵfac=function(t){return new(t||e)}}static{this.ɵcmp=a({type:e,selectors:[[`docs-dropdown-dividers`]],decls:15,vars:6,consts:[[1,`dropdown-menu`],[`cDropdownItem`,``,3,`routerLink`],[`cDropdownDivider`,``],[`cDropdownItem`,``]],template:function(e,t){e&1&&(o(0,`ul`,0)(1,`li`)(2,`a`,1),s(3,`Action`),c()(),o(4,`li`)(5,`a`,1),s(6,`Another action`),c()(),o(7,`li`)(8,`a`,1),s(9,`Something else here`),c()(),o(10,`li`),l(11,`hr`,2),c(),o(12,`li`)(13,`button`,3),s(14,`Separated link`),c()()()),e&2&&(n(2),r(`routerLink`,i(3,f)),n(3),r(`routerLink`,i(4,f)),n(3),r(`routerLink`,i(5,f)))},dependencies:[u,t,d],styles:[`[_nghost-%COMP%] {
+      .dropdown-menu[_ngcontent-%COMP%] {
+        display: block;
+        position: static;
+      }
+    }`]})}};p.clientProviders=[e([])];export{p as DropdownDividersComponent};

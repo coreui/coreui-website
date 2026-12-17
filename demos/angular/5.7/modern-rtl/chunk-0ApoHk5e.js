@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-MET5NgR8.js`).then(t=>t.FullCalendarNgComponent),data:{title:`FullCalendar`}}];export{o as routes};

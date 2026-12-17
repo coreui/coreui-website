@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-1kAfpXA3.js`).then(t=>t.FullCalendarNgComponent),data:{title:`FullCalendar`}}];export{o as routes};
