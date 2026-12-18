@@ -195,6 +195,38 @@ import { CIconSvg } from '@coreui/icons-vue'
 </script>
 ```
 
+## Accessibility
+
+From `@coreui/icons-vue` 2.2.2, `<CIcon>` shows an icon to screen readers only when the icon has a name:
+
+- Without a `title`, `aria-label` or `aria-labelledby`, the svg gets `aria-hidden="true"`. Use this for an icon next to text that already says what it means, such as the label of a button.
+- With a `title`, the svg is an image named by it. The title renders as the svg's `<title>`, which the browser shows as a tooltip, and as its `aria-label`, so a button whose only content is the icon gets its name from the icon in Safari with VoiceOver as well.
+- `aria-label` or `aria-labelledby` name the icon without a tooltip.
+- An `aria-hidden` you pass always wins.
+
+```html
+<template>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <CButton color="primary">
+      <CIcon :icon="cilCloudDownload" class="me-2" />
+      Download
+    </CButton>
+    <CIcon :icon="cilWarning" size="xl" title="Warning" />
+    <CButton color="danger">
+      <CIcon :icon="cilTrash" title="Delete" />
+    </CButton>
+  </div>
+</template>
+
+<script setup>
+import { CButton } from '@coreui/vue'
+import { CIcon } from '@coreui/icons-vue'
+import { cilCloudDownload, cilTrash, cilWarning } from '@coreui/icons'
+</script>
+```
+
+From 2.2.3, `<CIconSvg>` applies the same rules to the svg you pass in: a `title` becomes its `<title>` and `aria-label`, and an `aria-label`, `aria-labelledby` or `aria-hidden` already on that svg is kept. A `<title>` you write inside the svg yourself does not name it, so pass the text as the `title` prop.
+
 ## Available icons
 
 CoreUI Icons package is delivered with more than 1500 icons in multiple formats SVG, PNG, and Webfonts. CoreUI Icons are beautifully crafted symbols for common actions and items. You can use them in your digital products for web or mobile app.
