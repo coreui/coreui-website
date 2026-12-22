@@ -1,0 +1,3 @@
+import{i as e}from"./_router_module-chunk.BbA6j6mV.js";import{Jt as t,Mn as n,jn as r,kt as i,ln as a}from"./common.5C8vTSLJ.js";import{un as o}from"./coreui-angular-pro.D1FSAXnh.js";var s=()=>[50,75],c=class e{static{this.ɵfac=function(t){return new(t||e)}}static{this.ɵcmp=t({type:e,selectors:[[`docs-range-slider-steps`]],decls:2,vars:3,consts:[[`step`,`.25`,3,`value`],[`step`,`5`,3,`value`]],template:function(e,t){e&1&&a(0,`c-range-slider`,0)(1,`c-range-slider`,1),e&2&&(r(`value`,50),i(),r(`value`,n(2,s)))},dependencies:[o],styles:[`[_nghost-%COMP%]   .range-slider[_ngcontent-%COMP%]:not(:last-child) {
+  margin-bottom: 1rem !important;
+}`]})}};c.clientProviders=[e([])];export{c as RangeSliderStepsComponent};

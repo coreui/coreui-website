@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-Bu0ondES.js`).then(t=>t.ChartsComponent),data:{title:`Charts`}}];export{o as routes};

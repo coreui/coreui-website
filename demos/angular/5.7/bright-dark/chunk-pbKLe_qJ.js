@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-dgiJ7YEk.js`).then(t=>t.SmartTablesComponent),data:{title:`Smart Table`}}];export{o as routes};

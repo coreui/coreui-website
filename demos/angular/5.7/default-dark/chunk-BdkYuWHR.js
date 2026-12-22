@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-7S--GDfq.js`).then(t=>t.DataGridViewComponent),data:{title:`Data Grid`}}];export{o as routes};

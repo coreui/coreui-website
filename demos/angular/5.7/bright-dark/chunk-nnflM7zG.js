@@ -1,0 +1,1 @@
+var e=[{path:``,data:{title:`Plugins`},children:[{path:``,redirectTo:`full-calendar`,pathMatch:`full`},{path:`full-calendar`,loadChildren:()=>import(`./chunk-BG2o1aqm.js`).then(t=>t.routes)},{path:`google-maps`,loadChildren:()=>import(`./chunk-Dyok7BjW.js`).then(t=>t.routes)}]}];export{e as routes};

@@ -1,0 +1,1 @@
+var o=[{path:``,data:{title:`Apps`},children:[{path:`email`,loadChildren:()=>import(`./chunk-Bv9IQOA5.js`).then(t=>t.routes)},{path:`invoicing`,loadChildren:()=>import(`./chunk-Ds65lTIS.js`).then(t=>t.routes)}]}];export{o as routes};
