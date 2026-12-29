@@ -1,0 +1,1 @@
+import{C as e,_ as t,b as n,h as r,m as i,u as a}from"./runtime-core.esm-bundler.B1JYCaBB.js";import{n as o}from"./_plugin-vue_export-helper.BxuIHT2i.js";function s(s,c){let l=o(()=>e(c)),u=!1,d=()=>{u||l.refresh(e(s))};t(()=>{let{mask:t,tokens:n,maskPlaceholder:r}=e(c);return[e(s),t,n,r]},d,{flush:`post`,immediate:!0}),a()&&(i(d),r(d)),n(()=>{u=!0,l.detach()})}export{s as t};

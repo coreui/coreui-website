@@ -1,0 +1,716 @@
+# CoreUI Scroll Area JavaScript documentation
+
+> Native scrolling with customizable overlay scrollbars for JavaScript, React, Vue and Angular.
+
+
+---
+
+# Scroll Area Introduction
+
+> Add a custom scrollbar to a list, a sidebar or a table while keeping native scrolling.
+
+CoreUI Scroll Area lets you style the scrollbars of a native scrolling container.
+Use it for a long list, a navigation panel or a wide table. The browser handles
+wheel scrolling, touch gestures and keyboard navigation.
+
+Drag the thumb, click the track or focus the list and press Page Down.
+
+```html
+<div id="files" class="scroll-area border rounded" style="height: 12rem">
+  <div class="scroll-area-viewport" tabindex="0" role="group" aria-label="Project files">
+    <ul class="scroll-area-content list-group list-group-flush">
+      <li class="list-group-item">Design brief.pdf</li>
+      <li class="list-group-item">Cover photo.png</li>
+      <li class="list-group-item">Budget.xlsx</li>
+      <li class="list-group-item">Presentation.pptx</li>
+      <li class="list-group-item">Meeting notes.docx</li>
+      <li class="list-group-item">Interview.mp3</li>
+      <li class="list-group-item">Brand assets.zip</li>
+      <li class="list-group-item">Release notes.md</li>
+    </ul>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+new ScrollArea(document.querySelector('#files'), { orientation: 'vertical', visibility: 'auto' })
+```
+
+## How it works
+
+The viewport holds the scroll position. Place one viewport inside the root and one content element inside the viewport.
+The tracks sit beside the viewport and overlay its edges. Changing the size of
+the viewport or content updates the thumb automatically.
+
+- Choose [one or both axes](https://coreui.io/scroll-area/docs/guides/orientation/) to match the layout.
+- [Read the scroll position](https://coreui.io/scroll-area/docs/guides/scroll-position/) or scroll to the top from a button.
+- [Customize the thumb and track](https://coreui.io/scroll-area/docs/guides/customizing/) with CSS variables.
+
+## Get started
+
+[Install the package](https://coreui.io/scroll-area/docs/getting-started/installation/) and follow the [quickstart](https://coreui.io/scroll-area/docs/getting-started/quickstart/).
+The examples use CoreUI utilities for spacing and borders. Only the Scroll Area stylesheet is required for scrolling.
+
+
+---
+
+# Scroll Area Installation
+
+> Set up CoreUI Scroll Area and its shared stylesheet in JavaScript.
+
+## npm
+
+```sh
+npm install @coreui/scroll-area
+```
+
+Load the shared stylesheet once in your application entry point.
+
+```js
+import '@coreui/scroll-area/styles.css'
+```
+
+## ES modules
+
+```ts
+import { ScrollArea } from '@coreui/scroll-area'
+```
+
+Importing the module does not scan the document. Create an instance after the markup is mounted and call `dispose()` before removing it.
+
+## Standalone HTML
+
+For a page without a bundler, load the stylesheet and the script from a CDN. To host them yourself, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/`.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/coreui-scroll-area.min.js"></script>
+
+<div class="scroll-area" data-coreui-scroll-area data-coreui-orientation="vertical"
+     style="height: 8rem">
+  <div class="scroll-area-viewport" tabindex="0" role="group" aria-label="Activity">
+    <div class="scroll-area-content" style="line-height: 3rem">
+      <p>Draft saved</p>
+      <p>Review requested</p>
+      <p>Review completed</p>
+    </div>
+  </div>
+</div>
+```
+
+The script initializes roots marked with `data-coreui-scroll-area` once the document is ready.
+For a root added later, call `window.coreui.ScrollArea.getOrCreateInstance(root)`.
+Use only one initialization method per root.
+
+Continue with the [quickstart](https://coreui.io/scroll-area/docs/getting-started/quickstart/).
+
+
+---
+
+# Scroll Area Quickstart
+
+> Make a list scroll vertically and keep its place in the tab order.
+
+## Constrain the height
+
+After [installation](https://coreui.io/scroll-area/docs/getting-started/installation/), give the root a height or place it in a bounded flex or grid layout. If it grows with the list, there is nothing to scroll. A flex child may need `min-height: 0`.
+
+## Add the list
+
+Give the root one direct viewport and the viewport one direct content element. Keep the list and its items together inside the content element.
+With `vertical`, text must fit or wrap within the available width.
+
+```html
+<div id="Quickstart" class="scroll-area border rounded" style="height: 9rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Activity" tabindex="0">
+    <div class="scroll-area-content">
+      <ol class="mb-0 py-2" style="line-height: 2rem">
+        <li>Draft created</li>
+        <li>Images uploaded</li>
+        <li>Review requested</li>
+        <li>Revision submitted</li>
+        <li>Changes approved</li>
+        <li>Draft published</li>
+      </ol>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector('#Quickstart')
+new ScrollArea(root, { orientation: 'vertical' })
+```
+
+## Try the scrollbar
+
+Hover over the list, focus it with Tab or scroll its contents. The thumb appears while you interact.
+By default, the tracks start fading out after 600 ms of inactivity once the pointer and focus leave. Change the wait with `autoHideDelay` or [try another visibility mode](https://coreui.io/scroll-area/docs/getting-started/playground/). Both fades take 150 ms by default and respect reduced motion.
+Set `visibility: 'auto'` to keep them visible whenever the list overflows.
+
+Change options on the same instance, for example with `area.setVisibility('auto')`. See the [playground](https://coreui.io/scroll-area/docs/getting-started/playground/). Dispose of the instance before removing the root.
+
+Experiment with the settings in the [playground](https://coreui.io/scroll-area/docs/getting-started/playground/).
+
+
+---
+
+# Scroll Area Playground
+
+> Choose when scrollbars appear and watch the thumb adapt to a changing list.
+
+Choose **scroll** and move the pointer over the list. Scroll to reveal the track, then change **Hide delay** and try again. Choose **Short list** to compare **auto** and **always** without overflow. **Reset** restores eight items.
+
+Use **Reserve space** to move the track beside the content and **RTL** to switch sides.
+
+```html
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+  <label
+    >Visibility<select class="form-select form-select-sm" id="mode">
+      <option value="hover">hover</option>
+      <option value="scroll">scroll</option>
+      <option value="auto">auto</option>
+      <option value="always">always</option>
+    </select></label
+  >
+  <label
+    >Hide delay<select class="form-select form-select-sm" id="delay">
+      <option value="0">0 ms</option>
+      <option value="300">300 ms</option>
+      <option value="600" selected>600 ms</option>
+      <option value="1200">1200 ms</option>
+    </select></label
+  >
+  <label
+    >Thumb length<select class="form-select form-select-sm" id="size">
+      <option value="0">Automatic</option>
+      <option value="24">24 px</option>
+      <option value="48">48 px</option>
+    </select></label
+  >
+  <label><input class="form-check-input" type="checkbox" id="drag" checked /> Drag thumb</label>
+  <label><input class="form-check-input" type="checkbox" id="click" checked /> Click track</label>
+  <button type="button" class="btn btn-outline-primary btn-sm" id="short">Short list</button>
+  <label><input id="stable" class="form-check-input" type="checkbox" /> Reserve space</label>
+  <label><input id="rtl" class="form-check-input" type="checkbox" /> RTL</label>
+  <button id="add" class="btn btn-outline-primary btn-sm" type="button">Add item</button>
+  <button id="reset" class="btn btn-outline-primary btn-sm" type="button">Reset</button>
+</div>
+<div class="scroll-area border rounded" id="queue" style="height: 10rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Queue" tabindex="0">
+    <ol class="scroll-area-content py-2 mb-0" style="line-height: 2rem"></ol>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector('#queue')
+const list = root.querySelector('ol')
+const mode = document.querySelector('#mode')
+const delay = document.querySelector('#delay')
+const stable = document.querySelector('#stable')
+const rtl = document.querySelector('#rtl')
+const area = new ScrollArea(root, { orientation: 'vertical' })
+const size = document.querySelector('#size')
+const drag = document.querySelector('#drag')
+const click = document.querySelector('#click')
+
+function add() {
+  const item = document.createElement('li')
+  item.textContent = 'Task ' + (list.children.length + 1)
+  list.append(item)
+}
+
+function reset() {
+  list.replaceChildren()
+  for (let i = 0; i < 8; i++) add()
+  area.scrollToEdge('top')
+}
+
+mode.addEventListener('change', () => area.setVisibility(mode.value))
+delay.addEventListener('change', () => area.setAutoHideDelay(Number(delay.value)))
+size.addEventListener('change', () => {
+  const length = Number(size.value)
+  area.setThumbSizeLimits(length || 24, length)
+})
+drag.addEventListener('change', () => {
+  if (drag.checked) area.enableThumbDrag()
+  else area.disableThumbDrag()
+})
+click.addEventListener('change', () => {
+  if (click.checked) area.enableTrackClick()
+  else area.disableTrackClick()
+})
+stable.addEventListener('change', () => area.setScrollbarGutter(stable.checked ? 'stable' : 'overlay'))
+rtl.addEventListener('change', () => {
+  root.dir = rtl.checked ? 'rtl' : 'ltr'
+})
+document.querySelector('#short').addEventListener('click', () => {
+  list.replaceChildren()
+  add()
+  add()
+})
+document.querySelector('#add').addEventListener('click', add)
+document.querySelector('#reset').addEventListener('click', reset)
+reset()
+```
+
+## Visibility
+
+| Mode | When the scrollbar appears |
+| --- | --- |
+| `hover` (default) | On hover, keyboard focus, scrolling or dragging. |
+| `scroll` | On scrolling or dragging. Hover and focus alone leave it hidden. |
+| `auto` | Whenever content overflows on that axis. |
+| `always` | On each enabled axis. A full, inactive thumb indicates that the content fits. |
+
+For `hover` and `scroll`, `autoHideDelay` sets the wait before fading starts. The default is 600 ms. Zero removes the wait. The [fade duration](https://coreui.io/scroll-area/docs/guides/customizing/) is independent. System scrollbars follow device settings.
+
+## Changing options
+
+Use setters on the instance to keep the same viewport and listeners. For example, `area.setVisibility('scroll')` changes the mode and `area.setThumbSizeLimits(24, 48)` updates both limits together. Changing the threshold or layout establishes a new edge state without emitting edge events.
+
+## Thumb size and interaction
+
+Choose **auto** visibility and **48 px** for **Thumb length**. Add items to compare the fixed length with **Automatic**. The example sets both limits to the selected length. The default `minThumbSize` is 24 px and the minimum is capped at half the track. A `maxThumbSize` of 0 removes the upper limit. A positive maximum must be at least the minimum.
+
+Turn off **Click track** to disable paging outside the thumb. Turn off **Drag thumb** to disable dragging independently. The `trackClick` and `thumbDrag` options leave wheel and keyboard scrolling available.
+
+## Changing the content
+
+Scroll Area remeasures after text edits, added or removed children and changes in size. A long word in a table cell can reveal a horizontal track even if the surrounding box stays the same size.
+
+See [Orientation](https://coreui.io/scroll-area/docs/guides/orientation/) for horizontal and two-axis examples.
+
+
+---
+
+# Scroll Area Orientation
+
+> Choose vertical, horizontal or two-dimensional scrolling.
+
+## Both axes
+
+The default orientation is `both`. Each track appears only when its axis overflows. Give a wide table a minimum width and constrain the container height.
+
+```html
+<div id="Orientation" class="scroll-area border rounded" style="height: 10rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Quarterly sales" tabindex="0">
+    <div class="scroll-area-content">
+      <table class="table mb-0" style="min-width: 62rem">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Berlin</th>
+            <th>London</th>
+            <th>Paris</th>
+            <th>Warsaw</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">January</th>
+            <td>120</td>
+            <td>65</td>
+            <td>54</td>
+            <td>50</td>
+          </tr>
+          <tr>
+            <th scope="row">February</th>
+            <td>137</td>
+            <td>72</td>
+            <td>87</td>
+            <td>65</td>
+          </tr>
+          <tr>
+            <th scope="row">March</th>
+            <td>154</td>
+            <td>79</td>
+            <td>120</td>
+            <td>80</td>
+          </tr>
+          <tr>
+            <th scope="row">April</th>
+            <td>171</td>
+            <td>86</td>
+            <td>153</td>
+            <td>95</td>
+          </tr>
+          <tr>
+            <th scope="row">May</th>
+            <td>188</td>
+            <td>93</td>
+            <td>186</td>
+            <td>110</td>
+          </tr>
+          <tr>
+            <th scope="row">June</th>
+            <td>205</td>
+            <td>100</td>
+            <td>219</td>
+            <td>125</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector('#Orientation')
+new ScrollArea(root, { orientation: 'both', visibility: 'auto' })
+```
+
+## Horizontal
+
+Keep the row on one line and give it enough height for the horizontal track. The viewport hides vertical overflow.
+
+```html
+<div id="Horizontal" class="scroll-area border rounded" style="height: 5rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Months" tabindex="0">
+    <div class="scroll-area-content">
+      <div class="d-flex gap-2 p-2" style="width: max-content">
+        <span class="border rounded px-4 py-2">January</span
+        ><span class="border rounded px-4 py-2">February</span
+        ><span class="border rounded px-4 py-2">March</span
+        ><span class="border rounded px-4 py-2">April</span
+        ><span class="border rounded px-4 py-2">May</span
+        ><span class="border rounded px-4 py-2">June</span
+        ><span class="border rounded px-4 py-2">July</span
+        ><span class="border rounded px-4 py-2">August</span
+        ><span class="border rounded px-4 py-2">September</span
+        ><span class="border rounded px-4 py-2">October</span
+        ><span class="border rounded px-4 py-2">November</span
+        ><span class="border rounded px-4 py-2">December</span>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector('#Horizontal')
+new ScrollArea(root, { orientation: 'horizontal', visibility: 'auto' })
+```
+
+## Vertical
+
+Use `vertical` for [a list of files](https://coreui.io/scroll-area/docs/getting-started/introduction/). Long names should wrap because the viewport hides horizontal overflow.
+
+
+---
+
+# Scroll Area Scroll position
+
+> Load more rows at the bottom, read the scroll position and return to the top.
+
+## Infinite scroll
+
+Scroll to the bottom to append ten older versions at a time, up to 50. The example uses local data. When fetching pages, ignore requests while a fetch is in progress and stop after the last page.
+
+`edgeReached.coreui.scroll-area` fires when an edge comes within `overflowEdgeThreshold` pixels. `edgeLeft.coreui.scroll-area` fires when it moves farther away. Listen on the root and read `event.detail.edge` for `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+The first measurement is silent. Appending rows moves the bottom away from the viewport, so reaching it again can load another page. Make sure the first page fills the viewport with enough content to scroll.
+
+Browsers can round the scroll range at different zoom levels. Once you scroll away from the start, Scroll Area treats the last CSS pixel as the end when reporting progress and edge events.
+
+## Read the offset
+
+The viewport owns the scroll position. Listen for `scroll` on `area.viewport`. Read `scrollTop` or `scrollLeft` in the handler. This example rounds the vertical offset for display.
+
+```html
+<div id="history" class="scroll-area border rounded" style="height: 8rem">
+  <div class="scroll-area-viewport" role="group" aria-label="History" tabindex="0">
+    <ul class="scroll-area-content mb-0"></ul>
+  </div>
+</div>
+<button id="back" class="btn btn-primary btn-sm mt-2" type="button">Back to top</button>
+<button id="bottom" type="button" class="btn btn-outline-primary btn-sm ms-2 mt-2">Go to bottom</button>
+<span id="progress" class="ms-2">0%</span>
+<span id="position" class="ms-2">0 px</span>
+<span id="loaded" role="status" class="ms-2"></span>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+const root = document.querySelector('#history')
+const list = root.querySelector('ul')
+const loaded = document.querySelector('#loaded')
+function loadMore() {
+  const count = list.children.length
+  if (count >= 50) return
+  for (let i = count; i < count + 10; i++) {
+    const item = document.createElement('li')
+    item.textContent = 'Version ' + (50 - i)
+    list.append(item)
+  }
+  loaded.textContent = list.children.length + ' of 50'
+}
+loadMore()
+const area = new ScrollArea(root, { orientation: 'vertical' })
+root.addEventListener('edgeReached.coreui.scroll-area', (event) => {
+  if (event.detail.edge === 'bottom') loadMore()
+})
+const position = document.querySelector('#position')
+const progress = document.querySelector('#progress')
+function measure() {
+  progress.textContent = Math.round(area.getScrollProgress().y * 100) + '%'
+  position.textContent = Math.round(area.viewport.scrollTop) + ' px'
+}
+area.viewport.addEventListener('scroll', measure)
+root.addEventListener('edgeLeft.coreui.scroll-area', measure)
+document.querySelector('#bottom').addEventListener('click', () => area.scrollToEdge('bottom'))
+document.querySelector('#back').addEventListener('click', () => area.scrollToEdge('top'))
+```
+
+## Move the viewport
+
+Call `area.scrollToEdge('top')` to return to the beginning. **Go to bottom** scrolls to the last loaded row, which can load another page. Pass `'smooth'` or `'instant'` as the second argument to override the default `'auto'`. Use `'start'` and `'end'` on horizontal lists. Start is on the right in RTL. The other axis keeps its position.
+
+## Read the progress
+
+After mounting, `area.getScrollProgress()` returns `{ x, y }`. Each fraction runs from 0 at the start to 1 at the end. An axis without a scroll range or disabled by orientation returns 0. Read the value again when more rows load because the same offset now represents a smaller fraction of the list.
+
+See the [API reference](https://coreui.io/scroll-area/docs/api/scroll-area/) for the complete list of options.
+
+
+---
+
+# Scroll Area Right to left
+
+> Position the vertical scrollbar for right-to-left content.
+
+## Set the direction
+
+The computed direction of the viewport determines the position of the vertical track.
+Set `dir="rtl"` on the root or a parent. The vertical overlay moves to the left.
+
+```html
+<div id="Direction" class="scroll-area border rounded" dir="rtl" style="height: 9rem">
+  <div class="scroll-area-viewport" role="group" aria-label="آخر النشاطات" tabindex="0">
+    <div class="scroll-area-content">
+      <ol class="mb-0 p-4" lang="ar" style="line-height: 2rem">
+        <li>إنشاء مسودة</li>
+        <li>تحميل الصور</li>
+        <li>طلب المراجعة</li>
+        <li>تحديث الملف</li>
+        <li>اعتماد التغييرات</li>
+        <li>نشر المقال</li>
+      </ol>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector('#Direction')
+new ScrollArea(root, { orientation: 'vertical', visibility: 'auto' })
+```
+
+## Change direction at runtime
+
+Change `dir` on the viewport, the root or a parent. Scroll Area reads the computed direction on the next animation frame. A change in the window size is unnecessary. The horizontal start edge is on the right in RTL.
+
+Try switching **RTL** in the [playground](https://coreui.io/scroll-area/docs/getting-started/playground/).
+
+
+---
+
+# Scroll Area Accessibility
+
+> Name the scrolling viewport and preserve native keyboard and touch behavior.
+
+## Keyboard access
+
+Tab to the list in the [quickstart](https://coreui.io/scroll-area/docs/getting-started/quickstart/) and use the arrow keys or Page Down to move through it.
+With a missing or `0` `tabindex`, the viewport has a tab stop only while it overflows on an enabled axis. The tracks add no tab stops.
+Keep the focus outline visible and use native lists, headings and links inside the viewport.
+
+## Accessible names
+
+If the context does not identify the area, use `aria-labelledby` to reference a visible heading.
+When there is no heading, set `aria-label` to a short name such as “Recent orders”.
+Put the name and `role="group"` on `.scroll-area-viewport`. Set `tabindex="0"` in the initial markup so the area can receive keyboard focus before initialization. Any other `tabindex` stays as you set it. `dispose()` puts the original back.
+
+## System scrollbars
+
+Forced colors and devices without a fine pointer use system scrollbars.
+Native wheel and touch gestures still work over the content. Leave at least 14px of space beside buttons and links for the default track when it is visible.
+
+
+---
+
+# Scroll Area Customizing
+
+> Change the size and color of the scrollbar with CSS variables.
+
+## Style one area
+
+Scroll the activity list. A shadow appears at each edge with more than 8px of hidden content. The scrollbar has its own space beside the list.
+
+Give the root a class so other areas keep their defaults. Place the CSS below in a global stylesheet after the Scroll Area styles.
+
+```html
+<div id="Customizing" class="scroll-area border rounded themed-area" style="height: 9rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Activity" tabindex="0">
+    <div class="scroll-area-content">
+      <ol class="mb-0 py-2" style="line-height: 2rem">
+        <li>Draft created</li>
+        <li>Images uploaded</li>
+        <li>Review requested</li>
+        <li>Revision submitted</li>
+        <li>Changes approved</li>
+        <li>Draft published</li>
+      </ol>
+    </div>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector('#Customizing')
+new ScrollArea(root, {
+  orientation: 'vertical',
+  overflowEdgeThreshold: 8,
+  scrollbarGutter: 'stable',
+  visibility: 'auto',
+})
+```
+
+## State attributes
+
+Use `[data-overflow-x]` and `[data-overflow-y]` on the root to detect which axes can scroll. They describe the available range, independent of the current position. Use `[data-scrolling]` and `[data-dragging]` to style the root during interaction.
+
+### Overflow edges
+
+`data-overflow-y-start` and `data-overflow-y-end` indicate content above and below the viewport. The horizontal equivalents are `data-overflow-x-start` and `data-overflow-x-end`. In RTL, the horizontal start is on the right. Set `overflowEdgeThreshold` to change the distance in pixels required to show these attributes. The default is 0.
+
+```css
+.themed-area[data-overflow-y-start] {
+  --top-shadow: inset 0 10px 12px -10px rgba(103, 85, 218, .65);
+}
+.themed-area[data-overflow-y-end] {
+  --bottom-shadow: inset 0 -10px 12px -10px rgba(103, 85, 218, .65);
+}
+.themed-area > .scroll-area-viewport {
+  box-shadow: var(--top-shadow, 0 0 transparent), var(--bottom-shadow, 0 0 transparent);
+}
+```
+
+## Customizing
+
+### CSS variables
+
+The default thumb is 6px wide. Its track has a hit area of at least 14px, or the thumb size plus 4px if that is larger. Set `scrollbarGutter` to `stable` to reserve that space on each enabled axis even when the tracks are hidden. The default `overlay` keeps the full viewport available. System scrollbars keep their native layout.
+
+On the root element, use `--cui-scroll-area-overflow-x-start`, `--cui-scroll-area-overflow-x-end`, `--cui-scroll-area-overflow-y-start` and `--cui-scroll-area-overflow-y-end` to read the actual distances in pixels regardless of the threshold. These four variables do not inherit into the scrolling content.
+
+Adjust the fade duration for both directions with `--cui-scroll-area-fade-duration`. Reduced motion disables the transition.
+
+```css
+.themed-area {
+  --cui-scroll-area-fade-duration: 150ms;
+  --cui-scroll-area-size: 9px;
+  --cui-scroll-area-thumb-color: #6755da;
+  --cui-scroll-area-thumb-hover-color: #5039ba;
+  --cui-scroll-area-track-color: rgba(103, 85, 218, .08);
+}
+```
+
+
+---
+
+# Scroll Area ScrollArea
+
+> Options, events and access to the scrolling element in JavaScript.
+
+```ts
+import { ScrollArea } from '@coreui/scroll-area'
+
+const area = ScrollArea.getOrCreateInstance(root, { orientation: 'vertical' })
+```
+
+## Options
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `autoHideDelay` | `number` | `600` | Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647. |
+| `maxThumbSize` | `number` | `0` | Maximum thumb length in pixels. Zero removes the upper limit. A positive maximum must be at least minThumbSize. |
+| `minThumbSize` | `number` | `24` | Minimum thumb length in pixels, capped at half the track on short tracks. |
+| `orientation` | `'vertical' \| 'horizontal' \| 'both'` | `both` | Enable the specified axes. The other axis is hidden in a single-axis layout. |
+| `overflowEdgeThreshold` | `number` | `0` | Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value. |
+| `scrollbarGutter` | `'overlay' \| 'stable'` | `overlay` | Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content. |
+| `thumbDrag` | `boolean` | `true` | Allow dragging the thumb. |
+| `trackClick` | `boolean` | `true` | Scroll one viewport when the track outside the thumb is clicked. |
+| `visibility` | `'hover' \| 'scroll' \| 'auto' \| 'always'` | `hover` | Choose hover, scroll, auto or always. |
+
+Options passed at creation take precedence over `data-coreui-min-thumb-size`, `data-coreui-max-thumb-size`, `data-coreui-thumb-drag`, `data-coreui-track-click`, `data-coreui-visibility`, `data-coreui-auto-hide-delay`, `data-coreui-orientation`, `data-coreui-overflow-edge-threshold` and `data-coreui-scrollbar-gutter`. Use `true` or `false` for thumb dragging and track clicks, and a non-negative number of pixels for the threshold.
+
+## Instance
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `viewport` | `HTMLElement` | - | The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`. |
+| `getOrCreateInstance` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Return the existing instance or create one. Options apply only at creation. |
+| `constructor` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Create a scroll area on a root that has a viewport and a content element. |
+| `getScrollProgress` | `() => { x: number; y: number; }` | - | Return logical x and y fractions from 0 to 1. Inactive axes return 0. |
+| `scrollToEdge` | `(edge: ScrollAreaEdge, behavior?: ScrollBehavior) => void` | - | Scroll to top, bottom, start or end on one axis. The optional behavior is auto, instant or smooth. |
+| `setOrientation` | `(value: NonNullable<ScrollAreaOptions['orientation']>) => void` | - | Change the enabled axes without replacing the viewport. |
+| `setScrollbarGutter` | `(value: NonNullable<ScrollAreaOptions['scrollbarGutter']>) => void` | - | Switch between overlay and stable spacing. |
+| `setOverflowEdgeThreshold` | `(value: number) => void` | - | Change the edge threshold in pixels without firing edge events. |
+| `setThumbSizeLimits` | `(min: number, max: number) => void` | - | Apply the minimum and maximum lengths together in pixels. Zero disables the maximum. |
+| `setMinThumbSize` | `(value: number) => void` | - | Change the minimum thumb length in pixels. |
+| `setMaxThumbSize` | `(value: number) => void` | - | Change the maximum thumb length in pixels. Zero removes the limit. |
+| `setVisibility` | `(value: NonNullable<ScrollAreaOptions['visibility']>) => void` | - | Switch between hover, scroll, auto and always. |
+| `setAutoHideDelay` | `(value: number) => void` | - | Change the delay before tracks start fading out, in milliseconds. |
+| `enableThumbDrag` | `() => void` | - | Allow dragging the thumb. |
+| `disableThumbDrag` | `() => void` | - | Stop dragging and ignore thumb presses. |
+| `enableTrackClick` | `() => void` | - | Allow clicks on the track to scroll one page. |
+| `disableTrackClick` | `() => void` | - | Ignore track clicks while preserving wheel and touch scrolling. |
+| `update` | `() => void` | - | Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation. |
+| `dispose` | `() => void` | - | Disconnect observers, remove generated tracks and restore native scrolling. |
+
+`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options or missing wrappers. Calling `dispose()` twice is safe.
+
+Use the setters above to update a live area. Use `setThumbSizeLimits(min, max)` when the two new limits would conflict with the old ones. An invalid change leaves the previous setting in place. See [Thumb size and interaction](https://coreui.io/scroll-area/docs/getting-started/playground/#thumb-size-and-interaction).
+
+## Events
+
+Listen for the native `scroll` event on `area.viewport`. Remove your own listeners before teardown. See [Scroll position](https://coreui.io/scroll-area/docs/guides/scroll-position/).
+
+## Edge events
+
+`edgeReached.coreui.scroll-area` fires when an edge comes within `overflowEdgeThreshold` pixels. `edgeLeft.coreui.scroll-area` fires when it moves farther away. Listen on the root and read `event.detail.edge` for `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+Each crossing fires once. Initial measurement and axes without overflow are silent. Resizing or editing content can also cross the threshold. These events do not bubble. See [Infinite scroll](https://coreui.io/scroll-area/docs/guides/scroll-position/#infinite-scroll).
+
+## Layout changes
+
+Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](https://coreui.io/scroll-area/docs/guides/rtl/) and [Customizing](https://coreui.io/scroll-area/docs/guides/customizing/).

@@ -1,0 +1,1 @@
+import{et as e}from"./runtime-core.esm-bundler.BBVtrHNS.js";import{t}from"./focus.C_cZ2gT9.js";var n=e=>!!e?.matches(`:disabled`)&&!e.disabled,r=(r,i)=>{let a=e(!1);return{disabled:a,leave:e=>{e.currentTarget.contains(e.relatedTarget)||(a.value=!1)},read:()=>{let e=n(r());return a.value=e&&t(i()),e},reset:()=>{a.value=!1}}};export{n,r as t};

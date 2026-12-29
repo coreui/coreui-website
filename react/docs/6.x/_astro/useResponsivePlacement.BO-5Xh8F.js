@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";import{n,r,s as i,t as a}from"./floating-ui.BUhFkHQQ.js";var o=e(t()),s=(e,t)=>{let s=(0,o.useMemo)(()=>i(e,t),[e,t]),c=(0,o.useCallback)(e=>{if(!s)return()=>{};let t=a(e);return()=>n(t)},[s]);return(0,o.useSyncExternalStore)(c,()=>r(s,e,s?window.innerWidth:0),()=>r(s,e,0))};export{s as t};

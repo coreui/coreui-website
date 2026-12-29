@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CButton.DG1udgkQ.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsxs)(`div`,{className:`d-grid gap-3`,children:[(0,r.jsx)(t,{theme:`primary`,children:`Button`}),(0,r.jsx)(t,{theme:`primary`,children:`Button`})]});export{i as ButtonBlockExample};

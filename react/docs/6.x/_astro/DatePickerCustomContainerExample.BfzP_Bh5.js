@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";import{t as n}from"./CDatePicker.DAm1-qSl.js";import{t as r}from"./jsx-runtime.DeJmsdMv.js";var i=e(t(),1),a=r(),o=()=>{let[e,t]=(0,i.useState)(null);return(0,a.jsx)(`div`,{ref:t,children:(0,a.jsx)(n,{container:e,locale:`en-US`})})};export{o as DatePickerCustomContainerExample};

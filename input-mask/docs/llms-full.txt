@@ -1,0 +1,1346 @@
+# CoreUI Input Mask JavaScript documentation
+
+> Headless input masking for any input — phone numbers, codes, dates and IDs — with React, Vue and Angular adapters. MIT licensed.
+
+
+---
+
+# Input Mask Introduction
+
+> CoreUI Input Mask adds a mask to an input you already have: no wrapper component, no extra DOM, no CSS.
+
+CoreUI Input Mask formats what people type into an `<input>` as they type it:
+phone numbers, postal codes, card numbers, dates, IDs. It adds behavior to an
+input you already render, from plain HTML or from any component library, and
+adds no element, no class and no stylesheet of its own.
+
+```html
+<input class="form-control" type="tel" data-coreui-input-mask="+48 000 000 000" aria-label="Phone number, 9 digits">
+```
+
+```html
+<input type="tel" data-coreui-input-mask="+48 000 000 000">
+```
+
+## What it does
+
+- Keeps two values for every field: `formatted`, what the field shows, and
+  `raw`, the characters the user typed into the slots of the mask.
+- Rejects a character the pattern does not accept without moving the caret or
+  changing the value, and tells the page through `onReject`.
+- Leaves the field empty until the user types, so `required` works as on a
+  plain input.
+- Keeps its own undo and redo history.
+- Works without a DOM for formatting on a server: `format()` and `unformat()`.
+
+## Packages
+
+| Package | For |
+| --- | --- |
+| `@coreui/input-mask` | Vanilla JavaScript, the engine and the script-tag build |
+| `@coreui/react-input-mask` | React 18 and 19 |
+| `@coreui/vue-input-mask` | Vue 3.4 and later |
+| `@coreui/angular-input-mask` | Angular 22 |
+
+All four are MIT licensed. The first release covers fixed patterns, lists of
+patterns, regular expressions, numbers and dates.
+
+
+---
+
+# Input Mask Installation
+
+> Install CoreUI Input Mask from npm or load it from a CDN with one script tag.
+
+## npm
+
+```sh
+npm install @coreui/input-mask
+```
+
+```js
+import { createMask } from '@coreui/input-mask'
+```
+
+The package is ES modules only and has no dependencies. Importing it touches
+neither `window` nor `document`, so the same import works in server code.
+
+## Script tag
+
+One file masks every input with a `data-coreui-input-mask` attribute once the
+document is parsed, and adds the global `CoreUIInputMask`:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@coreui/input-mask@0.1.0/dist/coreui-input-mask.min.js"></script>
+```
+
+`dist/coreui-input-mask.esm.min.js` is the same file as one ES module for
+`<script type="module">`. See [Data attributes](https://coreui.io/input-mask/docs/guides/data-attributes/).
+
+`numberMask` and `dateMask` are not in that file. Load
+`dist/coreui-input-mask-number.min.js` next to it, before or after, for the
+global `CoreUIInputMaskNumber`, and `dist/coreui-input-mask-date.min.js` for
+`CoreUIInputMaskDate`, or the `.esm.min.js` files of the same names as modules.
+See [Numbers & currency](https://coreui.io/input-mask/docs/guides/numbers/) and
+[Dates & times](https://coreui.io/input-mask/docs/guides/dates/).
+
+### Types for the globals
+
+The classic files define the globals; the `.esm.min.js` modules define
+none. Your own scripts can take the types of the globals from the package, at
+the version of the files you load (`npm install --save-dev @coreui/input-mask`):
+
+```js
+/// <reference types="@coreui/input-mask/global" />
+/// <reference types="@coreui/input-mask/global-number" />
+/// <reference types="@coreui/input-mask/global-date" />
+```
+
+The same names can go into `compilerOptions.types` of a `tsconfig.json` or
+`jsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "types": [
+      "@coreui/input-mask/global",
+      "@coreui/input-mask/global-number",
+      "@coreui/input-mask/global-date"
+    ]
+  }
+}
+```
+
+On TypeScript 5, a `types` list also stops the `@types` packages that load by
+themselves, so list those too. With `typeRoots` set, TypeScript looks for the
+names of the list in those folders only; use the reference there.
+
+Take `global-number` and `global-date` only when your pages load
+`dist/coreui-input-mask-number.min.js` and `dist/coreui-input-mask-date.min.js`:
+a reference in one file declares the global for the whole project. All three are
+types only, with nothing to import at
+run time, and resolve through the package's `exports`, which
+`moduleResolution` `node16`, `nodenext` and `bundler` read.
+
+## Size
+
+The budgets, in bytes gzip:
+
+| Entry | Budget |
+| --- | --- |
+| `format` + `unformat` | 3,000 |
+| `createMask` | 6,000 |
+| `dist/coreui-input-mask.min.js` | 7,500 |
+| `dist/coreui-input-mask.esm.min.js` | 7,500 |
+| `dist/coreui-input-mask-number.min.js` | 5,000 |
+| `dist/coreui-input-mask-number.esm.min.js` | 5,000 |
+| `dist/coreui-input-mask-date.min.js` | 3,500 |
+| `dist/coreui-input-mask-date.esm.min.js` | 3,500 |
+
+`npm run size` in `packages/input-mask` prints the current sizes and fails when
+one is over its budget.
+
+
+---
+
+# Input Mask Quickstart
+
+> Mask a phone field, read its raw value and react to edits.
+
+## 1. An input
+
+Any `<input>` of type `text`, `tel`, `search`, `url` or `password`:
+
+```html
+<input id="phone" type="tel">
+```
+
+## 2. A mask
+
+```js
+import { createMask } from '@coreui/input-mask'
+
+const mask = createMask(document.getElementById('phone'), '+48 000 000 000')
+```
+
+`0` is a digit; every other character of the pattern is fixed. See
+[Patterns & tokens](https://coreui.io/input-mask/docs/guides/patterns/).
+
+## 3. The values
+
+```js
+mask.formatted // '+48 123 456 789'
+mask.raw       // '123456789'
+mask.complete  // true
+```
+
+`onValueChange` is called once for every accepted edit:
+
+```html
+<input class="form-control mb-2" id="imQuickPhone" type="tel" aria-label="Phone number, 9 digits">
+<div>Raw: <output id="imQuickRaw"></output></div>
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imQuickPhone'), {
+  mask: '+48 000 000 000',
+  onValueChange(state) {
+    document.getElementById('imQuickRaw').textContent = state.raw
+  }
+})
+```
+
+## 4. Remove it
+
+```js
+mask.destroy()
+```
+
+The field keeps its value and becomes a plain input again.
+
+
+---
+
+# Input Mask Playground
+
+> Try a pattern and a placeholder and watch the formatted value, the raw value, completeness and the selection.
+
+Change the pattern or the placeholder and type into the field.
+
+```html
+<div class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label" for="imPlaygroundPattern">Pattern</label>
+    <input class="form-control font-monospace" id="imPlaygroundPattern" value="+48 000 000 000" spellcheck="false" aria-describedby="imPlaygroundError">
+    <div class="invalid-feedback" id="imPlaygroundError"></div>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="imPlaygroundPlaceholder">Placeholder</label>
+    <input class="form-control font-monospace" id="imPlaygroundPlaceholder" value="" spellcheck="false" placeholder="none">
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="imPlaygroundField">Field</label>
+    <input class="form-control" id="imPlaygroundField" type="text">
+  </div>
+  <dl class="col-12 row mt-3 mb-0">
+    <dt class="col-sm-3">formatted</dt><dd class="col-sm-9"><span class="font-monospace" id="imPlaygroundFormatted"></span></dd>
+    <dt class="col-sm-3">raw</dt><dd class="col-sm-9"><span class="font-monospace" id="imPlaygroundRaw"></span></dd>
+    <dt class="col-sm-3">complete</dt><dd class="col-sm-9"><span class="font-monospace" id="imPlaygroundComplete"></span></dd>
+    <dt class="col-sm-3">selection</dt><dd class="col-sm-9"><span class="font-monospace" id="imPlaygroundSelection"></span></dd>
+    <dt class="col-sm-3">last rejected</dt><dd class="col-sm-9"><span class="font-monospace" id="imPlaygroundRejected"></span></dd>
+  </dl>
+</div>
+```
+
+```js
+const pattern = document.getElementById('imPlaygroundPattern')
+const guide = document.getElementById('imPlaygroundPlaceholder')
+const field = document.getElementById('imPlaygroundField')
+const error = document.getElementById('imPlaygroundError')
+const show = (name, value) => {
+  document.getElementById(`imPlayground${name}`).textContent = value
+}
+
+let mask
+
+const render = () => {
+  if (!mask) {
+    return
+  }
+
+  const { formatted, raw, complete, selection } = mask.state
+
+  show('Formatted', JSON.stringify(formatted))
+  show('Raw', JSON.stringify(raw))
+  show('Complete', String(complete))
+  show('Selection', `${selection.start}–${selection.end}`)
+}
+
+const apply = () => {
+  try {
+    mask = CoreUIInputMask.createMask(field, {
+      mask: pattern.value,
+      maskPlaceholder: guide.value || undefined,
+      onValueChange: () => show('Rejected', ''),
+      onReject: text => show('Rejected', JSON.stringify(text))
+    })
+    pattern.classList.remove('is-invalid')
+    pattern.removeAttribute('aria-invalid')
+    error.textContent = ''
+  } catch (error_) {
+    pattern.classList.add('is-invalid')
+    pattern.setAttribute('aria-invalid', 'true')
+    error.textContent = error_.message
+  }
+
+  render()
+}
+
+pattern.addEventListener('input', apply)
+guide.addEventListener('input', apply)
+field.addEventListener('input', render)
+document.addEventListener('selectionchange', render)
+apply()
+```
+
+Characters of the pattern: `0` a digit, `a` a letter, `*` a letter or a digit,
+`\` makes the next character fixed. A placeholder character must not be one
+the pattern accepts.
+
+
+---
+
+# Input Mask Browsers & Devices
+
+> Which browsers CoreUI Input Mask supports and what has been tested.
+
+## Supported browsers
+
+| Browser | Version |
+| --- | --- |
+| Chrome, Edge | 123 and later |
+| Firefox | 129 and later |
+| Safari, iOS Safari | 17.5 and later |
+
+## What is tested
+
+- Chromium and Firefox with real key events (Playwright), and Chromium with an
+  IME composition driven through the DevTools protocol.
+- WebKit (Playwright) in continuous integration on Linux.
+- VoiceOver on macOS, once, in Chromium and Safari.
+
+Not tested yet: Safari on iOS, Android keyboards, IME composition outside
+Chromium and screen readers other than VoiceOver.
+
+## Input types
+
+`text`, `tel`, `search`, `url` and `password`. Other types have no selection
+API, so `createMask` refuses them with a `TypeError`.
+
+
+---
+
+# Input Mask Patterns & Tokens
+
+> The pattern syntax of CoreUI Input Mask and how to add your own tokens.
+
+A pattern is a string. Each character is one slot: a **token**, which the user
+fills, or a **literal**, which the mask shows.
+
+| Character | Accepts |
+| --- | --- |
+| `0` | a digit, `0`–`9` |
+| `a` | a letter in any script |
+| `*` | a letter or a digit |
+| `\` | makes the next character a literal |
+| anything else | a literal |
+
+```js
+createMask(input, '+48 000 000 000') // phone
+createMask(input, '00-000')          // Polish postal code
+createMask(input, 'aa 0000')         // two letters, four digits
+createMask(input, '\\0 00')          // a literal 0, then two digits
+```
+
+Literals appear together with the character that follows them: typing `4` into
+an empty `+48 000 000 000` gives `+48 4`. The user may type them too: `+48 123`
+gives `+48 123`, and `12/` stays `12/` in `00/00/0000`. A literal typed by hand
+is in `formatted` and not in `raw`. Digits that turn out not to be the prefix
+are data: `+41` gives `+48 41`.
+
+A pattern with no token, or one that ends in a lone `\`, throws a `TypeError`.
+
+A pattern counts characters and does not know what they mean: `00/00/0000` takes
+`99/99/9999`. For a date that has to exist, use
+[`dateMask`](https://coreui.io/input-mask/docs/guides/dates/).
+
+## Custom tokens
+
+`tokens` adds or replaces token characters. A token is a regular expression
+tested against one character, or an object with `test` and a `transform` that
+runs first:
+
+```html
+<input class="form-control" id="imColor" aria-label="Color, 6 hex digits">
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imColor'), {
+  mask: '#XXXXXX',
+  tokens: {
+    X: { test: /[0-9A-F]/, transform: char => char.toUpperCase() }
+  }
+})
+```
+
+A token key is one character, and `\` cannot be one. A `transform` has to
+return one character; `ß` upper-cased to `SS` is not accepted.
+
+## One character, one slot
+
+A token holds one Unicode code point. Characters built from several, such as a
+letter with a combining mark or most emoji sequences, are offered one code
+point at a time.
+
+
+---
+
+# Input Mask Lists & Regular Expressions
+
+> Several patterns in one field, and a regular expression for the whole value, in CoreUI Input Mask.
+
+A field that takes several formats gets a **list of patterns**; a value with no
+fixed layout gets a **regular expression**. Both are made by a function and set
+from script; [data attributes](https://coreui.io/input-mask/docs/guides/data-attributes/) take one pattern.
+
+## A list of patterns
+
+`listMask` takes the patterns in the order they are tried. The field shows the
+first one that holds what was typed: eleven digits show as a CPF, the twelfth
+switches to a CNPJ, and Backspace brings the CPF back.
+
+```html
+<input class="form-control" id="imTaxId" inputmode="numeric" aria-label="CPF, 11 digits, or CNPJ, 14 digits">
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imTaxId'), {
+  mask: CoreUIInputMask.listMask(['000.000.000-00', '00.000.000/0000-00'])
+})
+```
+
+`complete` follows the pattern on screen: the field is complete when that
+pattern is full. Pasted text, an initial value or a value written from outside
+goes to the pattern that keeps every digit of it, then to the one whose
+separators match the text, then to the one that reads more, then to the earlier
+one in the list. `11.222.333/0001-81` and `11222333000181` both show as the
+CNPJ.
+
+`tokens` and `maskPlaceholder` go to `listMask`, not next to it, and apply to
+every pattern; the placeholder is one character:
+
+```js
+const cards = CoreUIInputMask.listMask(['TU00 000000 00000', '0000 0000 0000 0000'], {
+  tokens: { T: /3/, U: /[47]/ },
+  maskPlaceholder: '_'
+})
+```
+
+### Order and literals
+
+The list is not sorted. A pattern that holds every value a later one holds
+hides it: with `['0000', '000']` the second is never shown, with
+`['000', '0000']` both are.
+
+Literals never choose a pattern. With `+48` and `+49` written as literals the
+country is lost when the digits fit both; put the distinguishing digit in a
+token instead:
+
+```js
+CoreUIInputMask.listMask(['+4E 000 000 000', '+4N 000 000 0000'], {
+  tokens: { E: /8/, N: /9/ }
+})
+```
+
+The user types the country digit, `8` or `9`, or the whole prefix: `+4` stays in
+the field and waits for the digit that decides.
+
+For a part that may be missing, an IBAN or the phone numbers of several countries,
+see [Optional parts & phones](https://coreui.io/input-mask/docs/guides/optional-parts/).
+
+A first token gives a pattern priority, not exclusivity: a sixteenth digit
+after `37` goes to the general card pattern above.
+
+### Text that fits two ways
+
+Two raw values can show the same text. With `['040', '0000']`, typing `12`
+and typing `142` both show `142`, the first complete and the second not; a
+reader that sees only the text reads `12`. Free text can also fit in a way no
+order settles: with `['+1 000', '00000']` the text `1234` reads as `+1 234`.
+Check the raw value when the difference matters.
+
+When the pattern changes, the whole value is rewritten and the separators move.
+VoiceOver reads only part of the new value and does not say that the format
+changed, so name both formats in the label (see
+[Accessibility](https://coreui.io/input-mask/docs/guides/accessibility/)).
+
+## A regular expression
+
+`regexpMask` takes two expressions, each matched against the whole value:
+`accept` for every value a user passes through while typing, and `complete` for
+the values that count as finished.
+
+```html
+<input class="form-control" id="imPin" inputmode="numeric" aria-label="PIN, 4 to 6 digits">
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imPin'), {
+  mask: CoreUIInputMask.regexpMask({ accept: /\d{0,6}/, complete: /\d{4,6}/ })
+})
+```
+
+- The field shows what was typed: there are no literals and no placeholder.
+- A typed character is kept when the value still matches `accept`. Pasted text
+  is taken whole when it matches, otherwise character by character: `12x345`
+  pasted into the PIN above gives `12345`.
+- `accept` has to match every step on the way: `/\d{4}/` alone would refuse the
+  first digit. The empty value is always allowed, so Backspace can clear the
+  field.
+- Nothing is inserted. A separator the expression requires is typed by the
+  user: with `accept: /\d{0,5}(-\d{0,4})?/`, pasted `123456789` gives `12345`
+  and `123456-7890` gives `12345-7890`.
+- The `g` and `y` flags are dropped, `m` throws a `TypeError`, and a lone
+  surrogate is never accepted.
+
+## Changing the mask
+
+`update()` with another mask clears the undo history, also when the text of the
+field stays.
+
+
+---
+
+# Input Mask Optional Parts & Phone Numbers
+
+> Parts a user may leave out, values of any length and phone numbers of several countries in CoreUI Input Mask.
+
+A pattern has no syntax for a part that may be missing. List the lengths
+instead: [`listMask`](https://coreui.io/input-mask/docs/guides/lists/) shows the first pattern that holds what was
+typed, so a longer one takes over when the value outgrows the shorter.
+
+## An optional part
+
+```html
+<input class="form-control" id="imZip" inputmode="numeric" autocomplete="postal-code" aria-label="ZIP code, 5 or 9 digits">
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imZip'), {
+  mask: CoreUIInputMask.listMask(['00000', '00000-0000'])
+})
+```
+
+- `complete` is `true` with five digits and with nine, and `false` between them.
+- The sixth digit brings the `-`, and Backspace over that digit takes it away
+  again. A `-` typed by hand after five digits waits for the rest, so `12345-` is
+  not complete.
+- Put the shorter pattern first, and the optional part at the end. The pattern is
+  chosen from the whole value, so with `['00/00', '00-00/00']` a fifth digit turns
+  `12/34` into `12-34/5`.
+
+## A value of any length
+
+Make the list with a loop. An IBAN has from 15 to 34 characters, shown in groups
+of four:
+
+```js
+const patterns = Array.from({ length: 20 }, (_, index) =>
+  '*'.repeat(index + 15).match(/.{1,4}/g).join(' ')
+)
+const iban = CoreUIInputMask.listMask(patterns, {
+  tokens: {
+    '*': { test: /[A-Z\d]/, transform: character => character.toUpperCase() }
+  }
+})
+```
+
+It is `complete` from 15 characters on, and not while a space typed after the
+last group waits for the next one. Every place takes a letter or a digit, so the
+user can correct any of them. The mask knows neither the length and layout of an
+IBAN in each country nor its check digits, so validate the whole raw value on
+submit.
+
+## Phone numbers of several countries
+
+For one country use one pattern, `+48 000 000 000`, and ask for the number without
+the code: `48512345678` typed there shows `+48 485 123 456`, because digits typed
+without the `+` are the number.
+
+For several countries, literals cannot tell them apart, so the digits of the
+country code are tokens: `P` takes only a `4` and `L` only an `8`, and `+PL` holds
+the numbers that begin with 48.
+
+```html
+<label class="form-label" for="imCountryPhone">Phone number with the country code</label>
+<input class="form-control" id="imCountryPhone" type="tel" autocomplete="tel" aria-describedby="imCountryPhoneResult">
+<output class="form-text d-block" id="imCountryPhoneResult"></output>
+```
+
+```js
+const field = document.getElementById('imCountryPhone')
+const result = document.getElementById('imCountryPhoneResult')
+
+const tokens = {
+  P: /4/,
+  L: /8/,
+  F: /3/,
+  U: /1/
+}
+const phones = CoreUIInputMask.listMask([
+  '+PL 000 000 000',
+  '+FF 0 00 00 00 00',
+  '+U (000) 000-0000',
+  `+${'0'.repeat(30)}`
+], { tokens })
+
+CoreUIInputMask.createMask(field, {
+  mask: phones,
+  onValueChange({ complete, raw }) {
+    result.textContent = complete ? `Complete: +${raw}` : ''
+  }
+})
+```
+
+| Typed or pasted | Field | `complete` |
+| --- | --- | --- |
+| `48123456789`, `+48 123 456 789` | `+48 123 456 789` | `true` |
+| `33123456789` | `+33 1 23 45 67 89` | `true` |
+| `+49 151 23456789` | `+4915123456789` | `false` |
+| `512345678`, no country code | `+512345678` | `false` |
+
+- **The last pattern** takes the numbers of every other country, without groups.
+  Without it such a number is bent to a listed country: `4915123456789` typed
+  shows `+48 9`, and pasted it shows `+1 (512) 345-6789`, which is even complete.
+  The pattern has 30 places, more than a phone number has digits, so `complete`
+  stays `false`, and you check that number yourself.
+- **A digit too many** goes to the last pattern too: `481234567890` shows
+  `+481234567890` and is not complete.
+- **The country code** has to be typed, so ask for it in the label. A number
+  without it can even be complete, as one of another country: `131 2555 0123`
+  shows `+1 (312) 555-0123`.
+- **Other ways to write the code** are not understood. `0048` is not read as
+  `+48`, and the `(0)` of `+33 (0)1 23 45 67 89` is read as a digit of the number.
+- **An extension** belongs in a field of its own. Here its digits join the number:
+  `+48 123 456 789 ext. 12` shows `+4812345678912`, which is not complete.
+- **`raw`** has the digits without the `+`: send `+${raw}`.
+
+The mask does not know which numbers exist. To check them, or to group the
+numbers of every country, use a library with the numbering plans, such as
+libphonenumber-js.
+
+
+---
+
+# Input Mask Numbers & Currency
+
+> Numbers and currency amounts in CoreUI Input Mask, shown the way the locale writes them.
+
+`numberMask` makes a mask for a number or a currency amount. The field shows
+the value the way `Intl.NumberFormat` writes it in the locale, and the group
+separators move as digits are typed. The raw value is the number as an exact
+decimal string: `$1,234.50` is `1234.50`.
+
+With a bundler, import it from the package:
+`import { numberMask } from '@coreui/input-mask'`. In the script-tag build it
+comes in a second file, with its own global, `CoreUIInputMaskNumber`; load it
+before or after the main file:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@coreui/input-mask@0.1.0/dist/coreui-input-mask.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@coreui/input-mask@0.1.0/dist/coreui-input-mask-number.min.js"></script>
+```
+
+A number mask is set from script; [data attributes](https://coreui.io/input-mask/docs/guides/data-attributes/)
+take a pattern only.
+
+## A currency amount
+
+`currency` takes an ISO 4217 code, and the locale places the symbol, its
+spacing and the sign. `locale` is `en-US` when it is omitted, not the language
+of the browser, so a server and a browser show the same text. The example pads
+the fraction when the field loses focus:
+
+```html
+<input class="form-control" id="imPrice" inputmode="decimal" aria-label="Price in US dollars">
+<div class="form-text" id="imPriceResult"></div>
+```
+
+```js
+const field = document.getElementById('imPrice')
+const result = document.getElementById('imPriceResult')
+const price = CoreUIInputMaskNumber.numberMask({ currency: 'USD', min: 0 })
+
+const show = state => {
+  result.textContent = state.raw ? `${state.complete ? 'Complete' : 'Not complete'}, raw value ${state.raw}` : ''
+}
+
+const mask = CoreUIInputMask.createMask(field, { mask: price, onValueChange: show })
+
+field.addEventListener('blur', () => {
+  mask.setRaw(price.pad(mask.raw))
+  show(mask.state)
+})
+```
+
+- **The decimal.** A typed `.` or `,` is the decimal in every locale: a touch
+  keyboard has one decimal key, and the device, not the page, decides which
+  character it types. Typing `1,234` by hand in a USD field therefore gives
+  `$1.23`, and the `4` is refused.
+- **Pasted text** is read the way the locale writes it: `1,234` pasted into
+  the field above is `1234`. Text written with the separators the other way
+  round is read too, `1.234,56` as `1234.56`, and a single `.` or `,` that
+  does not stand between groups of three is the decimal: `12,5` is `12.5`. The
+  text is taken whole or not at all, because a shortened amount would be a
+  different amount: `1.234` is refused, as it reads as three fraction digits.
+- **Digits.** The fraction takes the currency's digits, two for USD. A digit
+  over a full fraction and a letter are refused, and `onReject` is called.
+  Arabic-Indic, Persian and full-width digits are read too and kept as ASCII
+  digits in the raw value.
+- **The sign.** `-` changes the sign wherever the caret is. With `min` at zero
+  or above, as in the example, it is refused.
+- **Backspace** right after a group separator removes the digit before it.
+  When the whole integer part is deleted, `$1,234.56` becomes `$0.56` with the
+  `0` selected, so the next digit replaces it.
+
+## The raw value
+
+- `raw` is `''`, `-` or ASCII digits with an optional `.`: `-1234.5`. Digits
+  stay as typed: `007` and `12.00` are kept. There is no grouping and no
+  currency in it.
+- `complete` is `true` for a number within `min` and `max`. `''`, `-` and
+  `12.` are never complete. Apart from the minus sign that a `min` of zero or
+  more refuses, `min` and `max` decide `complete` only: a value outside them
+  is kept as typed, not clamped.
+- `pad(raw)` fills the fraction with zeros up to `minimumFractionDigits`:
+  `5`, `5.` and `5.1` give `5.00`, `5.00` and `5.10` in USD. The library never
+  pads on its own, not while typing, not on blur, not in `format`. `setRaw`
+  calls no `onValueChange`, so the example reads `mask.state` after it.
+- Give a raw value to `setRaw` or `createStateFromRaw`. `setValue`, `format`
+  and the initial value of the field read text the way the locale writes it,
+  so `1.234` in a `de-DE` field without a currency is 1234, while
+  `setRaw('1.234')` shows `1,234`.
+- A value written into the field that the mask cannot read, such as
+  `1234.567` in a USD field, counts as empty, and the next edit starts a new
+  value. Pasted, the same text is refused. The mask does not round: round a
+  value to the fraction digits of the field before you write it.
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pad` | `(raw: string) => string` | - | Fills the fraction of a raw value with zeros up to `minimumFractionDigits`; touches no field. |
+
+## Options
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `currency` | `string` | - | An ISO 4217 code: the symbol, its spacing and the sign go where the locale puts them. Not with `prefix` or `suffix`. |
+| `decimalSeparator` | `string` | - | Replaces the locale's decimal separator in the text. |
+| `groupSeparator` | `string` | - | Replaces the locale's group separator in the text; `''` turns grouping off. |
+| `locale` | `string` | - | The locale of `Intl.NumberFormat`; `en-US` when omitted or not supported. |
+| `max` | `string \| number` | - | The largest complete value, a decimal string or a safe integer. |
+| `maximumFractionDigits` | `number` | - | The most fraction digits; unlimited without `currency`, the currency's with it. |
+| `maximumIntegerDigits` | `number` | - | The most integer digits; unlimited by default. |
+| `min` | `string \| number` | - | The smallest complete value, a decimal string or a safe integer; from zero up a minus sign is refused. |
+| `minimumFractionDigits` | `number` | - | The fraction digits `pad` fills up to; 0 without `currency`, the currency's with it, at most `maximumFractionDigits`. |
+| `prefix` | `string` | - | Text put right before the first digit. |
+| `suffix` | `string` | - | Text put right after the last number character. |
+
+`prefix` and `suffix` put text the locale does not give around the number. A
+percentage is a `suffix`, and the raw value is the number shown: `12.5` for
+`12.5%`.
+
+```html
+<input class="form-control" id="imShare" inputmode="decimal" aria-label="Share, 0 to 100 percent">
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imShare'), {
+  mask: CoreUIInputMaskNumber.numberMask({
+    suffix: '%',
+    maximumFractionDigits: 1,
+    min: 0,
+    max: 100
+  })
+})
+```
+
+- `maximumFractionDigits: 0` makes an integer field, and `maximumIntegerDigits`
+  limits the integer part.
+- `groupSeparator: ''` turns grouping off in the text; pasted text with the
+  locale's group separators is still read as such. `decimalSeparator` and
+  `groupSeparator` replace the locale's characters: with `','` and `'.'` the
+  field shows `1.234,5`.
+- `locale` takes a numbering system: `ar-EG` shows Arabic-Indic digits, and
+  `en-US-u-nu-fullwide` full-width ones.
+- `min` and `max` take a decimal string or a safe integer. A number with a
+  fraction throws, because it is not always the decimal you wrote:
+  `99999999999999.99` is stored as `99999999999999.98`.
+- Options that contradict each other throw a `TypeError`: `currency` with a
+  `prefix` or `suffix` that is not empty, `min` above `max`, a separator, prefix or suffix that
+  holds a digit or a minus sign. A currency or a locale that `Intl.NumberFormat`
+  refuses throws its `RangeError`.
+
+## Keyboards
+
+The mask sets no `inputmode`. Use `numeric` for an integer field without
+negative values, `decimal` for a field with a fraction and without negative
+values, and `text` when a minus sign has to be typed: the numeric and decimal
+keyboards of an iPhone have no minus key.
+
+## Not supported
+
+Negative amounts in parentheses, a sign after the number, digits that enter
+from the right as on a cash register, compact and scientific notation,
+rounding, stepping with the arrow keys or the wheel, and a `Number` value.
+Read `raw` and convert it where the precision of a `Number` is enough. In the
+locales that put the sign after the amount, such as `fy-NL` with a currency,
+the field takes no negative value.
+
+
+---
+
+# Input Mask Dates & Times
+
+> Dates and 24-hour times in CoreUI Input Mask, typed in the order you choose and kept as ISO strings.
+
+`dateMask` makes a mask for a date, a time or both, in numbers. The
+day, the month and the year each keep their own digits, so correcting one does
+not move the others. The raw value is an ISO string: `16/05/2019` is
+`2019-05-16`.
+
+With a bundler, import it from the package:
+`import { dateMask } from '@coreui/input-mask'`. In the script-tag build it comes
+in a file of its own, with the global `CoreUIInputMaskDate`; load it before or
+after the main file:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@coreui/input-mask@0.1.0/dist/coreui-input-mask.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@coreui/input-mask@0.1.0/dist/coreui-input-mask-date.min.js"></script>
+```
+
+A date mask is set from script; [data attributes](https://coreui.io/input-mask/docs/guides/data-attributes/) take
+a pattern only.
+
+## A date
+
+```html
+<label class="form-label" for="imBirthday">Date of birth, DD/MM/YYYY</label>
+<input class="form-control" id="imBirthday" inputmode="decimal" autocomplete="bday" aria-describedby="imBirthdayResult">
+<output class="form-text d-block" id="imBirthdayResult"></output>
+```
+
+```js
+const field = document.getElementById('imBirthday')
+const result = document.getElementById('imBirthdayResult')
+
+CoreUIInputMask.createMask(field, {
+  mask: CoreUIInputMaskDate.dateMask({ format: 'dd/MM/yyyy', min: '1900-01-01' }),
+  onValueChange({ complete, raw }) {
+    if (complete) {
+      result.textContent = `Raw value ${raw}`
+    } else {
+      result.textContent = raw.length === 10 ? 'This date does not exist or is before 1900' : ''
+    }
+  }
+})
+```
+
+- **Separators.** The field puts them between the digits, and the user can type
+  them too: `/`, `.`, `-`, `:`, `,` or a space ends the day or the month, and a
+  single digit then gets a zero in front, so `1/2/2026` becomes `01/02/2026`.
+  Nothing else adds or changes a digit: `4` stays `4`.
+- **Dates that do not exist** stay as typed. `31/02/2026` is not `complete`, and
+  neither is a date outside `min` and `max`. The mask refuses a digit only when
+  there is no room for it, so the user can correct the day and the month in any
+  order.
+- **Backspace** removes one digit and moves nothing between the day, the month
+  and the year: after the day of `16/05/2019` it gives `1/05/2019`.
+- **Text pasted** into an empty field or over the whole value is read in the
+  order of the field, with any of the separators and with or without the zeros,
+  or as an ISO date: `2026-12-31` becomes `31/12/2026`. The order is never
+  guessed: `12/31/2026` stays as it is and is not `complete`. Pasted into a part
+  of the value, the text goes in as if typed. A text that does not fit whole, such
+  as one with the name of a month or a time the format does not have, is refused,
+  and `onReject` is called.
+
+## The raw value
+
+| `format` | Text | Raw value |
+| --- | --- | --- |
+| `dd/MM/yyyy` | `16/05/2019` | `2019-05-16` |
+| `MM/yyyy` | `05/2019` | `2019-05` |
+| `HH:mm` | `09:30` | `09:30` |
+| `dd/MM/yyyy HH:mm` | `16/05/2019 09:30` | `2019-05-16T09:30` |
+
+- A complete raw value has the units in ISO order, whatever the order of the
+  format. For the four formats above it is what the native `date`, `month`, `time`
+  and `datetime-local` inputs hold. Two of them compare as strings.
+- `new Date('2019-05-16')` is midnight in UTC, which is still the 15th in
+  America. Build a local date from the parts, or send the string as it is.
+- An unfinished value keeps its gaps: `16/05` is `-05-16`. Use the raw value
+  when it is `complete`.
+- To tell a date that does not exist or is out of range from one that is not
+  finished, look at the length: only a field with every digit in place gives
+  ten characters for a date and five for `HH:mm`. The example above does that.
+- `setRaw` and `createStateFromRaw` take a raw value and nothing else.
+  `setValue`, `format` and the initial value of the field read text the way a
+  paste is read, so the initial value can be an ISO date.
+
+## A time
+
+```html
+<label class="form-label" for="imTime">Arrival, 08:00 to 17:30</label>
+<input class="form-control" id="imTime" inputmode="decimal">
+```
+
+```js
+CoreUIInputMask.createMask(document.getElementById('imTime'), {
+  mask: CoreUIInputMaskDate.dateMask({ format: 'HH:mm', min: '08:00', max: '17:30' })
+})
+```
+
+Times are written on the 24-hour clock. `9:30` becomes `09:30`, and `0:30` is
+half past midnight. `min` cannot be later than `max`, so opening hours past
+midnight need a check of your own.
+
+## Options
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `format` | `string` | - | The order and the separators of the field: `yyyy`, `MM`, `dd`, `HH`, `mm` and `ss`, each at most once, with a separator between any two. `\` makes the next letter a part of the separator. |
+| `max` | `string` | - | The latest complete value, written like a complete raw value of the format: `'2026-12-31'`, `'18:00'`. |
+| `min` | `string` | - | The earliest complete value, written like `max`. |
+
+- `format` takes `yyyy`, `MM`, `dd`, `HH`, `mm` and `ss` in any order, with a
+  separator between any two. A letter inside a separator needs a `\`:
+  `'dd \\d\\e MM'` in a JavaScript string shows `16 de 05`. Any other letter throws a
+  `TypeError`, so `DD/MM/YYYY` of another library does not pass for a format.
+- Text after the last token, as in `dd.MM.yyyy.`, appears when the last part has
+  all its digits.
+- The format is not taken from the locale. Choose it, and say it in the label:
+  nothing in `03/04/2026` tells the day from the month.
+- `min` and `max` count in, and are written like a complete raw value of the
+  format, whatever its order: `'2026-12-31'` for `dd/MM/yyyy`, `'18:00'` for
+  `HH:mm`. Anything else throws a `TypeError`.
+
+## Keyboards
+
+The mask sets no `inputmode`. `decimal`, as in the examples, asks a phone for
+digits with a `.` or a `,`, and the field takes either for its separator:
+`1.2.2026` becomes `01/02/2026`. With `numeric` the keyboard of an iPhone has
+digits only: `01022026` works, because the field adds the separators, but a date
+or a time without the zeros cannot be typed, and `930` reads as `93:0`.
+
+## Not supported
+
+A year of two digits, a 12-hour clock, names of months, a guide (`maskPlaceholder`), changing the
+day with the arrow keys, a `Date` value, and a calendar to pick from. Use a
+[pattern](https://coreui.io/input-mask/docs/guides/patterns/) for something that only looks like a date, such as
+the expiry date of a card.
+
+
+---
+
+# Input Mask Placeholder
+
+> Show the rest of the mask while the user types.
+
+Off by default. With `maskPlaceholder`, the rest of the mask stays visible
+while the user types:
+
+```html
+<input class="form-control mb-2" data-coreui-input-mask="00/00/0000" data-coreui-input-mask-placeholder="_" aria-label="Date of birth, DD/MM/YYYY">
+<input class="form-control" data-coreui-input-mask="00/00/0000" data-coreui-input-mask-placeholder="dd/mm/yyyy" aria-label="Start date, DD/MM/YYYY">
+```
+
+```js
+createMask(input, { mask: '00/00/0000', maskPlaceholder: '_' })          // 12/3_/____
+createMask(input, { mask: '00/00/0000', maskPlaceholder: 'dd/mm/yyyy' }) // 12/3m/yyyy
+```
+
+- The field stays empty until the first character, so `required` keeps
+  working. Use the native `placeholder` attribute for the empty field.
+- A prefix typed by hand, such as `+48 `, stands without the guide until the
+  first character that is not fixed.
+- A placeholder of one character fills every slot; a longer one needs one
+  character for every character of the pattern, a `\` escape not counted.
+- A placeholder character must not be one the mask accepts (`0` for digits).
+- A partly filled field holds the guide in its value. Check `complete` before
+  you use it.
+
+## Screen readers
+
+With the guide, VoiceOver reads every key differently from a plain field:
+Safari reads the whole value with the guide after each key; Chromium reads
+"selection replaced" plus the character, and after Backspace names the guide
+character that came back. Leave it off where that matters. See
+[Accessibility](https://coreui.io/input-mask/docs/guides/accessibility/).
+
+
+---
+
+# Input Mask Editing
+
+> What typing, deleting, pasting and undo do in a masked field.
+
+- **Typing.** A character the pattern does not accept changes nothing: not the
+  value, not the caret, not a selected range. An edit never changes a character
+  it did not target, so typing into a full field does not push characters out.
+- **Typed separators and prefixes.** The user may type the fixed characters as
+  well: `12/31/2026` and `+48 123 456 789` typed by hand give what they give
+  pasted. Typed ones stay in the field, also after blur, and do not change
+  `raw`. Digits that turn out not to be the prefix are data: `+41` typed into
+  `+48 000 000 000` gives `+48 41`. So is a text that starts with a digit:
+  `481234567` gives `+48 481 234 567`.
+- **Deleting.** Fixed characters cannot be deleted on their own: Backspace
+  right after one removes the character before it, Delete right before one
+  removes the character after it. Those the user typed at the end of the value
+  can: Backspace removes the last one, and a removal further left takes the
+  typed ones after it too.
+- **Paste.** Pasted text may be formatted, unformatted or carry noise:
+  `+48 123 456 789`, `48123456789` and `tel: 123-456-789` give the same value.
+  The digits of a prefix are left out only when the whole prefix is there:
+  `812 345 678` keeps all nine digits.
+  Of text longer than the free slots, the part that fits is kept; the
+  characters after the caret are never pushed out.
+- **Undo and redo** are the library's own, 100 steps, with Ctrl+Z and
+  Ctrl+Shift+Z (Cmd on Apple platforms) and, outside Apple platforms, Ctrl+Y. A script that writes `value` breaks the
+  browser's history, which is why the library keeps one.
+- **Events.** Typing sends the browser's own `input` and `change` events. Undo
+  and redo send an `input` event from the library, and so does `change` on
+  blur when the browser would not send one.
+
+## Rejected input
+
+`onReject(text, state)` is called when the mask refuses a whole insertion,
+such as a typed character or a pasted text of which nothing fits. It is not
+called for a fixed character typed where the mask shows it, for a paste of
+which a part was accepted, for a value read as a whole, such as autofill, or
+while an IME composition is open. A rejected character is silent for VoiceOver
+in Chromium, so this is where the page can tell the user:
+
+```html
+<input class="form-control mb-2" id="imReject" aria-label="Code, 6 digits" aria-describedby="imRejectStatus">
+<div id="imRejectStatus" role="status"></div>
+```
+
+```js
+const status = document.getElementById('imRejectStatus')
+
+CoreUIInputMask.createMask(document.getElementById('imReject'), {
+  mask: '000-000',
+  onReject() {
+    status.textContent = 'Digits only'
+  },
+  onValueChange() {
+    status.textContent = ''
+  }
+})
+```
+
+`onReject` receives the refused text: do not read it out for a password field.
+
+## Composition
+
+While an IME composition is open the mask does not touch the field. When the
+composition ends it reads what was committed and formats it.
+
+
+---
+
+# Input Mask Forms
+
+> Submit, reset and read a masked field in a native form.
+
+A masked field submits what it shows, the formatted text. Read the raw value
+from the mask:
+
+```html
+<form id="imForm">
+  <label class="form-label" for="imFormPhone">Phone</label>
+  <input class="form-control mb-2" id="imFormPhone" name="phone" type="tel" data-coreui-input-mask="+48 000 000 000" required aria-describedby="imFormResult">
+  <button class="btn btn-primary" type="submit">Send</button>
+  <button class="btn btn-secondary" type="reset">Reset</button>
+  <output class="d-block mt-2" id="imFormResult"></output>
+</form>
+```
+
+```js
+const form = document.getElementById('imForm')
+const result = document.getElementById('imFormResult')
+const { phone } = form.elements
+
+form.addEventListener('submit', event => {
+  event.preventDefault()
+
+  const mask = CoreUIInputMask.getInputMask(phone)
+  result.textContent = mask.complete ? `Sent ${mask.raw}` : 'Fill in the whole number'
+})
+
+form.addEventListener('reset', () => {
+  result.textContent = ''
+})
+```
+
+## Reset
+
+A form reset restores the field's default value and the mask formats it again.
+The undo history is cleared.
+
+## Values written by your code
+
+```js
+mask.setValue('+48 123 456 789') // formatted or unformatted text
+mask.setRaw('123456789')         // data only
+```
+
+Neither sends an event or calls `onValueChange`. When your code writes
+`input.value` directly, call `mask.sync()` right after it: the field then shows
+the value formatted. Until then the mask reads the written text the next time
+you read it, the field shows the text as written, and Backspace or Delete with
+the caret next to a character the mask does not show removes the digit beside
+it, as next to a literal.
+
+## Validation
+
+`complete` is `true` when every slot is filled. The mask sets no validity of
+its own, so combine it with `setCustomValidity()`:
+
+```js
+input.setCustomValidity(mask.complete || mask.formatted === '' ? '' : 'Fill in the whole number')
+```
+
+A prefix typed by hand and nothing after it, `+48 `, is a value for `required`
+and for the submitted form, while `raw` is empty. This check catches it.
+
+
+---
+
+# Input Mask Data Attributes
+
+> Mask fields from HTML attributes and one script tag, with no JavaScript of your own.
+
+Put the pattern in an attribute and load one file:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@coreui/input-mask@0.1.0/dist/coreui-input-mask.min.js"></script>
+
+<input type="tel" data-coreui-input-mask="+48 000 000 000">
+<input data-coreui-input-mask="00/00/0000" data-coreui-input-mask-placeholder="_">
+```
+
+```html
+<input class="form-control mb-2" type="tel" data-coreui-input-mask="+48 000 000 000" aria-label="Phone number, 9 digits">
+<input class="form-control" data-coreui-input-mask="00/00/0000" data-coreui-input-mask-placeholder="_" aria-label="Date, DD/MM/YYYY">
+```
+
+The file masks every `<input>` that carries `data-coreui-input-mask` once the
+document is parsed, wherever the script tag stands and also with `defer` or
+`async`. It adds one global, `CoreUIInputMask`, with the same functions as the
+package except `numberMask` and `dateMask`, which come in files of their own
+(see [Numbers & currency](https://coreui.io/input-mask/docs/guides/numbers/) and
+[Dates & times](https://coreui.io/input-mask/docs/guides/dates/)).
+
+| Attribute | Option |
+| --- | --- |
+| `data-coreui-input-mask` | `mask` |
+| `data-coreui-input-mask-placeholder` | `maskPlaceholder` |
+
+Both are read as written, spaces included. Custom tokens, a list of patterns,
+a regular expression, a number and a date are not read from attributes; set them
+with `createMask` (see [Lists & regular expressions](https://coreui.io/input-mask/docs/guides/lists/),
+[Numbers & currency](https://coreui.io/input-mask/docs/guides/numbers/) and [Dates & times](https://coreui.io/input-mask/docs/guides/dates/)).
+Leave the
+attribute off a field you mask that way: when a scan masked the field first, a
+later `createMask` updates that mask and the next scan applies the attribute
+again.
+
+## Reading a field
+
+```js
+const mask = CoreUIInputMask.getInputMask(document.querySelector('#phone'))
+
+mask.raw      // '123456789'
+mask.complete // true
+```
+
+`getInputMask` returns `undefined` for a field that has no mask, so also before
+the document is parsed.
+
+## Fields added later
+
+Nothing watches the page. Call `initInputMasks(root)` after you add fields or
+change an attribute:
+
+```js
+CoreUIInputMask.initInputMasks(container)
+```
+
+- `root` is a document, an element, the input itself, a fragment or a shadow
+  root. The scan does not reach into shadow roots by itself.
+- A second call follows a changed pattern and a changed or removed placeholder.
+- A field whose attribute was removed keeps its mask until
+  `getInputMask(input).destroy()`.
+- A field that cannot be masked is reported with `console.error` and the scan
+  goes on; a field whose new pattern is refused keeps its old mask.
+- A field whose mask your code or a framework adapter created first is left
+  alone: do not put the attribute on those.
+- Loading the file twice, or next to a bundle that has the library, does not
+  mask a field twice.
+
+## With a bundler
+
+```js
+import '@coreui/input-mask/auto'
+```
+
+starts the same scan. `initInputMasks` and `getInputMask` are also exports of
+the package.
+
+
+---
+
+# Input Mask Accessibility
+
+> What CoreUI Input Mask does for assistive technology and what has been measured.
+
+The mask adds no element, no role and no ARIA attribute, and it announces
+nothing itself. The input keeps its own label, description and validity, so
+label it as any other field.
+
+- **Typing without the placeholder** reads as in a plain field until the
+  library rewrites the value: the character that brings a separator, a
+  rejected character, Backspace over a separator.
+- **Typing with the placeholder** reads differently from a plain field on every
+  key. Safari reads the whole value with the guide after each key. Chromium
+  reads "selection replaced" plus the character, and after Backspace names the
+  guide character that came back instead of the removed one. The placeholder is
+  off by default for this reason.
+- **Lists of patterns.** When a typed or removed character changes the
+  pattern, the library rewrites the whole value and the separators move, and
+  nothing says that the format changed. With the CPF/CNPJ list, the twelfth
+  digit reads as `.345.678/9012` in Chromium, the value from the first changed
+  character, and as `2`, `9012` in Safari; Backspace back to the CPF reads the
+  changed part in Chromium and the whole value in Safari. Name the formats in
+  the label; see [Lists & regular expressions](https://coreui.io/input-mask/docs/guides/lists/).
+- **Regular expressions.** A dropped character is silent in Chromium; Safari
+  reads the typed character and the value.
+- **Numbers.** A digit that adds or moves a group separator reads in Chromium
+  as the value from the first character that changed (`,234` for the fourth
+  digit of `1,234`). Safari reads the whole value, sometimes after the typed
+  digit, and in `pl-PL` the typed digit and the group at the caret (`5`,
+  `345` for `12 345`). Backspace over a separator reads the same way. A minus
+  typed after the digits puts the sign in front of them, silently in
+  Chromium; Safari reads the new value. See [Numbers & currency](https://coreui.io/input-mask/docs/guides/numbers/).
+- **Dates.** The field does not say that a date does not exist or is out of
+  range. Write it next to the field in a live region, such as an `<output>`, and
+  link it with `aria-describedby`; see [Dates & times](https://coreui.io/input-mask/docs/guides/dates/#the-raw-value). Dates were not measured
+  with a screen reader.
+- **Rejected characters.** A rejected character is silent for VoiceOver in
+  Chromium. Use `onReject` to say so in a live region; see
+  [Editing](https://coreui.io/input-mask/docs/guides/editing/#rejected-input).
+- **Format hints.** A pattern is not a description. Tell users what to type in
+  the label or in a description linked with `aria-describedby`.
+
+## Measured
+
+VoiceOver on macOS 14, in Chromium 161 and Safari 17.6, once, with and without
+the placeholder, once for a list of patterns and a regular expression and
+once for numbers (typing and Backspace, no paste; for numbers not a minus typed
+first). Not measured: how the guide characters are pronounced,
+NVDA, JAWS, TalkBack, iOS.
+
+
+---
+
+# createMask
+
+> Options and instance of createMask, the DOM adapter of CoreUI Input Mask.
+
+```ts
+createMask(element: HTMLInputElement, options: string | InputMaskOptions): InputMask
+```
+
+`options` is a pattern string or an object. Calling `createMask` again on the
+same element updates its instance and returns it.
+
+## Options
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mask` | `string \| MaskKind` | - | The pattern: `0` a digit, `a` a letter, `*` a letter or a digit, `\` makes the next character a literal, anything else is a literal. Or a kind made by `dateMask`, `listMask`, `numberMask` or `regexpMask`, which carries its own options. |
+| `maskPlaceholder` | `string` | - | A guide shown in the empty slots while the user types. One character fills every slot; a longer guide needs one character for every character of the pattern, a `\` escape not counted. |
+| `onReject` | `(text: string, state: MaskState) => void` | - | Called when the mask refuses a whole insertion: a typed character, or a paste of which nothing fits. Not called for a fixed character typed where the mask shows it, a partly accepted paste, a whole-value read or during an IME composition. |
+| `onValueChange` | `(state: MaskState) => void` | - | Called once for every user edit, undo or redo that changed the raw value or the text. |
+| `tokens` | `Record<string, TokenDefinition>` | - | Adds or replaces token characters. Each key is one character of the pattern. |
+
+## Instance
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `complete` | `boolean` | - | `true` when the value is finished: every slot filled, the `complete` expression matched, or a number within `min` and `max`. |
+| `destroy` | `() => void` | - | Removes the mask; the field keeps its value. |
+| `formatted` | `string` | - | What the field shows. |
+| `raw` | `string` | - | The value without literals: the characters in the slots, or the decimal string of a number. |
+| `setRaw` | `(raw: string) => void` | - | Reads data only into the mask. Fires no event; a changed value clears the undo history. |
+| `setValue` | `(text: string) => void` | - | Reads formatted or unformatted text into the mask. Fires no event; a changed value clears the undo history. |
+| `state` | `MaskState` | - | `{ raw, formatted, selection, complete }`. |
+| `sync` | `() => void` | - | Writes a value your code put into `input.value` back formatted and clears the undo history. |
+| `update` | `(options: string \| InputMaskOptions \| MaskKind) => void` | - | Changes the mask or options and refits the raw value. Fires no event; a changed value or a changed mask clears the undo history. |
+
+A form reset and a value written from outside also clear the undo history.
+
+
+---
+
+# Input Mask Functions
+
+> The pure functions of CoreUI Input Mask and the helpers of the declarative build.
+
+## Without a DOM
+
+```js
+import { format, unformat } from '@coreui/input-mask'
+
+format('123456789', '+48 000 000 000')         // '+48 123 456 789'
+unformat('+48 123 456 789', '+48 000 000 000') // '123456789'
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `format` | `(text: string, mask: string \| MaskKind \| Mask) => string` | - | Formats text with a mask, without a DOM. |
+| `unformat` | `(text: string, mask: string \| MaskKind \| Mask) => string` | - | Reads the raw value of formatted text, without a DOM. |
+| `compileMask` | `((pattern: string, options?: MaskOptions) => Mask) & ((pattern: string \| MaskKind, options?: MaskOptions) => MaskKind \| Mask)` | - | Compiles a pattern once for the functions that take a mask. A kind made by `dateMask`, `listMask`, `numberMask` or `regexpMask` is checked and returned as it is. |
+| `dateMask` | `(options: DateMaskOptions) => MaskKind` | - | Masks a field as a date, a time or both, in numbers and in the order the format gives. |
+| `listMask` | `(patterns: readonly string[], options?: MaskOptions) => MaskKind` | - | Masks a field with the first of several fixed patterns that holds what was typed. |
+| `numberMask` | `(options?: NumberMaskOptions) => NumberMask` | - | Masks a field as a number or a currency amount, shown the way `Intl.NumberFormat` shows it in the locale. |
+| `regexpMask` | `(options: RegExpMaskOptions) => MaskKind` | - | Masks a field with a regular expression for the whole value: what may be typed, and what is complete. |
+| `createState` | `(mask: MaskKind \| Mask, text?: string, caret?: number) => MaskState` | - | Reads text into a mask the way the field reads pasted text. |
+| `createStateFromRaw` | `(mask: MaskKind \| Mask, raw: string, selection?: MaskSelection) => MaskState` | - | Reads a raw value into a mask. |
+| `applyEdit` | `(mask: MaskKind \| Mask, state: MaskState, edit: Edit) => MaskState` | - | Applies one edit to a state, as the field does: `insert` and `paste` with `text`, `deleteBackward`, `deleteForward`, or `select` with `start` and `end`. |
+
+`format` and `unformat` take a pattern, a compiled mask or a mask made by
+`dateMask`, `listMask`, `numberMask` or `regexpMask`; `createState`,
+`createStateFromRaw` and `applyEdit` take the result of `compileMask` or such a
+mask. See [Lists & regular expressions](https://coreui.io/input-mask/docs/guides/lists/),
+[Numbers & currency](https://coreui.io/input-mask/docs/guides/numbers/) and [Dates & times](https://coreui.io/input-mask/docs/guides/dates/).
+`format` reads its first argument as
+text, so give the raw value of a number to `createStateFromRaw`: with a
+`de-DE` number mask, `format('1.234', mask)` reads `1.234` as 1234.
+`applyEdit` takes one edit:
+`{ type: 'insert', text: '1' }`, `{ type: 'paste', text }`,
+`{ type: 'deleteBackward' }`, `{ type: 'deleteForward' }` or
+`{ type: 'select', start, end }` with an optional `direction`.
+
+## Declarative build
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `initInputMasks` | `(root?: Document \| DocumentFragment \| Element) => InputMask[]` | - | Masks every input with `data-coreui-input-mask` under a root, and follows a changed pattern or placeholder of one masked earlier. |
+| `getInputMask` | `((element: HTMLInputElement) => InputMask \| undefined)` | - | Finds the mask of a field. |
+
+See [Data attributes](https://coreui.io/input-mask/docs/guides/data-attributes/).

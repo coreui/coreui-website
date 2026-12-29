@@ -1,0 +1,7 @@
+import{_,i}from"./_router_module-chunk.DtNE1spM.js";import{Jt as n,Nn as r,Ut as t,Wt as a,cr as o,ir as s,jn as c,kt as l,ln as u,lr as d,mn as f,pn as p,rr as m,ur as h,zr as g}from"./common.DhKysgQQ.js";import{Er as e,H as v,dt as y,fn as b,or as x,pr as S,st as C,vr as w,xr as T}from"./coreui-angular-pro.DQTMRQ98.js";var E=_=>({backgroundColor:_}),D=class i{constructor(){this.favoriteColor=g(`#26ab3c`)}static{this.ɵfac=function(_){return new(_||i)}}static{this.ɵcmp=n({type:i,selectors:[[`docs-form-control-color`]],decls:11,vars:5,consts:[[1,`align-items-center`,`g-2`],[`xs`,`auto`],[`cLabel`,`col`,`for`,`exampleColorInput`],[`cFormControl`,``,`id`,`exampleColorInput`,`title`,`Choose your color`,`type`,`color`,3,`ngModelChange`,`ngModel`],[1,`color-box`,`p-1`,`m-1`,3,`ngStyle`]],template:function(_,i){_&1&&(f(0,`c-row`,0)(1,`c-col`,1)(2,`label`,2),m(3,`Color picker`),p()(),f(4,`c-col`,1)(5,`input`,3),a(),d(`ngModelChange`,function(_){return o(i.favoriteColor,_)||(i.favoriteColor=_),_}),p()(),f(6,`c-col`,1),u(7,`div`,4),p(),f(8,`c-col`,1)(9,`strong`),m(10),p()()()),_&2&&(l(5),h(`ngModel`,i.favoriteColor),t(),l(2),c(`ngStyle`,r(3,E,i.favoriteColor())),l(3),s(i.favoriteColor()))},dependencies:[b,v,y,C,e,x,w,S,T,_],styles:[`[_nghost-%COMP%]   #exampleColorInput[_ngcontent-%COMP%] {
+  min-width: 2.5rem;
+}
+[_nghost-%COMP%]   .color-box[_ngcontent-%COMP%] {
+  min-width: 2rem;
+  min-height: 2rem;
+}`]})}};D.clientProviders=[i([])];export{D as FormControlColorComponent};

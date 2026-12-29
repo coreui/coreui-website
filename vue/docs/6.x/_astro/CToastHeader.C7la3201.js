@@ -1,0 +1,1 @@
+import{t as e}from"./CToastClose.B4ChM8GU.js";import{S as t,b as n}from"./runtime-core.esm-bundler.BBVtrHNS.js";var r=n({name:`CToastHeader`,props:{ariaCloseLabel:String,closeButton:Boolean},setup(n,{slots:r}){return()=>t(`div`,{class:`toast-header`},[r.default&&r.default(),n.closeButton&&t(e,{ariaLabel:n.ariaCloseLabel})])}});export{r as t};

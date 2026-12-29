@@ -1,0 +1,1 @@
+import"./CCard.DXU3dvfh.js";import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CCardText`,props:{as:{type:String,default:`p`}},setup(t,{slots:n}){return()=>e(t.as,{class:`card-text`},n.default&&n.default())}});export{n as t};

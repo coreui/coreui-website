@@ -1,0 +1,1 @@
+import{L as e,P as t,f as n}from"./runtime-core.esm-bundler.BBVtrHNS.js";import{t as r}from"./_plugin-vue_export-helper.BDNMzG2s.js";var i={};function a(r,i){let a=e(`CNumberInput`);return t(),n(a,{id:`floatingNumberInput`,"floating-label":`Quantity`,value:42})}var o=r(i,[[`render`,a]]);export{o as default};

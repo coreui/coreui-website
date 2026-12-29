@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{n as t}from"./CCalendar._yDkPVA-.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(`div`,{className:`d-flex justify-content-center`,children:(0,r.jsx)(t,{animation:!1,className:`border rounded`,locale:`en-US`})});export{i as CalendarAnimationExample};

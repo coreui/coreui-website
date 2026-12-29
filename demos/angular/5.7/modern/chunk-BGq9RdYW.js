@@ -1,0 +1,1 @@
+var t=[{path:`invoice`,loadComponent:()=>import(`./chunk-DrBo79gx.js`).then(o=>o.InvoiceComponent),data:{title:`Invoice`}}];export{t as routes};

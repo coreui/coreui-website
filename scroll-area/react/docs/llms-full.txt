@@ -1,0 +1,734 @@
+# CoreUI Scroll Area React.js documentation
+
+> Native scrolling with customizable overlay scrollbars for JavaScript, React, Vue and Angular.
+
+
+---
+
+# React Scroll Area Introduction
+
+> Add a custom scrollbar to a list, a sidebar or a table while keeping native scrolling.
+
+CoreUI Scroll Area lets you style the scrollbars of a native scrolling container.
+Use it for a long list, a navigation panel or a wide table. The browser handles
+wheel scrolling, touch gestures and keyboard navigation.
+
+Drag the thumb, click the track or focus the list and press Page Down.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+export function ScrollAreaIntroductionExample() {
+  return (
+    <CScrollArea
+      ariaLabel="Project files"
+      className="border rounded"
+      orientation="vertical"
+      visibility="auto"
+      style={{ height: '12rem' }}
+    >
+      <ul className="list-group list-group-flush">
+        <li className="list-group-item">Design brief.pdf</li>
+        <li className="list-group-item">Cover photo.png</li>
+        <li className="list-group-item">Budget.xlsx</li>
+        <li className="list-group-item">Presentation.pptx</li>
+        <li className="list-group-item">Meeting notes.docx</li>
+        <li className="list-group-item">Interview.mp3</li>
+        <li className="list-group-item">Brand assets.zip</li>
+        <li className="list-group-item">Release notes.md</li>
+      </ul>
+    </CScrollArea>
+  )
+}
+```
+
+## How it works
+
+The viewport holds the scroll position. `CScrollArea` creates the viewport and wraps your content.
+The tracks sit beside the viewport and overlay its edges. Changing the size of
+the viewport or content updates the thumb automatically.
+
+- Choose [one or both axes](https://coreui.io/scroll-area/react/docs/guides/orientation/) to match the layout.
+- [Read the scroll position](https://coreui.io/scroll-area/react/docs/guides/scroll-position/) or scroll to the top from a button.
+- [Customize the thumb and track](https://coreui.io/scroll-area/react/docs/guides/customizing/) with CSS variables.
+
+## Get started
+
+[Install the package](https://coreui.io/scroll-area/react/docs/getting-started/installation/) and follow the [quickstart](https://coreui.io/scroll-area/react/docs/getting-started/quickstart/).
+The examples use CoreUI utilities for spacing and borders. Only the Scroll Area stylesheet is required for scrolling.
+
+
+---
+
+# React Scroll Area Installation
+
+> Set up CoreUI Scroll Area and its shared stylesheet in React.
+
+## npm
+
+```sh
+npm install @coreui/react-scroll-area @coreui/scroll-area
+```
+
+Keep both packages in the same version.
+
+The adapter supports React 18 and 19. Load the shared stylesheet once in your application entry point.
+
+```js
+import '@coreui/scroll-area/styles.css'
+```
+
+## Component
+
+```ts
+import { CScrollArea } from '@coreui/react-scroll-area'
+```
+
+The component creates the viewport and mounts the tracks in the browser. Skip the standalone script. When the component unmounts, it removes its listeners and disconnects its observer.
+
+Continue with the [quickstart](https://coreui.io/scroll-area/react/docs/getting-started/quickstart/).
+
+
+---
+
+# React Scroll Area Quickstart
+
+> Make a list scroll vertically and keep its place in the tab order.
+
+## Constrain the height
+
+After [installation](https://coreui.io/scroll-area/react/docs/getting-started/installation/), give the root a height or place it in a bounded flex or grid layout. If it grows with the list, there is nothing to scroll. A flex child may need `min-height: 0`.
+
+## Add the list
+
+Put the list inside `CScrollArea`. The component manages the viewport and content wrapper.
+With `vertical`, text must fit or wrap within the available width.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+export function ScrollAreaQuickstartExample() {
+  return (
+    <CScrollArea
+      ariaLabel="Activity"
+      className="border rounded"
+      orientation="vertical"
+      style={{ height: '9rem' }}
+    >
+      <ol className="mb-0 py-2" style={{ lineHeight: '2rem' }}>
+        <li>Draft created</li>
+        <li>Images uploaded</li>
+        <li>Review requested</li>
+        <li>Revision submitted</li>
+        <li>Changes approved</li>
+        <li>Draft published</li>
+      </ol>
+    </CScrollArea>
+  )
+}
+```
+
+## Try the scrollbar
+
+Hover over the list, focus it with Tab or scroll its contents. The thumb appears while you interact.
+By default, the tracks start fading out after 600 ms of inactivity once the pointer and focus leave. Change the wait with `autoHideDelay` or [try another visibility mode](https://coreui.io/scroll-area/react/docs/getting-started/playground/). Both fades take 150 ms by default and respect reduced motion.
+Set `visibility="auto"` to keep them visible whenever the list overflows.
+
+The component keeps the viewport when its options change.
+
+Experiment with the settings in the [playground](https://coreui.io/scroll-area/react/docs/getting-started/playground/).
+
+
+---
+
+# React Scroll Area Playground
+
+> Choose when scrollbars appear and watch the thumb adapt to a changing list.
+
+Choose **scroll** and move the pointer over the list. Scroll to reveal the track, then change **Hide delay** and try again. Choose **Short list** to compare **auto** and **always** without overflow. **Reset** restores eight items.
+
+Use **Reserve space** to move the track beside the content and **RTL** to switch sides.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+import { useState } from 'react'
+
+export function ScrollAreaPlaygroundExample() {
+  const [visibility, setVisibility] = useState<'hover' | 'scroll' | 'auto' | 'always'>('hover')
+  const [size, setSize] = useState(0)
+  const [drag, setDrag] = useState(true)
+  const [click, setClick] = useState(true)
+  const [delay, setDelay] = useState(600)
+  const [rtl, setRtl] = useState(false)
+  const [stable, setStable] = useState(false)
+  const [count, setCount] = useState(8)
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <label>
+          Visibility
+          <select
+            className="form-select form-select-sm"
+            value={visibility}
+            onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+          >
+            <option value="hover">hover</option>
+            <option value="scroll">scroll</option>
+            <option value="auto">auto</option>
+            <option value="always">always</option>
+          </select>
+        </label>
+        <label>
+          Hide delay
+          <select
+            className="form-select form-select-sm"
+            value={delay}
+            onChange={(event) => setDelay(Number(event.target.value))}
+          >
+            <option value="0">0 ms</option>
+            <option value="300">300 ms</option>
+            <option value="600">600 ms</option>
+            <option value="1200">1200 ms</option>
+          </select>
+        </label>
+        <label>
+          Thumb length
+          <select
+            className="form-select form-select-sm"
+            value={size}
+            onChange={(e) => setSize(Number(e.target.value))}
+          >
+            <option value="0">Automatic</option>
+            <option value="24">24 px</option>
+            <option value="48">48 px</option>
+          </select>
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={drag}
+            onChange={(e) => setDrag(e.target.checked)}
+          />{' '}
+          Drag thumb
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={click}
+            onChange={(e) => setClick(e.target.checked)}
+          />{' '}
+          Click track
+        </label>
+        <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setCount(2)}>
+          Short list
+        </button>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={stable}
+            onChange={(event) => setStable(event.target.checked)}
+          />{' '}
+          Reserve space
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={rtl}
+            onChange={(event) => setRtl(event.target.checked)}
+          />{' '}
+          RTL
+        </label>
+        <button
+          className="btn btn-outline-primary btn-sm"
+          type="button"
+          onClick={() => setCount(count + 1)}
+        >
+          Add item
+        </button>
+        <button className="btn btn-outline-primary btn-sm" type="button" onClick={() => setCount(8)}>
+          Reset
+        </button>
+      </div>
+      <CScrollArea
+        ariaLabel="Queue"
+        visibility={visibility}
+        autoHideDelay={delay}
+        minThumbSize={size || 24}
+        maxThumbSize={size}
+        thumbDrag={drag}
+        trackClick={click}
+        dir={rtl ? 'rtl' : 'ltr'}
+        orientation="vertical"
+        scrollbarGutter={stable ? 'stable' : 'overlay'}
+        className="border rounded"
+        style={{ height: '10rem' }}
+      >
+        <ol className="py-2 mb-0" style={{ lineHeight: '2rem' }}>
+          {Array.from({ length: count }, (_, i) => (
+            <li key={i}>Task {i + 1}</li>
+          ))}
+        </ol>
+      </CScrollArea>
+    </>
+  )
+}
+```
+
+## Visibility
+
+| Mode | When the scrollbar appears |
+| --- | --- |
+| `hover` (default) | On hover, keyboard focus, scrolling or dragging. |
+| `scroll` | On scrolling or dragging. Hover and focus alone leave it hidden. |
+| `auto` | Whenever content overflows on that axis. |
+| `always` | On each enabled axis. A full, inactive thumb indicates that the content fits. |
+
+For `hover` and `scroll`, `autoHideDelay` sets the wait before fading starts. The default is 600 ms. Zero removes the wait. The [fade duration](https://coreui.io/scroll-area/react/docs/guides/customizing/) is independent. System scrollbars follow device settings.
+
+## Changing options
+
+Bind `visibility` and `autoHideDelay` to component state. The viewport stays mounted when options change.
+
+## Thumb size and interaction
+
+Choose **auto** visibility and **48 px** for **Thumb length**. Add items to compare the fixed length with **Automatic**. The example sets both limits to the selected length. The default `minThumbSize` is 24 px and the minimum is capped at half the track. A `maxThumbSize` of 0 removes the upper limit. A positive maximum must be at least the minimum.
+
+Turn off **Click track** to disable paging outside the thumb. Turn off **Drag thumb** to disable dragging independently. The `trackClick` and `thumbDrag` options leave wheel and keyboard scrolling available.
+
+## Changing the content
+
+Scroll Area remeasures after text edits, added or removed children and changes in size. A long word in a table cell can reveal a horizontal track even if the surrounding box stays the same size.
+
+See [Orientation](https://coreui.io/scroll-area/react/docs/guides/orientation/) for horizontal and two-axis examples.
+
+
+---
+
+# React Scroll Area Orientation
+
+> Choose vertical, horizontal or two-dimensional scrolling.
+
+## Both axes
+
+The default orientation is `both`. Each track appears only when its axis overflows. Give a wide table a minimum width and constrain the container height.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+export function ScrollAreaOrientationExample() {
+  return (
+    <CScrollArea
+      ariaLabel="Quarterly sales"
+      className="border rounded"
+      visibility="auto"
+      orientation="both"
+      style={{ height: '10rem' }}
+    >
+      <table className="table mb-0" style={{ minWidth: '62rem' }}>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Berlin</th>
+            <th>London</th>
+            <th>Paris</th>
+            <th>Warsaw</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">January</th>
+            <td>120</td>
+            <td>65</td>
+            <td>54</td>
+            <td>50</td>
+          </tr>
+          <tr>
+            <th scope="row">February</th>
+            <td>137</td>
+            <td>72</td>
+            <td>87</td>
+            <td>65</td>
+          </tr>
+          <tr>
+            <th scope="row">March</th>
+            <td>154</td>
+            <td>79</td>
+            <td>120</td>
+            <td>80</td>
+          </tr>
+          <tr>
+            <th scope="row">April</th>
+            <td>171</td>
+            <td>86</td>
+            <td>153</td>
+            <td>95</td>
+          </tr>
+          <tr>
+            <th scope="row">May</th>
+            <td>188</td>
+            <td>93</td>
+            <td>186</td>
+            <td>110</td>
+          </tr>
+          <tr>
+            <th scope="row">June</th>
+            <td>205</td>
+            <td>100</td>
+            <td>219</td>
+            <td>125</td>
+          </tr>
+        </tbody>
+      </table>
+    </CScrollArea>
+  )
+}
+```
+
+## Horizontal
+
+Keep the row on one line and give it enough height for the horizontal track. The viewport hides vertical overflow.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+export function ScrollAreaHorizontalExample() {
+  return (
+    <CScrollArea
+      ariaLabel="Months"
+      className="border rounded"
+      visibility="auto"
+      orientation="horizontal"
+      style={{ height: '5rem' }}
+    >
+      <div className="d-flex gap-2 p-2" style={{ width: 'max-content' }}>
+        <span className="border rounded px-4 py-2">January</span>
+        <span className="border rounded px-4 py-2">February</span>
+        <span className="border rounded px-4 py-2">March</span>
+        <span className="border rounded px-4 py-2">April</span>
+        <span className="border rounded px-4 py-2">May</span>
+        <span className="border rounded px-4 py-2">June</span>
+        <span className="border rounded px-4 py-2">July</span>
+        <span className="border rounded px-4 py-2">August</span>
+        <span className="border rounded px-4 py-2">September</span>
+        <span className="border rounded px-4 py-2">October</span>
+        <span className="border rounded px-4 py-2">November</span>
+        <span className="border rounded px-4 py-2">December</span>
+      </div>
+    </CScrollArea>
+  )
+}
+```
+
+## Vertical
+
+Use `vertical` for [a list of files](https://coreui.io/scroll-area/react/docs/getting-started/introduction/). Long names should wrap because the viewport hides horizontal overflow.
+
+
+---
+
+# React Scroll Area Scroll position
+
+> Load more rows at the bottom, read the scroll position and return to the top.
+
+## Infinite scroll
+
+Scroll to the bottom to append ten older versions at a time, up to 50. The example uses local data. When fetching pages, ignore requests while a fetch is in progress and stop after the last page.
+
+`onEdgeReached` fires when an edge comes within `overflowEdgeThreshold` pixels. `onEdgeLeft` fires when it moves farther away. The handler receives `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+The first measurement is silent. Appending rows moves the bottom away from the viewport, so reaching it again can load another page. Make sure the first page fills the viewport with enough content to scroll.
+
+Browsers can round the scroll range at different zoom levels. Once you scroll away from the start, Scroll Area treats the last CSS pixel as the end when reporting progress and edge events.
+
+## Read the offset
+
+The viewport owns the scroll position. The `onScroll` handler receives the native scroll event. Read `scrollTop` or `scrollLeft` in the handler. This example rounds the vertical offset for display.
+
+```html
+import { CScrollArea, type ScrollAreaHandle } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+import { useRef, useState } from 'react'
+export function ScrollAreaPositionExample() {
+  const area = useRef<ScrollAreaHandle>(null)
+  const [count, setCount] = useState(10)
+  const [offset, setOffset] = useState(0)
+  const [progress, setProgress] = useState(0)
+  function measure() {
+    const handle = area.current!
+    setOffset(Math.round(handle.viewport.scrollTop))
+    setProgress(Math.round(handle.getScrollProgress().y * 100))
+  }
+  return (
+    <>
+      <CScrollArea
+        ref={area}
+        ariaLabel="History"
+        orientation="vertical"
+        className="border rounded"
+        style={{ height: '8rem' }}
+        onEdgeReached={(edge) => {
+          if (edge === 'bottom') setCount((previous) => Math.min(previous + 10, 50))
+        }}
+        onScroll={measure}
+        onEdgeLeft={measure}
+      >
+        <ul className="mb-0">
+          {Array.from({ length: count }, (_, i) => (
+            <li key={i}>Version {50 - i}</li>
+          ))}
+        </ul>
+      </CScrollArea>
+      <button
+        className="btn btn-primary btn-sm mt-2"
+        type="button"
+        onClick={() => area.current?.scrollToEdge('top')}
+      >
+        Back to top
+      </button>
+      <button
+        type="button"
+        className="btn btn-outline-primary btn-sm ms-2 mt-2"
+        onClick={() => area.current?.scrollToEdge('bottom')}
+      >
+        Go to bottom
+      </button>
+      <span className="ms-2">{progress}%</span>
+      <span className="ms-2">{offset} px</span>
+      <span className="ms-2" role="status">
+        {count} of 50
+      </span>
+    </>
+  )
+}
+```
+
+## Move the viewport
+
+Call `area.current.scrollToEdge('top')` to return to the beginning. **Go to bottom** scrolls to the last loaded row, which can load another page. Pass `'smooth'` or `'instant'` as the second argument to override the default `'auto'`. Use `'start'` and `'end'` on horizontal lists. Start is on the right in RTL. The other axis keeps its position.
+
+## Read the progress
+
+After mounting, `area.current.getScrollProgress()` returns `{ x, y }`. Each fraction runs from 0 at the start to 1 at the end. An axis without a scroll range or disabled by orientation returns 0. Read the value again when more rows load because the same offset now represents a smaller fraction of the list.
+
+See the [API reference](https://coreui.io/scroll-area/react/docs/api/scroll-area/) for the complete list of options.
+
+
+---
+
+# React Scroll Area Right to left
+
+> Position the vertical scrollbar for right-to-left content.
+
+## Set the direction
+
+The computed direction of the viewport determines the position of the vertical track.
+Set `dir="rtl"` on the root or a parent. The vertical overlay moves to the left.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+export function ScrollAreaDirectionExample() {
+  return (
+    <CScrollArea
+      ariaLabel="آخر النشاطات"
+      className="border rounded"
+      dir="rtl"
+      visibility="auto"
+      orientation="vertical"
+      style={{ height: '9rem' }}
+    >
+      <ol className="mb-0 p-4" lang="ar" style={{ lineHeight: '2rem' }}>
+        <li>إنشاء مسودة</li>
+        <li>تحميل الصور</li>
+        <li>طلب المراجعة</li>
+        <li>تحديث الملف</li>
+        <li>اعتماد التغييرات</li>
+        <li>نشر المقال</li>
+      </ol>
+    </CScrollArea>
+  )
+}
+```
+
+## Change direction at runtime
+
+Change `dir` on the viewport, the root or a parent. Scroll Area reads the computed direction on the next animation frame. A change in the window size is unnecessary. The horizontal start edge is on the right in RTL.
+
+Try switching **RTL** in the [playground](https://coreui.io/scroll-area/react/docs/getting-started/playground/).
+
+
+---
+
+# React Scroll Area Accessibility
+
+> Name the scrolling viewport and preserve native keyboard and touch behavior.
+
+## Keyboard access
+
+Tab to the list in the [quickstart](https://coreui.io/scroll-area/react/docs/getting-started/quickstart/) and use the arrow keys or Page Down to move through it.
+The viewport has a tab stop only while it overflows on an enabled axis. The tracks add no tab stops.
+Keep the focus outline visible and use native lists, headings and links inside the viewport.
+
+## Accessible names
+
+If the context does not identify the area, use `ariaLabelledby` to reference a visible heading.
+When there is no heading, set `ariaLabel` to a short name such as “Recent orders”.
+The component applies the name and `role="group"` to the viewport. A nonempty heading reference takes precedence over a direct label.
+
+## System scrollbars
+
+Forced colors and devices without a fine pointer use system scrollbars.
+Native wheel and touch gestures still work over the content. Leave at least 14px of space beside buttons and links for the default track when it is visible.
+
+
+---
+
+# React Scroll Area Customizing
+
+> Change the size and color of the scrollbar with CSS variables.
+
+## Style one area
+
+Scroll the activity list. A shadow appears at each edge with more than 8px of hidden content. The scrollbar has its own space beside the list.
+
+Give the root a class so other areas keep their defaults. Place the CSS below in a global stylesheet after the Scroll Area styles.
+
+```html
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+export function ScrollAreaCustomizingExample() {
+  return (
+    <CScrollArea
+      ariaLabel="Activity"
+      className="border rounded themed-area"
+      visibility="auto"
+      orientation="vertical"
+      overflowEdgeThreshold={8}
+      scrollbarGutter="stable"
+      style={{ height: '9rem' }}
+    >
+      <ol className="mb-0 py-2" style={{ lineHeight: '2rem' }}>
+        <li>Draft created</li>
+        <li>Images uploaded</li>
+        <li>Review requested</li>
+        <li>Revision submitted</li>
+        <li>Changes approved</li>
+        <li>Draft published</li>
+      </ol>
+    </CScrollArea>
+  )
+}
+```
+
+## State attributes
+
+Use `[data-overflow-x]` and `[data-overflow-y]` on the root to detect which axes can scroll. They describe the available range, independent of the current position. Use `[data-scrolling]` and `[data-dragging]` to style the root during interaction.
+
+### Overflow edges
+
+`data-overflow-y-start` and `data-overflow-y-end` indicate content above and below the viewport. The horizontal equivalents are `data-overflow-x-start` and `data-overflow-x-end`. In RTL, the horizontal start is on the right. Set `overflowEdgeThreshold` to change the distance in pixels required to show these attributes. The default is 0.
+
+```css
+.themed-area[data-overflow-y-start] {
+  --top-shadow: inset 0 10px 12px -10px rgba(103, 85, 218, .65);
+}
+.themed-area[data-overflow-y-end] {
+  --bottom-shadow: inset 0 -10px 12px -10px rgba(103, 85, 218, .65);
+}
+.themed-area > .scroll-area-viewport {
+  box-shadow: var(--top-shadow, 0 0 transparent), var(--bottom-shadow, 0 0 transparent);
+}
+```
+
+## Customizing
+
+### CSS variables
+
+The default thumb is 6px wide. Its track has a hit area of at least 14px, or the thumb size plus 4px if that is larger. Set `scrollbarGutter` to `stable` to reserve that space on each enabled axis even when the tracks are hidden. The default `overlay` keeps the full viewport available. System scrollbars keep their native layout.
+
+On the root element, use `--cui-scroll-area-overflow-x-start`, `--cui-scroll-area-overflow-x-end`, `--cui-scroll-area-overflow-y-start` and `--cui-scroll-area-overflow-y-end` to read the actual distances in pixels regardless of the threshold. These four variables do not inherit into the scrolling content.
+
+Adjust the fade duration for both directions with `--cui-scroll-area-fade-duration`. Reduced motion disables the transition.
+
+```css
+.themed-area {
+  --cui-scroll-area-fade-duration: 150ms;
+  --cui-scroll-area-size: 9px;
+  --cui-scroll-area-thumb-color: #6755da;
+  --cui-scroll-area-thumb-hover-color: #5039ba;
+  --cui-scroll-area-track-color: rgba(103, 85, 218, .08);
+}
+```
+
+
+---
+
+# React Scroll Area CScrollArea
+
+> Options, events and access to the scrolling element in React.
+
+## Component
+
+```jsx
+import { CScrollArea } from '@coreui/react-scroll-area'
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | - | Accessible name for the viewport. |
+| `ariaLabelledby` | `string` | - | IDs of the elements that name the viewport. Takes precedence over a direct label. |
+| `autoHideDelay` | `number` | `600` | Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647. |
+| `maxThumbSize` | `number` | `0` | Maximum thumb length in pixels. Zero removes the upper limit. A positive maximum must be at least minThumbSize. |
+| `minThumbSize` | `number` | `24` | Minimum thumb length in pixels, capped at half the track on short tracks. |
+| `onEdgeLeft` | `((edge: ScrollAreaEdge) => void)` | - | Fires when the distance from an edge exceeds the threshold. Receives top, bottom, start or end. |
+| `onEdgeReached` | `((edge: ScrollAreaEdge) => void)` | - | Fires when the distance to an edge drops to or below the threshold. Receives top, bottom, start or end. |
+| `onScroll` | `((event: Event) => void)` | - | Receives the original scroll event from the viewport. |
+| `orientation` | `'vertical' \| 'horizontal' \| 'both'` | `both` | Enable the specified axes. The other axis is hidden in a single-axis layout. |
+| `overflowEdgeThreshold` | `number` | `0` | Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value. |
+| `scrollbarGutter` | `'overlay' \| 'stable'` | `overlay` | Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content. |
+| `thumbDrag` | `boolean` | `true` | Allow dragging the thumb. |
+| `trackClick` | `boolean` | `true` | Scroll one viewport when the track outside the thumb is clicked. |
+| `visibility` | `'hover' \| 'scroll' \| 'auto' \| 'always'` | `hover` | Choose hover, scroll, auto or always. |
+
+## Accessing the viewport
+
+Pass a `ref` created with `useRef<ScrollAreaHandle>(null)` to `CScrollArea`.
+Once mounted, `area.current.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](https://coreui.io/scroll-area/react/docs/guides/scroll-position/).
+
+Call `area.current.update()` for an immediate measurement after a layout change.
+
+## Reference methods
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `viewport` | `HTMLElement` | - | The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`. |
+| `getScrollProgress` | `() => { x: number; y: number; }` | - | Return logical x and y fractions from 0 to 1. Inactive axes return 0. |
+| `scrollToEdge` | `(edge: ScrollAreaEdge, behavior?: ScrollBehavior) => void` | - | Scroll to top, bottom, start or end on one axis. The optional behavior is auto, instant or smooth. |
+| `update` | `() => void` | - | Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation. |
+
+Use the component props to update options on the same instance. See [Thumb size and interaction](https://coreui.io/scroll-area/react/docs/getting-started/playground/#thumb-size-and-interaction).
+
+## Edge events
+
+`onEdgeReached` fires when an edge comes within `overflowEdgeThreshold` pixels. `onEdgeLeft` fires when it moves farther away. The handler receives `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+Each crossing fires once. Initial measurement and axes without overflow are silent. Resizing or editing content can also cross the threshold. See [Infinite scroll](https://coreui.io/scroll-area/react/docs/guides/scroll-position/#infinite-scroll).
+
+## Layout changes
+
+Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](https://coreui.io/scroll-area/react/docs/guides/rtl/) and [Customizing](https://coreui.io/scroll-area/react/docs/guides/customizing/).

@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";import{h as n}from"./layers.D7UOXA9r.js";var r=e(t()),i=(e,t)=>{let i=(0,r.useRef)(!0),a=t??i;(0,r.useEffect)(()=>(a.current=!0,()=>{a.current=!1,queueMicrotask(()=>{a.current||n(e,`parent`)})}),[e,a])};export{i as t};

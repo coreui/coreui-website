@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CCloseButton.CyBTzu60.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsxs)(`div`,{"data-coreui-theme":`dark`,className:`bg-body fg-body p-4`,children:[(0,r.jsx)(t,{}),(0,r.jsx)(t,{disabled:!0})]});export{i as CloseButtonDarkExample};

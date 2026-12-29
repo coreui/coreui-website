@@ -1,0 +1,1 @@
+/* empty css                                  */import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CNavbarToggler`,setup(t,{slots:n}){return()=>e(`button`,{class:`navbar-toggler`},n.default?n.default():e(`span`,{class:[`navbar-toggler-icon`]}))}});export{n as t};

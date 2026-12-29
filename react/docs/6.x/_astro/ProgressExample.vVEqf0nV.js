@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CProgress.CzzFHAvy.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsxs)(r.Fragment,{children:[(0,r.jsx)(t,{value:0}),(0,r.jsx)(t,{value:25}),(0,r.jsx)(t,{value:50}),(0,r.jsx)(t,{value:75}),(0,r.jsx)(t,{value:100})]});export{i as ProgressExample};

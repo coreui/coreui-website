@@ -1,0 +1,9 @@
+import{i}from"./_router_module-chunk.DtNE1spM.js";import{Jt as t,mn as n,pn as r,rr as e}from"./common.DhKysgQQ.js";import{b as a}from"./coreui-angular-pro.DQTMRQ98.js";var o=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=t({type:i,selectors:[[`docs-callout-example`]],decls:16,vars:0,consts:[[`color`,`primary`],[`color`,`secondary`],[`color`,`success`],[`color`,`danger`],[`color`,`warning`],[`color`,`info`],[`color`,`light`],[`color`,`dark`]],template:function(i,t){i&1&&(n(0,`c-callout`,0),e(1,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(2,`c-callout`,1),e(3,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(4,`c-callout`,2),e(5,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(6,`c-callout`,3),e(7,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(8,`c-callout`,4),e(9,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(10,`c-callout`,5),e(11,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(12,`c-callout`,6),e(13,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r(),n(14,`c-callout`,7),e(15,` New to or unfamiliar with flexbox? Read this CSS Tricks flexbox guide for background, terminology, guidelines, and code snippets.
+`),r())},dependencies:[a],encapsulation:2})}};o.clientProviders=[i([])];export{o as CalloutExampleComponent};

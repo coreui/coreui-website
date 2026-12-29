@@ -1,0 +1,1 @@
+import{t as e}from"./CCol.mjAYu8yQ.js";import{t}from"./CRow.ZhJX95s6.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";var r=n(),i=()=>(0,r.jsxs)(t,{xs:{gutter:0},children:[(0,r.jsx)(e,{sm:6,md:8,children:`.col-sm-6 .col-md-8`}),(0,r.jsx)(e,{xs:6,md:4,children:`.col-6 .col-md-4`})]});export{i as GuttersNoGuttersExample};

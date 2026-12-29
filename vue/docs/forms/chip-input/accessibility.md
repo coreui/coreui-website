@@ -1,0 +1,13 @@
+# Vue Chip Input Component Accessibility
+
+> Detailed overview of the accessibility features implemented in CoreUI Vue Chip Input, ensuring compliance with WAI-ARIA guidelines.
+
+## Accessibility
+
+The Vue Chip Input component follows WAI-ARIA authoring practices:
+
+- Disabled and read-only states carried by the native `disabled` and `readonly` attributes on the inner input
+- Label association via `for` and `id` attributes
+- Proper keyboard focus management
+- Screen reader friendly chip removal announcements
+- Focusable chips with `tabindex` management

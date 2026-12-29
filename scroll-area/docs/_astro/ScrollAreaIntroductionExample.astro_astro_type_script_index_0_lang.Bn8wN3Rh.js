@@ -1,0 +1,1 @@
+import{t as e}from"./styles.Nkc-Zh4a.js";new e(document.querySelector(`#files`),{orientation:`vertical`,visibility:`auto`});

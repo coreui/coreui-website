@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CSpinner.-dxbcrcR.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(`div`,{className:`text-center`,children:(0,r.jsx)(t,{})});export{i as SpinnerBorderPlacementTextAlignExample};

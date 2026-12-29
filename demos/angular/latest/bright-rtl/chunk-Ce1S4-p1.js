@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-TFCV4rua.js`).then(t=>t.ChartsComponent),data:{title:`Charts`}}];export{o as routes};

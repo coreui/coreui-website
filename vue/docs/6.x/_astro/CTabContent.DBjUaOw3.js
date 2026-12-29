@@ -1,0 +1,1 @@
+/* empty css                                  */import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CTabContent`,setup(t,{slots:n}){return()=>e(`div`,{class:`tab-content`},n.default&&n.default())}});export{n as t};

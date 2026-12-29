@@ -1,0 +1,1 @@
+import"./CMenuContent.CcOv0p_W.js";import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CMenuText`,props:{as:{type:String,default:`div`}},setup(t,{slots:n}){return()=>e(t.as,{class:`menu-text`},n.default&&n.default())}});export{n as t};

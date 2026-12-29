@@ -1,0 +1,5 @@
+import{t as e}from"./CProgress.DEeBDmwM.js";import{P as t,i as n,m as r,q as i,v as a,y as o}from"./runtime-core.esm-bundler.BBVtrHNS.js";import{t as s}from"./_plugin-vue_export-helper.BDNMzG2s.js";var c={__name:`ProgressGradientExample`,setup(t,{expose:n}){n();let r={get CProgress(){return e}};return Object.defineProperty(r,"__isScriptSetup",{enumerable:!1,value:!0}),r}};function l(e,s,c,l,u,d){return t(),r(n,null,[o(l.CProgress,{value:45,style:{"--cui-progress-bar-bg-image":`linear-gradient(to right, #e6412c, #ffb400, #ffe25a)`}}),o(l.CProgress,{value:70,style:{"--cui-progress-bar-bg-image":`linear-gradient(
+        to right,
+        var(--cui-info-base),
+        var(--cui-success-base)
+      )`}},{default:i(()=>[...s[0]||=[a(` 70% `,-1)]]),_:1})],64)}var u=s(c,[[`render`,l]]);export{u as default};

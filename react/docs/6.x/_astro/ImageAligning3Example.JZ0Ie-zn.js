@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CImage.B9K0omMj.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(`div`,{className:`text-center`,children:(0,r.jsx)(t,{className:`rounded`,src:`/react/docs/6.x/assets/img/react400.jpg`,width:200,height:200})});export{i as ImageAligning3Example};

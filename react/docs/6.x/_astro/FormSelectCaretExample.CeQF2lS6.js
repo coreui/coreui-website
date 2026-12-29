@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./jsx-runtime.DeJmsdMv.js";e();var n=t(),r=()=>(0,n.jsx)(`button`,{className:`form-control form-control-caret text-start`,type:`button`,children:`Open this menu`});export{r as FormSelectCaretExample};

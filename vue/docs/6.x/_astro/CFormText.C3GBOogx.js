@@ -1,0 +1,1 @@
+import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CFormText`,props:{as:{type:String,default:`div`}},setup(t,{slots:n}){return()=>e(t.as,{class:`form-text`},n.default&&n.default())}});export{n as t};

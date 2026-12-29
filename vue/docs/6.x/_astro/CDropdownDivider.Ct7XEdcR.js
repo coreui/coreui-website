@@ -1,0 +1,1 @@
+/* empty css                                  */import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CDropdownDivider`,render:()=>e(`hr`,{class:`dropdown-divider`})});export{n as t};

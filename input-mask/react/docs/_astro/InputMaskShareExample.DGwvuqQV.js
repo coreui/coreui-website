@@ -1,0 +1,1 @@
+import{t as e}from"./number.B4jYOp7h.js";import{n as t,t as n}from"./jsx-runtime.Bt1DCmod.js";var r=n(),i=e({suffix:`%`,maximumFractionDigits:1,min:0,max:100}),a=()=>{let{ref:e}=t({mask:i});return r.jsx(`input`,{ref:e,className:`form-control`,inputMode:`decimal`,"aria-label":`Share, 0 to 100 percent`})};export{a as InputMaskShareExample};

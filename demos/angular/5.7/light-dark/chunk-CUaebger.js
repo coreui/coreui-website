@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-BMKSk9PS.js`).then(t=>t.DataGridViewComponent),data:{title:`Data Grid`}}];export{o as routes};

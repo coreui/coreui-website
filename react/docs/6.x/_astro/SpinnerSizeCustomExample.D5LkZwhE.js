@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CSpinner.-dxbcrcR.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsxs)(r.Fragment,{children:[(0,r.jsx)(t,{style:{width:`3rem`,height:`3rem`}}),(0,r.jsx)(t,{variant:`grow`,style:{width:`3rem`,height:`3rem`}})]});export{i as SpinnerSizeCustomExample};

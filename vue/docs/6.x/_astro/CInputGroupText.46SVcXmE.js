@@ -1,0 +1,1 @@
+import"./CInputGroup.DthldSaZ.js";import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CInputGroupText`,props:{as:{type:String,default:`span`}},setup(t,{slots:n}){return()=>e(t.as,{class:`input-group-text`},n.default&&n.default())}});export{n as t};

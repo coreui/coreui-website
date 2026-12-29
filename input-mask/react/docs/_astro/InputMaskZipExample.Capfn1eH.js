@@ -1,0 +1,1 @@
+import{t as e}from"./list.qe5qM95-.js";import{n as t,t as n}from"./jsx-runtime.Bt1DCmod.js";var r=n(),i=e([`00000`,`00000-0000`]),a=()=>{let{ref:e}=t({mask:i});return r.jsx(`input`,{ref:e,className:`form-control`,inputMode:`numeric`,autoComplete:`postal-code`,"aria-label":`ZIP code, 5 or 9 digits`})};export{a as InputMaskZipExample};

@@ -1,0 +1,1 @@
+/* empty css                           */import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CFormControlIcon`,setup(t,{attrs:n,slots:r}){return()=>e(`span`,{"aria-hidden":`true`,class:[`form-control-icon`,n.class]},r.default&&r.default())}});export{n as t};

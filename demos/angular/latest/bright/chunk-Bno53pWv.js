@@ -1,0 +1,1 @@
+var t=[{path:``,loadComponent:()=>import(`./chunk-jyykZqoQ.js`).then(o=>o.DashboardComponent),data:{title:$localize`Dashboard`}}];export{t as routes};

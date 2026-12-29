@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CFormTextarea.9Kwz1_Ka.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{className:`mb-4`,placeholder:`Disabled textarea`,"aria-label":`Disabled textarea example`,disabled:!0});export{i as FormTextareaDisabledExample};

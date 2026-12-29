@@ -1,0 +1,1 @@
+import{n as Rt,r as vt,t as Pt}from"./main-O3CWQGGO.js";var i=[{path:``,loadComponent:()=>import(`./chunk-B9xQ9JIY.js`).then(e=>e.GoogleMapsComponent),data:{title:`Google Maps`},providers:[vt(Pt(),Rt())]}];export{i as routes};

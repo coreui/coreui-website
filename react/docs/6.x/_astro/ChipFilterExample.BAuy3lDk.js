@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CChipFilter.BclWKX7i.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{"aria-label":`Departments`,chips:[`Design`,`Development`,`Marketing`,`Sales`],defaultValue:[`Development`,`Sales`]});export{i as ChipFilterExample};

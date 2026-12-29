@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";var n=e(t());function r(e){let t=(0,n.useRef)(e),[r]=(0,n.useState)(()=>(...e)=>t.current?.(...e));return(0,n.useInsertionEffect)(()=>{t.current=e}),r}export{r as t};

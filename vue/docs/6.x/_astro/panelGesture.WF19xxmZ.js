@@ -1,0 +1,1 @@
+import{F as e,b as t,rt as n}from"./runtime-core.esm-bundler.BBVtrHNS.js";var r=Symbol(`PanelGesture`),i=t({name:`PanelGestureProvider`,props:{value:{type:Boolean,default:!1}},setup(t,{slots:i}){return e(r,n(t,`value`)),()=>i.default?.()}});export{i as n,r as t};

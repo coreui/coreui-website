@@ -1,0 +1,1 @@
+var e=e=>{e&&(e.defaultSelected=!0)};export{e as t};

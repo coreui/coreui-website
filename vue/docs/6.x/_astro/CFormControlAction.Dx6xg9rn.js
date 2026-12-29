@@ -1,0 +1,1 @@
+/* empty css                           */import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CFormControlAction`,setup(t,{attrs:n,slots:r}){return()=>e(`button`,{type:`button`,...n,class:[`form-control-action`,n.class]},r.default&&r.default())}});export{n as t};

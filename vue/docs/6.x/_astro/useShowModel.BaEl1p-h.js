@@ -1,0 +1,1 @@
+import{u as e}from"./runtime-core.esm-bundler.BBVtrHNS.js";import{n as t}from"./useValueModel.BEFdbL8k.js";var n=(n,r=!1)=>{let i=t(n,`show`,{alias:`visible`});return{show:i,shown:e(()=>i.value??n.visible??r)}};export{n as t};

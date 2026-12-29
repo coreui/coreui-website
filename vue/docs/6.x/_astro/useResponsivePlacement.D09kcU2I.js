@@ -1,0 +1,1 @@
+import{W as e,et as t,j as n,u as r}from"./runtime-core.esm-bundler.BBVtrHNS.js";import{c as i,i as a,n as o,r as s}from"./useFloating.DAfl_vl5.js";var c=(c,l)=>{let u=t(0),d=r(()=>i(c(),l)),f=()=>{u.value=window.innerWidth};return n(()=>{e(d,(e,t,n)=>{if(!e)return;f();let r=o(f);n(()=>s(r))},{immediate:!0})}),r(()=>a(d.value,c(),u.value))};export{c as t};

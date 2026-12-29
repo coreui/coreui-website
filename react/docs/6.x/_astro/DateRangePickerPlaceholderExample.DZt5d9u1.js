@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CDateRangePicker.BirhFj4D.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{label:`Stay`,locale:`en-US`,placeholder:[`Check-in`,`Check-out`]});export{i as DateRangePickerPlaceholderExample};

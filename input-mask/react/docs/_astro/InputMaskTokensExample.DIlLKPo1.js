@@ -1,0 +1,1 @@
+import{n as e,t}from"./jsx-runtime.Bt1DCmod.js";var n=t(),r={X:{test:/[0-9A-F]/,transform:e=>e.toUpperCase()}},i=()=>{let{ref:t}=e({mask:`#XXXXXX`,tokens:r});return n.jsx(`input`,{ref:t,className:`form-control`,"aria-label":`Color, 6 hex digits`})};export{i as InputMaskTokensExample};

@@ -1,0 +1,1 @@
+import{t as e}from"./CHeader.NYoWM_A8.js";import{t}from"./CHeaderBrand.PmZZ296J.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";var r=n(),i=()=>(0,r.jsx)(e,{className:`sticky-top`,children:(0,r.jsx)(t,{href:`#`,children:`Sticky top`})});export{i as HeaderPlacementExample};

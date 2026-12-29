@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CTransfer.D-atTbGH.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=[{label:`List item 1`,value:`1`},{label:`List item 2`,value:`2`},{label:`List item 3`,value:`3`}],a=()=>(0,r.jsx)(t,{options:i,oneWay:!0});export{a as TransferOneWayExample};

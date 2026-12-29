@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CFormInput.BE2pPO_R.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{type:`email`,id:`floatingInputValue`,floatingLabel:`Input with value`,placeholder:`name@example.com`,defaultValue:`test@example.com`});export{i as FloatingLabels2Example};

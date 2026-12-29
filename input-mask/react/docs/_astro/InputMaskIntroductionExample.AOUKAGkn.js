@@ -1,0 +1,1 @@
+import{n as e,t}from"./jsx-runtime.Bt1DCmod.js";var n=t(),r=()=>{let{ref:t}=e({mask:`+48 000 000 000`});return n.jsx(`input`,{ref:t,className:`form-control`,type:`tel`,"aria-label":`Phone number, 9 digits`})};export{r as InputMaskIntroductionExample};

@@ -1,0 +1,1 @@
+import{Y as e,Z as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=(n,r)=>{let i,a,o=()=>{clearTimeout(i),a=void 0},s=()=>{let e=a;o(),e?.()},c=Object.assign((...e)=>{o(),a=()=>n(...e),i=setTimeout(s,r)},{cancel:o,flush:s});return e()&&t(o),c};export{n as t};

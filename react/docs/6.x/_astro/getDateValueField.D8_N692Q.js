@@ -1,0 +1,1 @@
+var e=e=>{let t=[...e?.querySelectorAll(`.form-date-time > textarea:last-child`)??[]];return e?.querySelector(`.form-date-time > textarea:invalid`)??t.find(e=>!e.value)??t[0]};export{e as t};

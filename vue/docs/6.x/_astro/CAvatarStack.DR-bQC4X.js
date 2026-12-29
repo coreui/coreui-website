@@ -1,0 +1,1 @@
+import"./CAvatar.B5nCEIG4.js";import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CAvatarStack`,props:{size:{type:String,validator:e=>[`xs`,`sm`,`md`,`lg`,`xl`].includes(e)}},setup(t,{slots:n}){return()=>e(`div`,{class:[`avatar-stack`,{[`avatar-stack-${t.size}`]:t.size}]},n.default&&n.default())}});export{n as t};

@@ -1,0 +1,1 @@
+import{d as e,u as t}from"./focus.C_cZ2gT9.js";var n=(n,r,i,a)=>{let o=(e,n)=>t(e,n.relatedTarget,a?.()?i?.value:null);return{fieldProps:{onFocusout:e=>{o(e.currentTarget,e)&&(e.relatedTarget?n(e):queueMicrotask(()=>{e.target.isConnected&&n(e)}))},onMousedown:t=>e(t.currentTarget,t)},onPanelFocusout:e=>{e.relatedTarget&&r?.value&&o(r.value,e)&&n(e)}}};export{n as t};

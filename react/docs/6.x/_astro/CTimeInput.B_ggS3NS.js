@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";import{t as n}from"./CDateInput.DzTdv_Yw.js";import{t as r}from"./jsx-runtime.DeJmsdMv.js";var i=e(t()),a=r(),o=(0,i.forwardRef)(({defaultTime:e,onTimeChange:t,time:r,...i},o)=>(0,a.jsx)(n,{...i,date:r,defaultDate:e,onDateChange:t,ref:o,type:`time`}));o.displayName=`CTimeInput`;export{o as t};

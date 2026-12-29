@@ -1,0 +1,1 @@
+import{C as e,u as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=Symbol(`CFieldset`),r=t(()=>!1),i=()=>e(n,r);export{i as n,n as t};

@@ -1,0 +1,1 @@
+import{it as e}from"./runtime-core.esm-bundler.BBVtrHNS.js";var t=t=>{let n=e(t);return n?`$el`in n?n.$el:n:null};export{t};

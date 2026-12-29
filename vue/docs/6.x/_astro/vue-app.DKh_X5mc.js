@@ -1,0 +1,1 @@
+var e=0,t=t=>{t.config.idPrefix??=`island${e++}`};export{t as default};

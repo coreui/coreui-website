@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CRadio.DtdPErC6.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{name:`radioNoLabel`,id:`radioNoLabel1`,value:``,"aria-label":`...`});export{i as RadioWithoutLabelsExample};

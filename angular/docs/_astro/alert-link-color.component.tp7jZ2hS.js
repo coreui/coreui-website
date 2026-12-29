@@ -1,0 +1,9 @@
+import{i,t}from"./_router_module-chunk.DtNE1spM.js";import{Jt as n,mn as r,pn as e,rr as a}from"./common.DhKysgQQ.js";import{i as s,o}from"./coreui-angular-pro.DQTMRQ98.js";var c=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=n({type:i,selectors:[[`docs-alert-link-color`]],decls:40,vars:0,consts:[[`color`,`primary`],[`cAlertLink`,``,3,`routerLink`],[`color`,`secondary`],[`color`,`success`],[`color`,`danger`],[`color`,`warning`],[`color`,`info`],[`color`,`light`],[`color`,`dark`]],template:function(i,t){i&1&&(r(0,`c-alert`,0),a(1,` A simple primary alert with `),r(2,`a`,1),a(3,`an example link`),e(),a(4,`. Give it a click if you like.
+`),e(),r(5,`c-alert`,2),a(6,` A simple secondary alert with `),r(7,`a`,1),a(8,`an example link`),e(),a(9,`. Give it a click if you like.
+`),e(),r(10,`c-alert`,3),a(11,` A simple success alert with `),r(12,`a`,1),a(13,`an example link`),e(),a(14,`. Give it a click if you like.
+`),e(),r(15,`c-alert`,4),a(16,` A simple danger alert with `),r(17,`a`,1),a(18,`an example link`),e(),a(19,`. Give it a click if you like.
+`),e(),r(20,`c-alert`,5),a(21,` A simple warning alert with `),r(22,`a`,1),a(23,`an example link`),e(),a(24,`. Give it a click if you like.
+`),e(),r(25,`c-alert`,6),a(26,` A simple info alert with `),r(27,`a`,1),a(28,`an example link`),e(),a(29,`. Give it a click if you like.
+`),e(),r(30,`c-alert`,7),a(31,` A simple light alert with `),r(32,`a`,1),a(33,`an example link`),e(),a(34,`. Give it a click if you like.
+`),e(),r(35,`c-alert`,8),a(36,` A simple dark alert with `),r(37,`a`,1),a(38,`an example link`),e(),a(39,`. Give it a click if you like.
+`),e())},dependencies:[s,o,t],encapsulation:2})}};c.clientProviders=[i([])];export{c as AlertLinkColorComponent};

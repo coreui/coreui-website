@@ -1,0 +1,1 @@
+import{S as e}from"./runtime-core.esm-bundler.BBVtrHNS.js";import{t}from"./CChip.BjXq1ZGX.js";var n=(n=[])=>n.map(n=>{if(typeof n==`string`)return e(t,{value:n,key:n},{default:()=>n});let{value:r,label:i,...a}=n;return e(t,{value:r,key:r,...a},{default:()=>i??r})});export{n as t};

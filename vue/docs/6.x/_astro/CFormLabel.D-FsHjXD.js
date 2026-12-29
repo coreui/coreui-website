@@ -1,0 +1,1 @@
+import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CFormLabel`,setup(t,{slots:n}){return()=>e(`label`,{class:`form-label`},n.default&&n.default())}});export{n as t};

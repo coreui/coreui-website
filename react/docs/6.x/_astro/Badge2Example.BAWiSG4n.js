@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CBadge.DON9gqzS.js";import{t as n}from"./CButton.DG1udgkQ.js";import{t as r}from"./jsx-runtime.DeJmsdMv.js";e();var i=r(),a=()=>(0,i.jsxs)(n,{theme:`primary`,children:[`Notifications `,(0,i.jsx)(t,{theme:`danger`,children:`4`})]});export{a as Badge2Example};

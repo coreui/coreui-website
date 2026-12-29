@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";import{t as n}from"./focus.C_cZ2gT9.js";import{t as r}from"./useEventCallback.Dbqa-hAv.js";var i=e(t()),a=e=>{let t=r(e);return(0,i.useCallback)(e=>{e&&(e.focus=r=>{e.hasAttribute(`tabindex`)?HTMLElement.prototype.focus.call(e,r):n(e)||t()?.focus(r)})},[t])};export{a as t};

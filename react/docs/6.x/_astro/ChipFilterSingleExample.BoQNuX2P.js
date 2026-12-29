@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CChipFilter.1ZD4tBp8.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{"aria-label":`Size`,chips:[`Small`,`Medium`,`Large`],defaultValue:[`Small`],selectionMode:`single`});export{i as ChipFilterSingleExample};

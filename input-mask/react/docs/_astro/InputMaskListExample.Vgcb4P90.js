@@ -1,0 +1,1 @@
+import{t as e}from"./list.qe5qM95-.js";import{n as t,t as n}from"./jsx-runtime.Bt1DCmod.js";var r=n(),i=e([`000.000.000-00`,`00.000.000/0000-00`]),a=()=>{let{ref:e}=t({mask:i});return r.jsx(`input`,{ref:e,className:`form-control`,inputMode:`numeric`,"aria-label":`CPF, 11 digits, or CNPJ, 14 digits`})};export{a as InputMaskListExample};

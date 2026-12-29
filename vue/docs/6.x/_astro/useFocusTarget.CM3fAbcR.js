@@ -1,0 +1,1 @@
+import{t as e}from"./focus.C_cZ2gT9.js";var t=(t,n)=>r=>{e(t())||n()?.focus(r)};export{t};

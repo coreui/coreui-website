@@ -1,0 +1,6 @@
+import{i}from"./_router_module-chunk.DtNE1spM.js";import{Jt as t,ln as n,mn as r,pn as e,rr as a}from"./common.DhKysgQQ.js";import{A as o,E as s,S as c,g as l,j as u,x as d}from"./coreui-angular-pro.DQTMRQ98.js";var f=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=t({type:i,selectors:[[`docs-card-base`]],decls:9,vars:0,consts:[[`cCardImg`,`top`,`src`,`/angular/docs/assets/img/angular.jpg`],[`cCardTitle`,``],[`cCardText`,``],[`cButton`,``,`color`,`light`]],template:function(i,t){i&1&&(r(0,`c-card`),n(1,`img`,0),r(2,`c-card-body`)(3,`h5`,1),a(4,`Card title`),e(),r(5,`p`,2),a(6,` Some quick example text to build on the card title and make up the bulk of the card's content. `),e(),r(7,`button`,3),a(8,`Go somewhere`),e()()())},dependencies:[c,s,d,u,o,l],styles:[`[_nghost-%COMP%]   c-card[_ngcontent-%COMP%] {
+  min-width: 9rem;
+}
+[_nghost-%COMP%]   c-card[_ngcontent-%COMP%]   .list-group[_ngcontent-%COMP%] {
+  max-width: 100%;
+}`]})}};f.clientProviders=[i([])];export{f as CardBaseComponent};

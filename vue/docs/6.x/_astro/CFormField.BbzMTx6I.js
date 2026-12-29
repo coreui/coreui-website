@@ -1,0 +1,1 @@
+import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CFormField`,setup(t,{slots:n}){return()=>e(`div`,{class:`form-field`},n.default&&n.default())}});export{n as t};

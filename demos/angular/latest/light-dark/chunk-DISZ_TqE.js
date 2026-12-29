@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-XtIA_32h.js`).then(t=>t.FullCalendarNgComponent),data:{title:`FullCalendar`}}];export{o as routes};

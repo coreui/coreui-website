@@ -1,0 +1,1 @@
+import{G as e}from"./_platform_location-chunk.Bz7opAdB.js";var t=(()=>{class t{transform(e){return JSON.stringify(e,null,2)}static ɵfac=function(e){return new(e||t)};static ɵpipe=e({name:`json`,type:t,pure:!1})}return t})();export{t};

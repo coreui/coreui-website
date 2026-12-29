@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CStepper.CzftDygd.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{"aria-label":`Sign up`,theme:`success`,defaultActiveStepNumber:3,steps:[{label:`Account`},{label:`Profile`},{label:`Confirmation`}]});export{i as StepperThemingExample};

@@ -1,0 +1,1 @@
+var o=[{path:``,loadComponent:()=>import(`./chunk-ndSWFJ4q.js`).then(t=>t.WidgetsComponent),data:{title:`Widgets`}}];export{o as routes};

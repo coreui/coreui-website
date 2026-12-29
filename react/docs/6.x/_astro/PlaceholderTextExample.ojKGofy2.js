@@ -1,0 +1,1 @@
+import"./rolldown-runtime.BLXQ4ufn.js";import{t as e}from"./react.CV8pkG9t.js";import{t}from"./CPlaceholder.Ds8FPRKh.js";import{t as n}from"./jsx-runtime.DeJmsdMv.js";e();var r=n(),i=()=>(0,r.jsx)(t,{animation:`wave`,className:`fg-3`,children:`Working on it…`});export{i as PlaceholderTextExample};

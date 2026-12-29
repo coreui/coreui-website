@@ -1,0 +1,1 @@
+var e=(e,{disabled:t,href:n,onClick:r,role:i})=>({...e===`button`?{disabled:t}:e===`a`&&t?{"aria-disabled":!0,role:i??`link`}:{...t&&{"aria-disabled":!0},...n!==void 0&&{href:n}},onClick:e=>{t?e?.preventDefault():r?.(e)}});export{e as t};

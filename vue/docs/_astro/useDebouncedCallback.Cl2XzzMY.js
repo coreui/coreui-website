@@ -1,0 +1,1 @@
+import{B as e,H as t,z as n}from"./runtime-core.esm-bundler.DIpkx-l_.js";var r=(r,i)=>{let a=t();return n()&&e(()=>clearTimeout(a.value)),(...e)=>{clearTimeout(a.value),a.value=setTimeout(()=>{clearTimeout(a.value),r(...e)},i)}};export{r as t};

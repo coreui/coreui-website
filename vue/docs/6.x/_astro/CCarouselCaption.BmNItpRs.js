@@ -1,0 +1,1 @@
+import"./CCarouselItem.BBe1ap2J.js";import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CCarouselCaption`,setup(t,{slots:n}){return()=>e(`div`,{class:`carousel-caption`},n.default&&n.default())}});export{n as t};

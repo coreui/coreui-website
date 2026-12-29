@@ -1,0 +1,1 @@
+import{H as e}from"./runtime-core.esm-bundler.DIpkx-l_.js";import{t}from"./popper.qKrdWCDx.js";var n=()=>{let n=e();return{popper:n.value,initPopper:(e,r,i)=>{n.value=t(e,r,i)},destroyPopper:()=>{n.value&&n.value.destroy(),n.value=void 0}}};export{n as t};

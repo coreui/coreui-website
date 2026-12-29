@@ -1,0 +1,1 @@
+import{H as e}from"./runtime-core.esm-bundler.DIpkx-l_.js";var t=(t=``)=>{let n=e([]);return{getUID:()=>{let e;do e=`${t}${Math.floor(Math.random()*1e6)}`;while(n.value.includes(e));return n.value.push(e),e}}};export{t};

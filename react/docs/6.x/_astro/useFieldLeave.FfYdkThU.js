@@ -1,0 +1,1 @@
+import{d as e,u as t}from"./focus.C_cZ2gT9.js";var n=({onBlur:n,onMouseDown:r},i,a,o)=>{let s=(e,r)=>{t(e,r.relatedTarget,o?a?.current:null)&&n?.(r)};return{fieldProps:{onBlur:e=>s(e.currentTarget,e),onMouseDown:t=>{r?.(t),e(t.currentTarget,t.nativeEvent)}},onPanelBlur:e=>{e.relatedTarget&&i?.current&&s(i.current,e)}}};export{n as t};

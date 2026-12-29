@@ -1,0 +1,1 @@
+var e=({excluded:e=!1,given:t,inherited:n,ownError:r=!1,ownerError:i=!1,reported:a=!1,user:o})=>{let s=r&&!e?`invalid`:t||n||(a?`invalid`:o||void 0),c=s===`invalid`||i&&!e;return{invalid:c,state:c&&s!==`invalid`?void 0:s}};export{e as t};

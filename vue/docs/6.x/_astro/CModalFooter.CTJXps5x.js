@@ -1,0 +1,1 @@
+import"./CModalTitle.DQKrzwr0.js";import{S as e,b as t}from"./runtime-core.esm-bundler.BBVtrHNS.js";var n=t({name:`CModalFooter`,setup(t,{slots:n}){return()=>e(`div`,{class:`modal-footer`},n.default&&n.default())}});export{n as t};

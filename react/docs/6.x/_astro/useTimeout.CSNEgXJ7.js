@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime.BLXQ4ufn.js";import{t}from"./react.CV8pkG9t.js";var n=e(t()),r=()=>{let[e]=(0,n.useState)(()=>{let e,t=()=>clearTimeout(e);return{clear:t,start:(n,r)=>{t(),e=setTimeout(n,r)}}});return(0,n.useEffect)(()=>e.clear,[e]),e};export{r as t};
