@@ -53,9 +53,9 @@ import { PopoverDirective } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `cPopover` | `string \| TemplateRef<any>` | `undefined` | Popover content. |
 | `cPopoverAnimation` | `boolean` | `true` | Fades the popover in and out. |
-| `cPopoverDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the popover appears, `hide` after its trigger ends. A number sets both. |
-| `cPopoverOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cPopoverPlacement`. |
-| `cPopoverPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the popover. Popper.js modifiers may flip or alter it. |
+| `cPopoverDelay` | `number \| { show?: number; hide?: number }` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the popover appears, `hide` after its trigger ends. A number sets both. |
+| `cPopoverOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cPopoverPlacement`. A `placement` set here is not mirrored in RTL. |
+| `cPopoverPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the popover. Popper.js modifiers may flip or alter it. `left` and `right` are mirrored right to left. |
 | `cPopoverRef` | `ElementRefDirective` | `undefined` | Reference element to position the popover on. |
 | `cPopoverTrigger` | `Triggers \| Triggers[]` | `'hover'` | Events that toggle the popover. |
 | `cPopoverVisible` | `boolean` | `false` | Popover visibility. |

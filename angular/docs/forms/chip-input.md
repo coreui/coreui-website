@@ -198,7 +198,7 @@ import { ChipInputComponent } from '@coreui/angular'
 | `ariaAddedAnnouncement` | `string` | `'added'` | Screen reader announcement after a chip is added. The chip value comes first. |
 | `ariaRemovedAnnouncement` | `string` | `'removed'` | Screen reader announcement after a chip is removed. The chip value comes first. |
 | `ariaRemoveLabel` | `string` | `'Remove'` | Label of the remove buttons. Each chip appends its value, e.g. `'Remove Angular'`. |
-| `chipClassName` | `string \| object` | `undefined` | Extra class for every chip, or a function that returns the class for a chip value. |
+| `chipClassName` | `string \| ((value: string) => string)` | `undefined` | Extra class for every chip, or a function that returns the class for a chip value. |
 | `createOnBlur` | `boolean` | `true` | Turns the text left in the field into a chip when focus leaves the component. |
 | `disabled` | `boolean` | `false` | Disables the field and every chip. |
 | `filter` | `boolean` | `false` | Filter chips: selectable, with a check icon while selected. |

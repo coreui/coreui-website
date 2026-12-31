@@ -1,0 +1,9 @@
+import{i}from"./_router_module-chunk.Bq5WKZMH.js";import{Jt as t,ir as n,mn as r,pn as e}from"./common.Bk-lW889.js";import{K as a,U as o,pn as s}from"./coreui-angular-pro.CheTDmlJ.js";var c=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=t({type:i,selectors:[[`docs-columns-horizontal-alignment`]],decls:31,vars:0,consts:[[1,`justify-content-start`],[`xs`,`4`],[1,`justify-content-center`],[1,`justify-content-end`],[1,`justify-content-around`],[1,`justify-content-between`],[1,`justify-content-evenly`]],template:function(i,t){i&1&&(r(0,`c-container`)(1,`c-row`,0)(2,`c-col`,1),n(3,` One of two columns `),e(),r(4,`c-col`,1),n(5,` One of two columns `),e()(),r(6,`c-row`,2)(7,`c-col`,1),n(8,` One of two columns `),e(),r(9,`c-col`,1),n(10,` One of two columns `),e()(),r(11,`c-row`,3)(12,`c-col`,1),n(13,` One of two columns `),e(),r(14,`c-col`,1),n(15,` One of two columns `),e()(),r(16,`c-row`,4)(17,`c-col`,1),n(18,` One of two columns `),e(),r(19,`c-col`,1),n(20,` One of two columns `),e()(),r(21,`c-row`,5)(22,`c-col`,1),n(23,` One of two columns `),e(),r(24,`c-col`,1),n(25,` One of two columns `),e()(),r(26,`c-row`,6)(27,`c-col`,1),n(28,` One of two columns `),e(),r(29,`c-col`,1),n(30,` One of two columns `),e()()())},dependencies:[a,s,o],styles:[`[_nghost-%COMP%]   .row[_ngcontent-%COMP%]    + .row[_ngcontent-%COMP%] {
+  margin-top: 1rem;
+}
+[_nghost-%COMP%]   .row[_ngcontent-%COMP%]    > .col[_ngcontent-%COMP%], [_nghost-%COMP%]   .row[_ngcontent-%COMP%]    > [class^=col-][_ngcontent-%COMP%] {
+  background-color: rgba(39, 41, 43, 0.03);
+  border: 1px solid rgba(39, 41, 43, 0.1);
+  padding-bottom: 0.75rem;
+  padding-top: 0.75rem;
+}`]})}};c.clientProviders=[i([])];export{c as ColumnsHorizontalAlignmentComponent};

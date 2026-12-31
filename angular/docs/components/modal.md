@@ -21,6 +21,22 @@ Each click outside it, and each <kbd>Escape</kbd> while `keyboard` is on, emits 
 
 By default, `c-modal` renders in place in the DOM. It sits on top of everything else purely through `position: fixed` and stacking. An ancestor with its own containing block (e.g. via `transform`, `filter`, or `perspective`) traps that fixed positioning and clips the modal. Set the `portal` input to move the modal's host element into `container` while it's visible. `container` takes an `Element` or a function returning one. Default: `document.body`. On close, the host element returns to its original position.
 
+### Unmounting content
+
+_Added in 5.7.50._
+
+The content of a closed modal stays in the DOM. To create it on open and destroy it once the modal is hidden, put it in `@if` with the `mounted()` signal of the modal. `mounted()` is `true` from opening until the hide transition ends.
+
+- State inside the content is lost on close. Keep what must survive in the page.
+- Leave the `ngModel` fields of a form around the modal outside the `@if`. Destroyed fields leave the form, with their values and validation.
+- The content stays live during the hide transition. Clear the data it reads in an `effect()`, once `mounted()` turns `false`. Cleared on close, `selected()!.name` throws and the modal stays open.
+- To clear the data on close anyway, read it through an alias: `@if (modal.mounted() && selected(); as row)`. The content then leaves at the start of the transition.
+- A modal reopened during the hide transition keeps the same content. Key a form by its record: `@for (row of [selected()]; track row?.id)`.
+- Use `mounted()` for the content only. Bind the opener to `visible()`: focus returns to it while the hide transition runs.
+- Declare a modal opened from this one next to this `c-modal`, not inside it.
+- Give each modal in a template its own reference name. A repeated name reads the first modal.
+- Components projected through your own wrapper of `c-modal` are still created with the page. Let the wrapper take an `<ng-template>` and render it inside the `@if`.
+
 ### Scrolling long content
 
 A modal too long for the user's viewport or device scrolls independently of the page.
@@ -119,7 +135,7 @@ import { ModalComponent } from '@coreui/angular'
 | `alignment` | `'top' \| 'center'` | `'top'` | Alignment of the modal on the screen. |
 | `ariaModal` | `boolean` | `false` | `aria-modal` attribute of the modal. |
 | `backdrop` | `boolean \| 'static'` | `true` | Backdrop on the body while the modal is open. |
-| `container` | `Element \| object \| null` | `document.body` | Element to append the modal to with `portal`: an HTML element or a function returning one. |
+| `container` | `Element \| (() => Element \| null) \| null` | `document.body` | Element to append the modal to with `portal`: an HTML element or a function returning one. |
 | `focus` | `boolean` | `true` | Moves focus into the modal when shown and keeps it there while open. |
 | `fullscreen` | `boolean \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'xxl'` | `undefined` | Covers the entire viewport. |
 | `id` | `string` | `undefined` | HTML id, used to toggle the modal by id. Without it, the `id` property holds a generated id, not rendered. |

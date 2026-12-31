@@ -1,0 +1,3 @@
+import{i}from"./_router_module-chunk.Bq5WKZMH.js";import{Jt as t,Mn as n,jn as r,kt as e,ln as a}from"./common.Bk-lW889.js";import{dn as o}from"./coreui-angular-pro.CheTDmlJ.js";var s=()=>[50,75],c=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=t({type:i,selectors:[[`docs-range-slider-min-max`]],decls:2,vars:3,consts:[[`max`,`150`,`min`,`-50`,3,`value`]],template:function(i,t){i&1&&a(0,`c-range-slider`,0)(1,`c-range-slider`,0),i&2&&(r(`value`,50),e(),r(`value`,n(2,s)))},dependencies:[o],styles:[`[_nghost-%COMP%]   .range-slider[_ngcontent-%COMP%]:not(:last-child) {
+  margin-bottom: 1rem !important;
+}`]})}};c.clientProviders=[i([])];export{c as RangeSliderMinMaxComponent};

@@ -1,0 +1,6 @@
+import{i,t}from"./_router_module-chunk.Bq5WKZMH.js";import{Jt as n,ir as r,jn as e,kt as a,ln as o,mn as s,pn as c}from"./common.Bk-lW889.js";import{C as l,D as u,Et as d,M as f,S as p,Tt as m,j as h,k as g}from"./coreui-angular-pro.CheTDmlJ.js";var _=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=n({type:i,selectors:[[`docs-card-kitchen-sink`]],decls:19,vars:1,consts:[[2,`width`,`18rem`],[`cCardImg`,`top`,`src`,`/angular/docs/assets/img/angular.jpg`],[`cCardTitle`,``],[`cCardText`,``],[`cListGroup`,``,3,`flush`],[`cListGroupItem`,``],[`cCardLink`,``,3,`routerLink`]],template:function(i,t){i&1&&(s(0,`c-card`,0),o(1,`img`,1),s(2,`c-card-body`)(3,`h5`,2),r(4,`Card title`),c(),s(5,`p`,3),r(6,` Some quick example text to build on the card title and make up the bulk of the card content. `),c()(),s(7,`ul`,4)(8,`li`,5),r(9,`Cras justo odio`),c(),s(10,`li`,5),r(11,`Dapibus ac facilisis in`),c(),s(12,`li`,5),r(13,`Vestibulum at eros`),c()(),s(14,`c-card-body`)(15,`a`,6),r(16,`Card link`),c(),s(17,`a`,6),r(18,`Another link`),c()()()),i&2&&(a(7),e(`flush`,!0))},dependencies:[l,u,p,f,h,m,d,g,t],styles:[`[_nghost-%COMP%]   c-card[_ngcontent-%COMP%] {
+  min-width: 9rem;
+}
+[_nghost-%COMP%]   c-card[_ngcontent-%COMP%]   .list-group[_ngcontent-%COMP%] {
+  max-width: 100%;
+}`]})}};_.clientProviders=[i([])];export{_ as CardKitchenSinkComponent};

@@ -140,7 +140,7 @@ import { RatingComponent } from '@coreui/angular-pro'
 | --- | --- | --- | --- |
 | `activeIcon` | `string[]` | `[]` | Default icon of a selected item. |
 | `allowClear` | `boolean` | `false` | A click on the selected item clears the value. |
-| `ariaLabel` | `object` | `(value, itemCount) => `${value} of ${itemCount}`` | Names the items: returns an item's `aria-label` from its value and the total item count. |
+| `ariaLabel` | `(value: number, itemCount: number) => string` | `(value, itemCount) => `${value} of ${itemCount}`` | Names the items: returns an item's `aria-label` from its value and the total item count. |
 | `disabled` | `boolean` | `false` | Disables the component. |
 | `highlightOnlySelected` | `boolean` | `false` | Highlights only the selected icon. |
 | `icon` | `string[]` | `[]` | Default icon of an item that is not selected. |

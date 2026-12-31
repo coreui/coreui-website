@@ -60,6 +60,42 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 
 ### Persian
 
+## Custom cell rendering
+
+Available since 5.7.50. `<ng-template cCalendarCell="day">` draws the day cells, `"month"` the month cells and `"year"` the year cells. Without a template the calendar draws the cell itself.
+
+```html
+<c-calendar>
+  <ng-template cCalendarCell="day" let-date let-label="label" let-text="text">
+    <div>
+      <span class="visually-hidden">{{ label }}</span>
+      <span aria-hidden="true">{{ text }}</span>
+    </div>
+  </ng-template>
+</c-calendar>
+```
+
+| Variable | Type | Cells | Value |
+| --- | --- | --- | --- |
+| `let-date` | `Date` | all | Start of the day, month or year. Copy it before a change |
+| `label` | `string` | all | Full name of the cell, such as `Wednesday, August 12, 2026` |
+| `text` | `string` | all | Text of the cell without a template, in the format and `locale` of the calendar |
+| `isDisabled` | `boolean` | all | The date is disabled, or an adjacent day that cannot be picked |
+| `isInRange` | `boolean` | all | The cell is inside the selected range |
+| `isSelected` | `boolean` | all | The cell is selected |
+| `isInCurrentMonth` | `boolean` | day | The day belongs to the shown month. Adjacent days are muted |
+| `isToday` | `boolean` | day | The day is today, in the shown month |
+
+- Screen readers read the content of the template. Put `label` in it, or the cell has no full date in its name.
+- No links or buttons in a cell. A click on one also picks the date.
+- Keep the content in one element. Elements side by side widen the cell.
+- With `selectionType="week"`, `isInRange` and `isSelected` describe the week. `isDisabled` marks a disabled day and every day of a week that cannot be picked.
+- `isInRange` and `isSelected` of month and year cells need the matching `selectionType`.
+
+### Pricing calendar with custom cells
+
+Daily prices in the days view, price ranges in the months and years views. The prices come from an API.
+
 ## Format options
 
 `monthFormat` and `yearFormat` have been available since 5.7.38. Format inputs control how calendar elements are displayed:
@@ -69,7 +105,7 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 - `yearFormat`: years in the years view (`'numeric'` or `'2-digit'`)
 - `weekdayFormat`: weekday names (number for character length, `'long'`, `'narrow'`, `'short'`, or a function that returns the text)
 
-These inputs use the JavaScript `Intl.DateTimeFormat` API and respect the `locale` input. The navigation keeps the full month name and the numeric year. Screen readers announce each month and year cell by its full name, whatever the format.
+These inputs use the JavaScript `Intl.DateTimeFormat` API and respect the `locale` input. The navigation keeps the full month name and the numeric year. Screen readers announce each day, month and year cell without a template by its full name, whatever the format.
 
 ## Accessibility
 
@@ -221,11 +257,11 @@ $calendar-cell-week-number-color:            var(--cui-secondary-color) !default
 
 ```ts
 // standalone components
-import { CalendarComponent } from '@coreui/angular-pro';
+import { CalendarCellDirective, CalendarComponent } from '@coreui/angular-pro';
 
 @Component({
     standalone: true,
-    imports: [CalendarComponent]
+    imports: [CalendarCellDirective, CalendarComponent]
     // ...   
 })
 export class ...
@@ -257,7 +293,7 @@ import { CalendarComponent } from '@coreui/angular-pro'
 | `ariaNextYearLabel` | `string` | `'Next year'` | Accessible name of the next year button. |
 | `ariaPrevMonthLabel` | `string` | `'Previous month'` | Accessible name of the previous month button. |
 | `ariaPrevYearLabel` | `string` | `'Previous year'` | Accessible name of the previous year button. |
-| `calendarDate` | `string \| number \| Date` | `new Date(new Date().setDate(1)).setHours(0` | Month the calendar shows first. A binding change moves the calendar to its month. |
+| `calendarDate` | `string \| number \| Date` | `new Date(new Date().setDate(1)).setHours(0, 0, 0, 0)` | Month the calendar shows first. A binding change moves the calendar to its month. |
 | `calendars` | `number` | `1` | Number of calendars rendered. One when months or years are picked. |
 | `dateFilter` | `DateFilterType` | - | Custom function to determine selectable dates. |
 | `dayFormat` | `DayFormatType` | `'numeric'` | Format of the day number. |
@@ -290,3 +326,16 @@ import { CalendarComponent } from '@coreui/angular-pro'
 | `endDateChange` | Emits when the user selects a date or `clearDates()` clears the selection. |
 | `startDateChange` | Emits when the user selects a date or `clearDates()` clears the selection. |
 | `viewChange` | Emitted when `view` changes. |
+
+### cCalendarCell
+_directive_
+
+```jsx
+import { CalendarCellDirective } from '@coreui/angular-pro'
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cCalendarCell` | `T` | - | Cells the template draws: `day`, `month` or `year`. |

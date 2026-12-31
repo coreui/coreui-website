@@ -186,7 +186,7 @@ import { OneTimePasswordComponent } from '@coreui/angular-pro'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ariaLabel` | `object` | `(index, total) => `Digit ${index + 1} of ${total}`` | Names the slots: returns a slot's `aria-label` from its 0-based index and the slot count. A slot with its own `aria-label` or `<label>` keeps that name. An empty string adds none. |
+| `ariaLabel` | `(index: number, total: number) => string` | `(index, total) => `Digit ${index + 1} of ${total}`` | Names the slots: returns a slot's `aria-label` from its 0-based index and the slot count. A slot with its own `aria-label` or `<label>` keeps that name. An empty string adds none. |
 | `autoSubmit` | `boolean` | `false` | Submits the form when all fields are filled. |
 | `defaultValue` | `string \| number` | `undefined` | Initial value. |
 | `disabled` | `boolean` | `false` | Disables all input fields. |

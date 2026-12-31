@@ -47,6 +47,16 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 
 ### Persian
 
+## Dropdown visibility
+
+_Added in 5.7.50._
+
+Bind `[(visible)]` to open and close the menu from your own code.
+
+`visibleChange` reports what the user or the picker does: a click on the field, `ArrowDown`, `Escape`, a click outside, disabling the picker while the menu is open. It also reports `visible.set()` on the component. It does not report changes the page makes through `visible`, nor the start value.
+
+The `select` variant has no menu.
+
 ## Accessibility
 
 - The input is a combobox that opens a dialog with the time selection: it has `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` pointing to the open menu, named by `ariaPopupLabel` (`Time selection`). _Added in 5.7.41._
@@ -124,9 +134,9 @@ import { TimePickerComponent } from '@coreui/angular-pro'
 | `cleaner` | `boolean` | `true` | Shows the clear button while the picker is enabled and holds a time. Named by `ariaCleanerLabel`. |
 | `dateTimeFormatOptions` | `DateTimeFormatOptions` | `{}` | DateTime format options, including `timeZone`. |
 | `disabled` | `boolean` | `false` | Disables the component. |
-| `filterHours` | `object` | `undefined` | Filters the hours available to pick. |
-| `filterMinutes` | `object` | `undefined` | Filters the minutes available to pick. |
-| `filterSeconds` | `object` | `undefined` | Filters the seconds available to pick. |
+| `filterHours` | `((value: number) => boolean)` | `undefined` | Filters the hours available to pick. |
+| `filterMinutes` | `((value: number) => boolean)` | `undefined` | Filters the minutes available to pick. |
+| `filterSeconds` | `((value: number) => boolean)` | `undefined` | Filters the seconds available to pick. |
 | `indicator` | `boolean` | `true` | Shows the input indicator. |
 | `inputReadOnly` | `boolean` | `false` | Makes the text input read-only in the `roll` variant. The time is still picked from the menu. |
 | `locale` | `string` | `'default'` | Locale of the component. If not set, inherited from the browser. |
@@ -137,10 +147,11 @@ import { TimePickerComponent } from '@coreui/angular-pro'
 | `time` | `string \| Date` | `undefined` | Initially selected time. A change updates the picker without emitting `timeChange` or reaching the form control. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid (also sets `aria-invalid="true"`), `undefined` none. `aria-invalid` goes on the input, or on every select in the `select` variant. |
 | `variant` | `'roll' \| 'select'` | `'roll'` | Time picker variant. |
-| `visible` | `boolean` | `false` | Dropdown visibility. |
+| `visible` | `boolean` | `false` | Dropdown visibility. Two-way with `[(visible)]`. The `select` variant has no dropdown. |
 
 ### Events
 
 | Name | Description |
 | --- | --- |
 | `timeChange` | Emits when the user changes the time or the page calls `clearTime()`. Carries the time the picker holds after the form control handled the change. The `time` input and form writes do not emit. A clear emits `undefined`, the form control gets `null`. |
+| `visibleChange` | Emits when the user or the picker opens or closes the dropdown, or on `visible.set()`. Not on `[visible]` changes by the page or on the start value. |

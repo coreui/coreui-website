@@ -70,7 +70,7 @@ import { OffcanvasComponent } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `ariaModal` | `boolean` | `true` | `aria-modal` attribute of the offcanvas. |
 | `backdrop` | `boolean \| 'static'` | `true` | Backdrop on the body while the offcanvas is open. |
-| `container` | `Element \| object \| null` | `document.body` | Element to append the offcanvas to with `portal`: an HTML element or a function returning one. |
+| `container` | `Element \| (() => Element \| null) \| null` | `document.body` | Element to append the offcanvas to with `portal`: an HTML element or a function returning one. |
 | `dark` | `boolean` | `false` | Dark color scheme. On `cTheme`, overrides `colorScheme`. |
 | `id` | `string` | ``offcanvas-${this.placement()}-${nextId++}`` | HTML id. `OffcanvasService` actions can target the offcanvas by it. |
 | `keyboard` | `boolean` | `true` | Closes the offcanvas on the escape key, unless another handler prevented its default. |

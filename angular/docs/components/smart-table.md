@@ -139,7 +139,7 @@ import { SmartTableComponent } from '@coreui/angular-pro'
 | --- | --- | --- | --- |
 | `activePage` | `number` | `1` | Active page. Two-way with `[(activePage)]` to follow the page the user moves to. |
 | `ariaCleanerLabel` | `string` | `'Clear filters and sorting'` | Accessible name of the cleaner button. |
-| `ariaColumnFilterLabel` | `object` | `'Filter ' and the column label, or the key in words when the label is missing or empty` | Names the built-in column filter input: returns its accessible name from the column object. A `columnFilter_*` template is named by the page. |
+| `ariaColumnFilterLabel` | `(column: IColumn) => string` | `'Filter ' and the column label, or the key in words when the label is missing or empty` | Names the built-in column filter input: returns its accessible name from the column object. A `columnFilter_*` template is named by the page. |
 | `ariaSelectAllLabel` | `string` | `'Select all rows'` | Accessible name of the select all checkbox, in the header and in the footer. |
 | `ariaSelectRowLabel` | `string` | `'Select row'` | Accessible name of the row checkbox. |
 | `cleaner` | `boolean` | `false` | Cleaner button above the table, next to the table filter (or in its place without `tableFilter`). Resets `tableFilterValue`, `columnFilterValue` and `sorterValue`. Disabled while no filter is set and `sorterValue` has no column. |

@@ -43,6 +43,23 @@ Pass a function to `dateFilter` to decide which dates can be picked. It receives
 
 ### Custom ranges
 
+A button writes whole days or periods of `selectionType`; times in `ranges` are not kept. To set a range with times, write the value from the page.
+
+### Keeping the time
+
+`withTime` keeps the time of the value. A date the user picks or types takes the local time of the date it replaces. The fields show the date only, unless `inputDateFormat`, or `format` with a `locale`, shows the time.
+
+- In the calendar, a click on a complete range clears it, so the next range starts without the times. An end picked in the calendar gets 23:59:59.
+- An end on the start's day never ends before the start. When the carried time puts it before or at the start, the end moves to 23:59:59.
+- A typed start is not moved to fit the end. When the carried time puts it after the end, the end is cleared. When it equals the end, the range has zero length.
+- Week, month and year ranges: an end the user picks, types or sets with a button gets the last second of its period. A start the user writes gets the first moment of its period. A start set by the page keeps its time until the user writes a start.
+- A range button writes whole days or periods. A day range then takes the times of the dates it replaces. Times in `ranges` are not kept.
+- A date that replaces a date at the edge of its day stays at the edge. In America/Santiago, 6 September 2026 has no midnight and starts at 01:00. On an empty value, a start picked on that day gets 01:00. Picking 3 September, before it, then gives a start at 00:00, not 01:00.
+- A time the new day does not have (daylight saving gap) moves forward. When that changes the day, it moves back by the length of the gap, so the stored day is the picked day. A date typed in a field that shows the time takes its day from `inputDateParse`, also in a gap.
+- The time is not checked against `minDate` and `maxDate`.
+
+To drop a carried time, clear the value first: use the clear button or empty the start field.
+
 ## Non-English locale
 
 The inputs read typed dates in the numeric format they show for the locale, with `.`, `/`, `-` or a space between the parts. Since 5.7.40 they also read the locale's digits, the Buddhist year in `th-TH`, and dates typed without the format's spaces and closing mark. In other calendars, such as Persian (`fa-IR`) or the Japanese eras (`ja-JP-u-ca-japanese`), and in a format that shows an era, typed text is reported as `datePickerParse`. Give `inputDateFormat` with `inputDateParse` to read it, or set `inputReadOnly`.
@@ -61,6 +78,25 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 ### Hebrew
 
 ### Persian
+
+## Custom cell rendering
+
+_Added in 5.7.50._
+
+`cCalendarCell` templates draw the cells of the calendar, such as a price under each day.
+
+```html
+<c-date-range-picker>
+  <ng-template cCalendarCell="day" let-date let-label="label" let-text="text">
+    <div>
+      <span class="visually-hidden">{{ label }}</span>
+      <span aria-hidden="true">{{ text }}</span>
+    </div>
+  </ng-template>
+</c-date-range-picker>
+```
+
+Import `CalendarCellDirective`, or the module of the picker. Variables and rules: [Calendar, custom cell rendering](https://coreui.io/angular/docs/components/calendar/#custom-cell-rendering).
 
 ## Custom formats
 
@@ -82,6 +118,14 @@ Set `selectionType` to `month` and give `inputDateFormat` and `inputDateParse` a
 ### Years
 
 Set `selectionType` to `year` and give `inputDateFormat` and `inputDateParse` a year pattern, such as `'yy'`.
+
+## Dropdown visibility
+
+_Added in 5.7.50._
+
+Bind `[(visible)]` to open and close the calendar from your own code.
+
+`visibleChange` reports what the user or the picker does: a click on the field or the calendar button, `Escape`, a click outside, a range picked with `closeOnSelect`. It also reports `visible.set()` on the component. It does not report changes the page makes through `visible`, nor the start value.
 
 ## Accessibility
 
@@ -187,8 +231,8 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `firstDayOfWeek` | `DaysOfWeek` | `1 (Monday)` | First day of the week: `0` Sunday to `6` Saturday. |
 | `format` | `string` | - | Date format, applied with Angular `formatDate()` when `locale` is set (not `'default'`) and `inputDateFormat` is not. See: - https://angular.io/api/common/formatDate - https://angular.io/api/common/DatePipe#pre-defined-format-options |
 | `indicator` | `boolean` | `true` | Shows the indicator: the button that toggles the calendar, named by `ariaPickerLabel`. |
-| `inputDateFormat` | `object` | - | Custom function that formats the selected date as a string. |
-| `inputDateParse` | `object` | - | Custom function that parses the input value into a valid `Date`. The only reader of typed text: text it rejects with an invalid date is reported as `datePickerParse`, without the built-in reader. Empty or whitespace-only text clears the date without calling it. Give it with `inputDateFormat`, so the picker can read back what it shows. With a week, month or year `selectionType`, the date moves to the first day of its period. A date that ends a range moves to the last second of its day or period. With `withTime`, it then takes the time of the end it replaces. |
+| `inputDateFormat` | `((date: Date) => string)` | - | Custom function that formats the selected date as a string. |
+| `inputDateParse` | `((date: string \| Date) => Date)` | - | Custom function that parses the input value into a valid `Date`. The only reader of typed text: text it rejects with an invalid date is reported as `datePickerParse`, without the built-in reader. Empty or whitespace-only text clears the date without calling it. Give it with `inputDateFormat`, so the picker can read back what it shows. With a week, month or year `selectionType`, the date moves to the first day of its period. A date that ends a range moves to the last second of its day or period. With `withTime`, a typed day date then takes the time of the date it replaces, not a time in the typed text (see `withTime` for exceptions); with a day `selectionType` and no date to replace, a typed start or single date keeps the parsed time. A typed start or end of a week, month or year range gets the bound of its period. |
 | `inputReadOnly` | `boolean` | `false` | Makes the date inputs read-only. Dates are still picked in the calendar. A string `format` makes them read-only too. |
 | `locale` | `string` | `'default'` | Locale of the component. If not set, inherited from the browser. |
 | `maxDate` | `Date \| null` | `null` | Max selectable date. A day compares by the day: its time of day does not count. A month or a year compares by its month or year. |
@@ -200,7 +244,7 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `popperOptions` | `Partial<Options>` | `{ strategy: 'absolute' }` | Popper.js options. |
 | `previewDateOnHover` | `boolean` | `true` | Shows a live preview of the hovered or focused calendar date in the input fields. |
 | `range` | `boolean` | `true` | Range selection. |
-| `ranges` | `ICalendarRanges` | - | Predefined date ranges to pick from. A range the calendar would refuse disables its button. Without `withTime`, a picked range covers whole periods of `selectionType`. |
+| `ranges` | `ICalendarRanges` | - | Predefined date ranges to pick from. A range the calendar would refuse disables its button. A picked range covers whole periods of `selectionType`. With `withTime`, a day range and a single date (DatePicker, `[range]="false"`) then take the time of the dates they replace, see `withTime`. Times in `ranges` are not kept; to set a range with times, write the value from the page. |
 | `rangesButtonsColor` | `string` | `'secondary'` | Themed color of the range buttons. |
 | `rangesButtonsSize` | `'' \| 'sm' \| 'lg'` | `''` | Size of the range buttons. |
 | `rangesButtonsVariant` | `'outline' \| 'ghost'` | `'ghost'` | Variant of the range buttons. |
@@ -214,11 +258,11 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `startDate` | `Date \| null` | `null` | Selected start date. A change from the page writes it without `(startDateChange)`, `valueChange` or a form update. |
 | `timepicker` | `boolean` | `false` | No effect: the time selects are not rendered. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid (also sets `aria-invalid="true"`), `undefined` none. `aria-invalid` goes on the inputs. |
-| `value` | `Date \| object \| null` | `null` | Dates as `{ startDate, endDate }`, or a date for the start date alone. Written without `valueChange`, like a form value. |
-| `visible` | `boolean` | `false` | Dropdown visibility. |
+| `value` | `Date \| { startDate?: Date \| null; endDate?: Date \| null } \| null` | `null` | Dates as `{ startDate, endDate }`, or a date for the start date alone. Written without `valueChange`, like a form value. |
+| `visible` | `boolean` | `false` | Dropdown visibility. Two-way with `[(visible)]`. |
 | `weekdayFormat` | `WeekdayFormatType` | `'short'` | Length or format of the day name. |
 | `weekNumbersLabel` | `string` | `undefined` | Label over the week numbers. |
-| `withTime` | `boolean` | `false` | Keeps the time in the date value. A picked or typed date keeps the local time of the date it replaces. That time is not checked against `minDate` and `maxDate`. |
+| `withTime` | `boolean` | `false` | Keeps the time in the date value. A picked or typed date keeps the local time of the date it replaces. That time is not checked against `minDate` and `maxDate`. A date that replaces a date at the edge of its day stays at the edge: a start or single date at the first moment of its day gives the first moment of the new day, and an end in the last second of its day gives the last second of the new day or period, with the milliseconds of the end it replaces. A time the new day does not have (a daylight saving gap) moves forward, and back by the length of the gap when moving forward would change the day. A range end that the carried time puts before or at the start on the same day moves to the last second of that day. In a week, month or year range, an end the user picks, types or sets with a range button gets the last second of its period, and a start the user writes gets the first moment of its period; a start set by the page keeps its time until the user writes a start. A range button gives whole days or periods and then, for a day range and for a single date, the time of the date it replaces; the times in `ranges` are not kept. A typed start is not moved to fit the end: when the carried time puts it after the end, the end is cleared, and when it equals the end, the range has zero length. To drop a carried time, clear the value first: an empty value carries nothing. |
 | `yearFormat` | `YearFormatType` | `'numeric'` | Format of years in the years view. |
 
 ### Events
@@ -230,3 +274,4 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `endDateChange` | Emits when the user or `endDateModel.set()` changes the end date. |
 | `startDateChange` | Emits when the user or `startDateModel.set()` changes the start date. |
 | `valueChange` | Emits when the user, `startDateModel.set()` or `endDateModel.set()` changes the value. |
+| `visibleChange` | Emits when the user or the picker opens or closes the dropdown, or on `visible.set()`. Not on `[visible]` changes by the page or on the start value. |

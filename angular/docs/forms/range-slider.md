@@ -240,7 +240,7 @@ import { RangeSliderComponent } from '@coreui/angular-pro'
 | `role` | `string` | `'slider'` | Role of each range input. |
 | `step` | `number` | `1` | Interval between selectable values. Steps count from `min`, the last one may come before `max`. |
 | `tooltips` | `boolean` | `true` | Tooltip visibility. Tooltips show the current value of the handles. |
-| `tooltipsFormat` | `object` | - | Display format of the tooltip values. |
+| `tooltipsFormat` | `((value: number) => string)` | - | Display format of the tooltip values. |
 | `track` | `boolean \| 'fill'` | `'fill'` | Track style. `'fill'`: filled by the value(s). `false`: no filled track. |
 | `value` | `number \| number[]` | `[]` | Current value: a number, or an array for multiple handles. Sets the handle positions. A form control reset to `null` keeps the handles: one goes to `min`, more spread over the steps from `min` to `max`. |
 | `vertical` | `boolean` | `false` | Vertical orientation instead of horizontal. |

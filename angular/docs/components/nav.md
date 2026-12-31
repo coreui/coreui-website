@@ -132,8 +132,8 @@ import { NavGroupComponent } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `compact` | `boolean` | `false` | Compact items: all `padding` cut in half. |
 | `toggler` | `string` | - | Group toggler label. |
-| `togglerTemplate` | `TemplateRef<object>` | - | Template of the toggler content. Gets the visible state as `$implicit`. |
-| `visible` | `boolean` | - | Shows the group items. Sets the initial state and follows every later change. |
+| `togglerTemplate` | `TemplateRef<{ $implicit: boolean; visible: boolean }>` | - | Template of the toggler content. Gets the visible state as `$implicit`. |
+| `visible` | `boolean` | `undefined` | Shows the group items. Sets the initial state and follows every later change. |
 
 ### Events
 

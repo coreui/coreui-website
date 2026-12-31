@@ -33,7 +33,7 @@ This ensures data integrity and keeps the flow focused.
 
 ### Non-linear Stepper
 
-Set `[linear]="false"` for non-sequential navigation. Users can then jump freely between steps, without validation restrictions.
+Set `[linear]="false"` for non-sequential navigation. Users can then jump freely between steps. With `validation`, an invalid current step still blocks a move forward.
 
 Use a non-linear stepper when users should have full control over navigation, for example:
 
@@ -48,6 +48,8 @@ In non-linear mode, all steps are accessible unless disabled.
 The Angular Stepper supports step-by-step form validation with no extra code. Use it to ensure required fields are filled and basic data integrity holds across all steps.
 The example below uses HTML5 validation and template-driven forms. Each step contains a form. With the `validation` prop enabled, users must complete each form before moving to the next step. An invalid form blocks navigation until it is valid.
 `stepValidationComplete` emits `{ stepNumber, isValid }` for a step whose `valid` is `true` or `false`. `stepNumber` counts from 1. The event fires when the user moves forward from the step or calls `next()`, and on `finish()` for the active step. A move or a finish refused because of another invalid step still reports only that one step. A move through `activeStepIndex` reports nothing.
+
+Validation and step order are checked when the user moves forward. A bound `activeStepIndex` moves the stepper without these checks. When that step is disabled or missing, the first enabled step shows and the bound value stays. Enabling the step later does not move the stepper. With `[(activeStepIndex)]` the bound value follows the user's moves. `stepper.activeStepIndex()` returns the index of the step on screen.
 
 ### Browser Validation
 
@@ -248,7 +250,7 @@ import { StepperComponent } from '@coreui/angular-pro'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `activeStepIndex` | `number` | `undefined` | Active step index. Without it, falls back to `defaultActiveStepIndex` (`0`). |
+| `activeStepIndex` | `number` | `undefined` | Active step index. Without it, falls back to `defaultActiveStepIndex` (`0`). Moves the stepper without validation or step order. A disabled or missing step gives the first enabled step. |
 | `defaultActiveStepIndex` | `number` | `0` | Initial active step index, also the step `reset()` returns to. When that step is disabled or out of range, the first enabled step is used. |
 | `id` | `string` | `'stepper-<nextId>'` | Unique id of the stepper. Generated if not set. |
 | `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout orientation: - `'horizontal'`: step indicators and content placed horizontally (default). - `'vertical'`: step indicators and content stacked vertically. `'vertical'` suits mobile or narrow designs. |
@@ -260,7 +262,7 @@ import { StepperComponent } from '@coreui/angular-pro'
 
 | Name | Description |
 | --- | --- |
-| `activeStepIndexChange` | Emits the active step index on change, also at start. A refused `activeStepIndex` emits the kept index. |
+| `activeStepIndexChange` | Emits the active step index when the user, `next()`, `prev()` or `reset()` changes the step. |
 | `finished` | Emits `true` when the user completes the last step of the Form Wizard. Use it to submit or redirect. Emits `false` at start and when `reset()` follows a finish. |
 | `onReset` | Emits when the user triggers `reset()`. Use it to reset or clear related form data. |
 | `stepValidationComplete` | Emits after a step's validation check, when the user moves forward from it or finishes on it. Carries the step number (from 1) and the result (`true` or `false`). Only with `validation`, for a step that binds `valid`. |

@@ -63,9 +63,9 @@ import { TooltipDirective } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `cTooltip` | `string \| TemplateRef<any>` | `undefined` | Tooltip content. |
 | `cTooltipAnimation` | `boolean` | `true` | Fades the tooltip in and out. |
-| `cTooltipDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the tooltip appears, `hide` after its trigger ends. A number sets both. |
-| `cTooltipOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cTooltipPlacement`. |
-| `cTooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the tooltip. Popper.js modifiers may flip or alter it. |
+| `cTooltipDelay` | `number \| { show?: number; hide?: number }` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the tooltip appears, `hide` after its trigger ends. A number sets both. |
+| `cTooltipOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cTooltipPlacement`. A `placement` set here is not mirrored in RTL. |
+| `cTooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the tooltip. Popper.js modifiers may flip or alter it. `left` and `right` are mirrored right to left. |
 | `cTooltipRef` | `ElementRefDirective` | `undefined` | Reference element to position the tooltip on. |
 | `cTooltipTrigger` | `Triggers \| Triggers[]` | `'hover'` | Events that toggle the tooltip. |
 | `cTooltipVisible` | `boolean` | `false` | Tooltip visibility. |

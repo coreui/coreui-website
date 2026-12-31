@@ -2300,6 +2300,17 @@ By default, while no date is picked, the date picker shows the hovered or focuse
 `format` controls how the input shows the date, following `locale` rules.
 It makes the input read-only. `format` applies only when `locale` is set and its Angular locale data is registered with `registerLocaleData`, as in the example below. With the default locale, the input shows the date in the browser format. To write your own format and keep the input editable, use `inputDateFormat` with `inputDateParse`. See [Custom formats](#custom-formats).
 
+### Keeping the time
+
+`withTime` keeps the time of the value. A date the user picks or types takes the local time of the date it replaces. The field shows the date only, unless `inputDateFormat`, or `format` with a `locale`, shows the time.
+
+- A range button gives the first moment of its day or period, then the time of the date it replaces.
+- A date that replaces a date at the edge of its day stays at the edge. In America/Santiago, 6 September 2026 has no midnight and starts at 01:00. On an empty value, a date picked on that day gets 01:00. Picking 10 September then gives 00:00, not 01:00.
+- A time the new day does not have (daylight saving gap) moves forward. When that changes the day, it moves back by the length of the gap, so the stored day is the picked day. A date typed in a field that shows the time takes its day from `inputDateParse`, also in a gap.
+- The time is not checked against `minDate` and `maxDate`.
+
+To drop a carried time, clear the value first.
+
 ### Disabled dates
 Add dates the user cannot select using the `disabledDates` property.
 
@@ -2326,6 +2337,25 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 
 ### Persian
 
+## Custom cell rendering
+
+_Added in 5.7.50._
+
+`cCalendarCell` templates draw the cells of the calendar, such as a price under each day.
+
+```html
+<c-date-picker>
+  <ng-template cCalendarCell="day" let-date let-label="label" let-text="text">
+    <div>
+      <span class="visually-hidden">{{ label }}</span>
+      <span aria-hidden="true">{{ text }}</span>
+    </div>
+  </ng-template>
+</c-date-picker>
+```
+
+Import `CalendarCellDirective`, or the module of the picker. Variables and rules: [Calendar, custom cell rendering](https://coreui.io/angular/docs/components/calendar/#custom-cell-rendering).
+
 ## Custom formats
 
 `inputDateFormat` writes the date into the input in a format of your choice. `inputDateParse` reads the typed text back into a `Date`. Unlike `format`, they keep the input editable. The examples below use the `format` and `parse` functions from `date-fns`, with the English and Spanish patterns `'MMMM dd, yyyy'` and `'yyyy MMMM dd'`.
@@ -2346,6 +2376,14 @@ Set `selectionType` to `month` and give `inputDateFormat` and `inputDateParse` a
 ### Years
 
 Set `selectionType` to `year` and give `inputDateFormat` and `inputDateParse` a year pattern, such as `'yy'`.
+
+## Dropdown visibility
+
+_Added in 5.7.50._
+
+Bind `[(visible)]` to open and close the calendar from your own code.
+
+`visibleChange` reports what the user or the picker does: a click on the field or the calendar button, `Escape`, a click outside, a pick with `closeOnSelect`. It also reports `visible.set()` on the component. It does not report changes the page makes through `visible`, nor the start value.
 
 ## Accessibility
 
@@ -2448,8 +2486,8 @@ import { DatePickerComponent } from '@coreui/angular-pro'
 | `firstDayOfWeek` | `DaysOfWeek` | `1 (Monday)` | First day of the week: `0` Sunday to `6` Saturday. |
 | `format` | `string` | - | Date format, applied with Angular `formatDate()` when `locale` is set (not `'default'`) and `inputDateFormat` is not. See: - https://angular.io/api/common/formatDate - https://angular.io/api/common/DatePipe#pre-defined-format-options |
 | `indicator` | `boolean` | `true` | Shows the indicator: the button that toggles the calendar, named by `ariaPickerLabel`. |
-| `inputDateFormat` | `object` | - | Custom function that formats the selected date as a string. |
-| `inputDateParse` | `object` | - | Custom function that parses the input value into a valid `Date`. The only reader of typed text: text it rejects with an invalid date is reported as `datePickerParse`, without the built-in reader. Empty or whitespace-only text clears the date without calling it. Give it with `inputDateFormat`, so the picker can read back what it shows. With a week, month or year `selectionType`, the date moves to the first day of its period. A date that ends a range moves to the last second of its day or period. With `withTime`, it then takes the time of the end it replaces. |
+| `inputDateFormat` | `((date: Date) => string)` | - | Custom function that formats the selected date as a string. |
+| `inputDateParse` | `((date: string \| Date) => Date)` | - | Custom function that parses the input value into a valid `Date`. The only reader of typed text: text it rejects with an invalid date is reported as `datePickerParse`, without the built-in reader. Empty or whitespace-only text clears the date without calling it. Give it with `inputDateFormat`, so the picker can read back what it shows. With a week, month or year `selectionType`, the date moves to the first day of its period. A date that ends a range moves to the last second of its day or period. With `withTime`, a typed day date then takes the time of the date it replaces, not a time in the typed text (see `withTime` for exceptions); with a day `selectionType` and no date to replace, a typed start or single date keeps the parsed time. A typed start or end of a week, month or year range gets the bound of its period. |
 | `inputReadOnly` | `boolean` | `false` | Makes the date inputs read-only. Dates are still picked in the calendar. A string `format` makes them read-only too. |
 | `locale` | `string` | `'default'` | Locale of the component. If not set, inherited from the browser. |
 | `maxDate` | `Date \| null` | `null` | Max selectable date. A day compares by the day: its time of day does not count. A month or a year compares by its month or year. |
@@ -2461,7 +2499,7 @@ import { DatePickerComponent } from '@coreui/angular-pro'
 | `popperOptions` | `Partial<Options>` | `{ strategy: 'absolute' }` | Popper.js options. |
 | `previewDateOnHover` | `boolean` | `true` | Shows a live preview of the hovered or focused calendar date in the input fields. |
 | `range` | `boolean` | `true` | Range selection. |
-| `ranges` | `ICalendarRanges` | - | Predefined date ranges to pick from. A range the calendar would refuse disables its button. Without `withTime`, a picked range covers whole periods of `selectionType`. |
+| `ranges` | `ICalendarRanges` | - | Predefined date ranges to pick from. A range the calendar would refuse disables its button. A picked range covers whole periods of `selectionType`. With `withTime`, a day range and a single date (DatePicker, `[range]="false"`) then take the time of the dates they replace, see `withTime`. Times in `ranges` are not kept; to set a range with times, write the value from the page. |
 | `rangesButtonsColor` | `string` | `'secondary'` | Themed color of the range buttons. |
 | `rangesButtonsSize` | `'' \| 'sm' \| 'lg'` | `''` | Size of the range buttons. |
 | `rangesButtonsVariant` | `'outline' \| 'ghost'` | `'ghost'` | Variant of the range buttons. |
@@ -2474,11 +2512,11 @@ import { DatePickerComponent } from '@coreui/angular-pro'
 | `size` | `'' \| 'sm' \| 'lg'` | `undefined` | Size of the component. |
 | `timepicker` | `boolean` | `false` | No effect: the time selects are not rendered. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid (also sets `aria-invalid="true"`), `undefined` none. `aria-invalid` goes on the inputs. |
-| `value` | `Date \| object \| null` | `null` | Dates as `{ startDate, endDate }`, or a date for the start date alone. Written without `valueChange`, like a form value. |
-| `visible` | `boolean` | `false` | Dropdown visibility. |
+| `value` | `Date \| { startDate?: Date \| null; endDate?: Date \| null } \| null` | `null` | Dates as `{ startDate, endDate }`, or a date for the start date alone. Written without `valueChange`, like a form value. |
+| `visible` | `boolean` | `false` | Dropdown visibility. Two-way with `[(visible)]`. |
 | `weekdayFormat` | `WeekdayFormatType` | `'short'` | Length or format of the day name. |
 | `weekNumbersLabel` | `string` | `undefined` | Label over the week numbers. |
-| `withTime` | `boolean` | `false` | Keeps the time in the date value. A picked or typed date keeps the local time of the date it replaces. That time is not checked against `minDate` and `maxDate`. |
+| `withTime` | `boolean` | `false` | Keeps the time in the date value. A picked or typed date keeps the local time of the date it replaces. That time is not checked against `minDate` and `maxDate`. A date that replaces a date at the edge of its day stays at the edge: a start or single date at the first moment of its day gives the first moment of the new day, and an end in the last second of its day gives the last second of the new day or period, with the milliseconds of the end it replaces. A time the new day does not have (a daylight saving gap) moves forward, and back by the length of the gap when moving forward would change the day. A range end that the carried time puts before or at the start on the same day moves to the last second of that day. In a week, month or year range, an end the user picks, types or sets with a range button gets the last second of its period, and a start the user writes gets the first moment of its period; a start set by the page keeps its time until the user writes a start. A range button gives whole days or periods and then, for a day range and for a single date, the time of the date it replaces; the times in `ranges` are not kept. A typed start is not moved to fit the end: when the carried time puts it after the end, the end is cleared, and when it equals the end, the range has zero length. To drop a carried time, clear the value first: an empty value carries nothing. |
 | `yearFormat` | `YearFormatType` | `'numeric'` | Format of years in the years view. |
 
 ### Events
@@ -2490,6 +2528,7 @@ import { DatePickerComponent } from '@coreui/angular-pro'
 | `dateChange` | Emits when the user or `startDateModel.set()` changes the date. |
 | `endDateChange` | Emits when the user or `endDateModel.set()` changes the end date. |
 | `valueChange` | Emits when the user, `startDateModel.set()` or `endDateModel.set()` changes the value. |
+| `visibleChange` | Emits when the user or the picker opens or closes the dropdown, or on `visible.set()`. Not on `[visible]` changes by the page or on the start value. |
 
 
 ---
@@ -2539,6 +2578,23 @@ Pass a function to `dateFilter` to decide which dates can be picked. It receives
 
 ### Custom ranges
 
+A button writes whole days or periods of `selectionType`; times in `ranges` are not kept. To set a range with times, write the value from the page.
+
+### Keeping the time
+
+`withTime` keeps the time of the value. A date the user picks or types takes the local time of the date it replaces. The fields show the date only, unless `inputDateFormat`, or `format` with a `locale`, shows the time.
+
+- In the calendar, a click on a complete range clears it, so the next range starts without the times. An end picked in the calendar gets 23:59:59.
+- An end on the start's day never ends before the start. When the carried time puts it before or at the start, the end moves to 23:59:59.
+- A typed start is not moved to fit the end. When the carried time puts it after the end, the end is cleared. When it equals the end, the range has zero length.
+- Week, month and year ranges: an end the user picks, types or sets with a button gets the last second of its period. A start the user writes gets the first moment of its period. A start set by the page keeps its time until the user writes a start.
+- A range button writes whole days or periods. A day range then takes the times of the dates it replaces. Times in `ranges` are not kept.
+- A date that replaces a date at the edge of its day stays at the edge. In America/Santiago, 6 September 2026 has no midnight and starts at 01:00. On an empty value, a start picked on that day gets 01:00. Picking 3 September, before it, then gives a start at 00:00, not 01:00.
+- A time the new day does not have (daylight saving gap) moves forward. When that changes the day, it moves back by the length of the gap, so the stored day is the picked day. A date typed in a field that shows the time takes its day from `inputDateParse`, also in a gap.
+- The time is not checked against `minDate` and `maxDate`.
+
+To drop a carried time, clear the value first: use the clear button or empty the start field.
+
 ## Non-English locale
 
 The inputs read typed dates in the numeric format they show for the locale, with `.`, `/`, `-` or a space between the parts. Since 5.7.40 they also read the locale's digits, the Buddhist year in `th-TH`, and dates typed without the format's spaces and closing mark. In other calendars, such as Persian (`fa-IR`) or the Japanese eras (`ja-JP-u-ca-japanese`), and in a format that shows an era, typed text is reported as `datePickerParse`. Give `inputDateFormat` with `inputDateParse` to read it, or set `inputReadOnly`.
@@ -2557,6 +2613,25 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 ### Hebrew
 
 ### Persian
+
+## Custom cell rendering
+
+_Added in 5.7.50._
+
+`cCalendarCell` templates draw the cells of the calendar, such as a price under each day.
+
+```html
+<c-date-range-picker>
+  <ng-template cCalendarCell="day" let-date let-label="label" let-text="text">
+    <div>
+      <span class="visually-hidden">{{ label }}</span>
+      <span aria-hidden="true">{{ text }}</span>
+    </div>
+  </ng-template>
+</c-date-range-picker>
+```
+
+Import `CalendarCellDirective`, or the module of the picker. Variables and rules: [Calendar, custom cell rendering](https://coreui.io/angular/docs/components/calendar/#custom-cell-rendering).
 
 ## Custom formats
 
@@ -2578,6 +2653,14 @@ Set `selectionType` to `month` and give `inputDateFormat` and `inputDateParse` a
 ### Years
 
 Set `selectionType` to `year` and give `inputDateFormat` and `inputDateParse` a year pattern, such as `'yy'`.
+
+## Dropdown visibility
+
+_Added in 5.7.50._
+
+Bind `[(visible)]` to open and close the calendar from your own code.
+
+`visibleChange` reports what the user or the picker does: a click on the field or the calendar button, `Escape`, a click outside, a range picked with `closeOnSelect`. It also reports `visible.set()` on the component. It does not report changes the page makes through `visible`, nor the start value.
 
 ## Accessibility
 
@@ -2683,8 +2766,8 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `firstDayOfWeek` | `DaysOfWeek` | `1 (Monday)` | First day of the week: `0` Sunday to `6` Saturday. |
 | `format` | `string` | - | Date format, applied with Angular `formatDate()` when `locale` is set (not `'default'`) and `inputDateFormat` is not. See: - https://angular.io/api/common/formatDate - https://angular.io/api/common/DatePipe#pre-defined-format-options |
 | `indicator` | `boolean` | `true` | Shows the indicator: the button that toggles the calendar, named by `ariaPickerLabel`. |
-| `inputDateFormat` | `object` | - | Custom function that formats the selected date as a string. |
-| `inputDateParse` | `object` | - | Custom function that parses the input value into a valid `Date`. The only reader of typed text: text it rejects with an invalid date is reported as `datePickerParse`, without the built-in reader. Empty or whitespace-only text clears the date without calling it. Give it with `inputDateFormat`, so the picker can read back what it shows. With a week, month or year `selectionType`, the date moves to the first day of its period. A date that ends a range moves to the last second of its day or period. With `withTime`, it then takes the time of the end it replaces. |
+| `inputDateFormat` | `((date: Date) => string)` | - | Custom function that formats the selected date as a string. |
+| `inputDateParse` | `((date: string \| Date) => Date)` | - | Custom function that parses the input value into a valid `Date`. The only reader of typed text: text it rejects with an invalid date is reported as `datePickerParse`, without the built-in reader. Empty or whitespace-only text clears the date without calling it. Give it with `inputDateFormat`, so the picker can read back what it shows. With a week, month or year `selectionType`, the date moves to the first day of its period. A date that ends a range moves to the last second of its day or period. With `withTime`, a typed day date then takes the time of the date it replaces, not a time in the typed text (see `withTime` for exceptions); with a day `selectionType` and no date to replace, a typed start or single date keeps the parsed time. A typed start or end of a week, month or year range gets the bound of its period. |
 | `inputReadOnly` | `boolean` | `false` | Makes the date inputs read-only. Dates are still picked in the calendar. A string `format` makes them read-only too. |
 | `locale` | `string` | `'default'` | Locale of the component. If not set, inherited from the browser. |
 | `maxDate` | `Date \| null` | `null` | Max selectable date. A day compares by the day: its time of day does not count. A month or a year compares by its month or year. |
@@ -2696,7 +2779,7 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `popperOptions` | `Partial<Options>` | `{ strategy: 'absolute' }` | Popper.js options. |
 | `previewDateOnHover` | `boolean` | `true` | Shows a live preview of the hovered or focused calendar date in the input fields. |
 | `range` | `boolean` | `true` | Range selection. |
-| `ranges` | `ICalendarRanges` | - | Predefined date ranges to pick from. A range the calendar would refuse disables its button. Without `withTime`, a picked range covers whole periods of `selectionType`. |
+| `ranges` | `ICalendarRanges` | - | Predefined date ranges to pick from. A range the calendar would refuse disables its button. A picked range covers whole periods of `selectionType`. With `withTime`, a day range and a single date (DatePicker, `[range]="false"`) then take the time of the dates they replace, see `withTime`. Times in `ranges` are not kept; to set a range with times, write the value from the page. |
 | `rangesButtonsColor` | `string` | `'secondary'` | Themed color of the range buttons. |
 | `rangesButtonsSize` | `'' \| 'sm' \| 'lg'` | `''` | Size of the range buttons. |
 | `rangesButtonsVariant` | `'outline' \| 'ghost'` | `'ghost'` | Variant of the range buttons. |
@@ -2710,11 +2793,11 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `startDate` | `Date \| null` | `null` | Selected start date. A change from the page writes it without `(startDateChange)`, `valueChange` or a form update. |
 | `timepicker` | `boolean` | `false` | No effect: the time selects are not rendered. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid (also sets `aria-invalid="true"`), `undefined` none. `aria-invalid` goes on the inputs. |
-| `value` | `Date \| object \| null` | `null` | Dates as `{ startDate, endDate }`, or a date for the start date alone. Written without `valueChange`, like a form value. |
-| `visible` | `boolean` | `false` | Dropdown visibility. |
+| `value` | `Date \| { startDate?: Date \| null; endDate?: Date \| null } \| null` | `null` | Dates as `{ startDate, endDate }`, or a date for the start date alone. Written without `valueChange`, like a form value. |
+| `visible` | `boolean` | `false` | Dropdown visibility. Two-way with `[(visible)]`. |
 | `weekdayFormat` | `WeekdayFormatType` | `'short'` | Length or format of the day name. |
 | `weekNumbersLabel` | `string` | `undefined` | Label over the week numbers. |
-| `withTime` | `boolean` | `false` | Keeps the time in the date value. A picked or typed date keeps the local time of the date it replaces. That time is not checked against `minDate` and `maxDate`. |
+| `withTime` | `boolean` | `false` | Keeps the time in the date value. A picked or typed date keeps the local time of the date it replaces. That time is not checked against `minDate` and `maxDate`. A date that replaces a date at the edge of its day stays at the edge: a start or single date at the first moment of its day gives the first moment of the new day, and an end in the last second of its day gives the last second of the new day or period, with the milliseconds of the end it replaces. A time the new day does not have (a daylight saving gap) moves forward, and back by the length of the gap when moving forward would change the day. A range end that the carried time puts before or at the start on the same day moves to the last second of that day. In a week, month or year range, an end the user picks, types or sets with a range button gets the last second of its period, and a start the user writes gets the first moment of its period; a start set by the page keeps its time until the user writes a start. A range button gives whole days or periods and then, for a day range and for a single date, the time of the date it replaces; the times in `ranges` are not kept. A typed start is not moved to fit the end: when the carried time puts it after the end, the end is cleared, and when it equals the end, the range has zero length. To drop a carried time, clear the value first: an empty value carries nothing. |
 | `yearFormat` | `YearFormatType` | `'numeric'` | Format of years in the years view. |
 
 ### Events
@@ -2726,6 +2809,7 @@ import { DateRangePickerComponent } from '@coreui/angular-pro'
 | `endDateChange` | Emits when the user or `endDateModel.set()` changes the end date. |
 | `startDateChange` | Emits when the user or `startDateModel.set()` changes the start date. |
 | `valueChange` | Emits when the user, `startDateModel.set()` or `endDateModel.set()` changes the value. |
+| `visibleChange` | Emits when the user or the picker opens or closes the dropdown, or on `visible.set()`. Not on `[visible]` changes by the page or on the start value. |
 
 
 ---
@@ -3717,7 +3801,7 @@ import { ChipInputComponent } from '@coreui/angular'
 | `ariaAddedAnnouncement` | `string` | `'added'` | Screen reader announcement after a chip is added. The chip value comes first. |
 | `ariaRemovedAnnouncement` | `string` | `'removed'` | Screen reader announcement after a chip is removed. The chip value comes first. |
 | `ariaRemoveLabel` | `string` | `'Remove'` | Label of the remove buttons. Each chip appends its value, e.g. `'Remove Angular'`. |
-| `chipClassName` | `string \| object` | `undefined` | Extra class for every chip, or a function that returns the class for a chip value. |
+| `chipClassName` | `string \| ((value: string) => string)` | `undefined` | Extra class for every chip, or a function that returns the class for a chip value. |
 | `createOnBlur` | `boolean` | `true` | Turns the text left in the field into a chip when focus leaves the component. |
 | `disabled` | `boolean` | `false` | Disables the field and every chip. |
 | `filter` | `boolean` | `false` | Filter chips: selectable, with a check icon while selected. |
@@ -3940,7 +4024,7 @@ import { OneTimePasswordComponent } from '@coreui/angular-pro'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ariaLabel` | `object` | `(index, total) => `Digit ${index + 1} of ${total}`` | Names the slots: returns a slot's `aria-label` from its 0-based index and the slot count. A slot with its own `aria-label` or `<label>` keeps that name. An empty string adds none. |
+| `ariaLabel` | `(index: number, total: number) => string` | `(index, total) => `Digit ${index + 1} of ${total}`` | Names the slots: returns a slot's `aria-label` from its 0-based index and the slot count. A slot with its own `aria-label` or `<label>` keeps that name. An empty string adds none. |
 | `autoSubmit` | `boolean` | `false` | Submits the form when all fields are filled. |
 | `defaultValue` | `string \| number` | `undefined` | Initial value. |
 | `disabled` | `boolean` | `false` | Disables all input fields. |
@@ -4450,7 +4534,7 @@ import { RangeSliderComponent } from '@coreui/angular-pro'
 | `role` | `string` | `'slider'` | Role of each range input. |
 | `step` | `number` | `1` | Interval between selectable values. Steps count from `min`, the last one may come before `max`. |
 | `tooltips` | `boolean` | `true` | Tooltip visibility. Tooltips show the current value of the handles. |
-| `tooltipsFormat` | `object` | - | Display format of the tooltip values. |
+| `tooltipsFormat` | `((value: number) => string)` | - | Display format of the tooltip values. |
 | `track` | `boolean \| 'fill'` | `'fill'` | Track style. `'fill'`: filled by the value(s). `false`: no filled track. |
 | `value` | `number \| number[]` | `[]` | Current value: a number, or an array for multiple handles. Sets the handle positions. A form control reset to `null` keeps the handles: one goes to `min`, more spread over the steps from `min` to `max`. |
 | `vertical` | `boolean` | `false` | Vertical orientation instead of horizontal. |
@@ -4623,7 +4707,7 @@ import { RatingComponent } from '@coreui/angular-pro'
 | --- | --- | --- | --- |
 | `activeIcon` | `string[]` | `[]` | Default icon of a selected item. |
 | `allowClear` | `boolean` | `false` | A click on the selected item clears the value. |
-| `ariaLabel` | `object` | `(value, itemCount) => `${value} of ${itemCount}`` | Names the items: returns an item's `aria-label` from its value and the total item count. |
+| `ariaLabel` | `(value: number, itemCount: number) => string` | `(value, itemCount) => `${value} of ${itemCount}`` | Names the items: returns an item's `aria-label` from its value and the total item count. |
 | `disabled` | `boolean` | `false` | Disables the component. |
 | `highlightOnlySelected` | `boolean` | `false` | Highlights only the selected icon. |
 | `icon` | `string[]` | `[]` | Default icon of an item that is not selected. |
@@ -4680,7 +4764,7 @@ This ensures data integrity and keeps the flow focused.
 
 ### Non-linear Stepper
 
-Set `[linear]="false"` for non-sequential navigation. Users can then jump freely between steps, without validation restrictions.
+Set `[linear]="false"` for non-sequential navigation. Users can then jump freely between steps. With `validation`, an invalid current step still blocks a move forward.
 
 Use a non-linear stepper when users should have full control over navigation, for example:
 
@@ -4695,6 +4779,8 @@ In non-linear mode, all steps are accessible unless disabled.
 The Angular Stepper supports step-by-step form validation with no extra code. Use it to ensure required fields are filled and basic data integrity holds across all steps.
 The example below uses HTML5 validation and template-driven forms. Each step contains a form. With the `validation` prop enabled, users must complete each form before moving to the next step. An invalid form blocks navigation until it is valid.
 `stepValidationComplete` emits `{ stepNumber, isValid }` for a step whose `valid` is `true` or `false`. `stepNumber` counts from 1. The event fires when the user moves forward from the step or calls `next()`, and on `finish()` for the active step. A move or a finish refused because of another invalid step still reports only that one step. A move through `activeStepIndex` reports nothing.
+
+Validation and step order are checked when the user moves forward. A bound `activeStepIndex` moves the stepper without these checks. When that step is disabled or missing, the first enabled step shows and the bound value stays. Enabling the step later does not move the stepper. With `[(activeStepIndex)]` the bound value follows the user's moves. `stepper.activeStepIndex()` returns the index of the step on screen.
 
 ### Browser Validation
 
@@ -4895,7 +4981,7 @@ import { StepperComponent } from '@coreui/angular-pro'
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `activeStepIndex` | `number` | `undefined` | Active step index. Without it, falls back to `defaultActiveStepIndex` (`0`). |
+| `activeStepIndex` | `number` | `undefined` | Active step index. Without it, falls back to `defaultActiveStepIndex` (`0`). Moves the stepper without validation or step order. A disabled or missing step gives the first enabled step. |
 | `defaultActiveStepIndex` | `number` | `0` | Initial active step index, also the step `reset()` returns to. When that step is disabled or out of range, the first enabled step is used. |
 | `id` | `string` | `'stepper-<nextId>'` | Unique id of the stepper. Generated if not set. |
 | `layout` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout orientation: - `'horizontal'`: step indicators and content placed horizontally (default). - `'vertical'`: step indicators and content stacked vertically. `'vertical'` suits mobile or narrow designs. |
@@ -4907,7 +4993,7 @@ import { StepperComponent } from '@coreui/angular-pro'
 
 | Name | Description |
 | --- | --- |
-| `activeStepIndexChange` | Emits the active step index on change, also at start. A refused `activeStepIndex` emits the kept index. |
+| `activeStepIndexChange` | Emits the active step index when the user, `next()`, `prev()` or `reset()` changes the step. |
 | `finished` | Emits `true` when the user completes the last step of the Form Wizard. Use it to submit or redirect. Emits `false` at start and when `reset()` follows a finish. |
 | `onReset` | Emits when the user triggers `reset()`. Use it to reset or clear related form data. |
 | `stepValidationComplete` | Emits after a step's validation check, when the user moves forward from it or finishes on it. Carries the step number (from 1) and the result (`true` or `false`). Only with `validation`, for a step that binds `valid`. |
@@ -5256,6 +5342,16 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 
 ### Persian
 
+## Dropdown visibility
+
+_Added in 5.7.50._
+
+Bind `[(visible)]` to open and close the menu from your own code.
+
+`visibleChange` reports what the user or the picker does: a click on the field, `ArrowDown`, `Escape`, a click outside, disabling the picker while the menu is open. It also reports `visible.set()` on the component. It does not report changes the page makes through `visible`, nor the start value.
+
+The `select` variant has no menu.
+
 ## Accessibility
 
 - The input is a combobox that opens a dialog with the time selection: it has `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls` pointing to the open menu, named by `ariaPopupLabel` (`Time selection`). _Added in 5.7.41._
@@ -5333,9 +5429,9 @@ import { TimePickerComponent } from '@coreui/angular-pro'
 | `cleaner` | `boolean` | `true` | Shows the clear button while the picker is enabled and holds a time. Named by `ariaCleanerLabel`. |
 | `dateTimeFormatOptions` | `DateTimeFormatOptions` | `{}` | DateTime format options, including `timeZone`. |
 | `disabled` | `boolean` | `false` | Disables the component. |
-| `filterHours` | `object` | `undefined` | Filters the hours available to pick. |
-| `filterMinutes` | `object` | `undefined` | Filters the minutes available to pick. |
-| `filterSeconds` | `object` | `undefined` | Filters the seconds available to pick. |
+| `filterHours` | `((value: number) => boolean)` | `undefined` | Filters the hours available to pick. |
+| `filterMinutes` | `((value: number) => boolean)` | `undefined` | Filters the minutes available to pick. |
+| `filterSeconds` | `((value: number) => boolean)` | `undefined` | Filters the seconds available to pick. |
 | `indicator` | `boolean` | `true` | Shows the input indicator. |
 | `inputReadOnly` | `boolean` | `false` | Makes the text input read-only in the `roll` variant. The time is still picked from the menu. |
 | `locale` | `string` | `'default'` | Locale of the component. If not set, inherited from the browser. |
@@ -5346,13 +5442,14 @@ import { TimePickerComponent } from '@coreui/angular-pro'
 | `time` | `string \| Date` | `undefined` | Initially selected time. A change updates the picker without emitting `timeChange` or reaching the form control. |
 | `valid` | `boolean` | `undefined` | Validation state: `true` valid, `false` invalid (also sets `aria-invalid="true"`), `undefined` none. `aria-invalid` goes on the input, or on every select in the `select` variant. |
 | `variant` | `'roll' \| 'select'` | `'roll'` | Time picker variant. |
-| `visible` | `boolean` | `false` | Dropdown visibility. |
+| `visible` | `boolean` | `false` | Dropdown visibility. Two-way with `[(visible)]`. The `select` variant has no dropdown. |
 
 ### Events
 
 | Name | Description |
 | --- | --- |
 | `timeChange` | Emits when the user changes the time or the page calls `clearTime()`. Carries the time the picker holds after the form control handled the change. The `time` input and form writes do not emit. A clear emits `undefined`, the form control gets `null`. |
+| `visibleChange` | Emits when the user or the picker opens or closes the dropdown, or on `visible.set()`. Not on `[visible]` changes by the page or on the start value. |
 
 
 ---
@@ -6157,6 +6254,42 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 
 ### Persian
 
+## Custom cell rendering
+
+Available since 5.7.50. `<ng-template cCalendarCell="day">` draws the day cells, `"month"` the month cells and `"year"` the year cells. Without a template the calendar draws the cell itself.
+
+```html
+<c-calendar>
+  <ng-template cCalendarCell="day" let-date let-label="label" let-text="text">
+    <div>
+      <span class="visually-hidden">{{ label }}</span>
+      <span aria-hidden="true">{{ text }}</span>
+    </div>
+  </ng-template>
+</c-calendar>
+```
+
+| Variable | Type | Cells | Value |
+| --- | --- | --- | --- |
+| `let-date` | `Date` | all | Start of the day, month or year. Copy it before a change |
+| `label` | `string` | all | Full name of the cell, such as `Wednesday, August 12, 2026` |
+| `text` | `string` | all | Text of the cell without a template, in the format and `locale` of the calendar |
+| `isDisabled` | `boolean` | all | The date is disabled, or an adjacent day that cannot be picked |
+| `isInRange` | `boolean` | all | The cell is inside the selected range |
+| `isSelected` | `boolean` | all | The cell is selected |
+| `isInCurrentMonth` | `boolean` | day | The day belongs to the shown month. Adjacent days are muted |
+| `isToday` | `boolean` | day | The day is today, in the shown month |
+
+- Screen readers read the content of the template. Put `label` in it, or the cell has no full date in its name.
+- No links or buttons in a cell. A click on one also picks the date.
+- Keep the content in one element. Elements side by side widen the cell.
+- With `selectionType="week"`, `isInRange` and `isSelected` describe the week. `isDisabled` marks a disabled day and every day of a week that cannot be picked.
+- `isInRange` and `isSelected` of month and year cells need the matching `selectionType`.
+
+### Pricing calendar with custom cells
+
+Daily prices in the days view, price ranges in the months and years views. The prices come from an API.
+
 ## Format options
 
 `monthFormat` and `yearFormat` have been available since 5.7.38. Format inputs control how calendar elements are displayed:
@@ -6166,7 +6299,7 @@ RTL support is built-in. The `$enable-rtl` Sass variable controls it.
 - `yearFormat`: years in the years view (`'numeric'` or `'2-digit'`)
 - `weekdayFormat`: weekday names (number for character length, `'long'`, `'narrow'`, `'short'`, or a function that returns the text)
 
-These inputs use the JavaScript `Intl.DateTimeFormat` API and respect the `locale` input. The navigation keeps the full month name and the numeric year. Screen readers announce each month and year cell by its full name, whatever the format.
+These inputs use the JavaScript `Intl.DateTimeFormat` API and respect the `locale` input. The navigation keeps the full month name and the numeric year. Screen readers announce each day, month and year cell without a template by its full name, whatever the format.
 
 ## Accessibility
 
@@ -6318,11 +6451,11 @@ $calendar-cell-week-number-color:            var(--cui-secondary-color) !default
 
 ```ts
 // standalone components
-import { CalendarComponent } from '@coreui/angular-pro';
+import { CalendarCellDirective, CalendarComponent } from '@coreui/angular-pro';
 
 @Component({
     standalone: true,
-    imports: [CalendarComponent]
+    imports: [CalendarCellDirective, CalendarComponent]
     // ...   
 })
 export class ...
@@ -6354,7 +6487,7 @@ import { CalendarComponent } from '@coreui/angular-pro'
 | `ariaNextYearLabel` | `string` | `'Next year'` | Accessible name of the next year button. |
 | `ariaPrevMonthLabel` | `string` | `'Previous month'` | Accessible name of the previous month button. |
 | `ariaPrevYearLabel` | `string` | `'Previous year'` | Accessible name of the previous year button. |
-| `calendarDate` | `string \| number \| Date` | `new Date(new Date().setDate(1)).setHours(0` | Month the calendar shows first. A binding change moves the calendar to its month. |
+| `calendarDate` | `string \| number \| Date` | `new Date(new Date().setDate(1)).setHours(0, 0, 0, 0)` | Month the calendar shows first. A binding change moves the calendar to its month. |
 | `calendars` | `number` | `1` | Number of calendars rendered. One when months or years are picked. |
 | `dateFilter` | `DateFilterType` | - | Custom function to determine selectable dates. |
 | `dayFormat` | `DayFormatType` | `'numeric'` | Format of the day number. |
@@ -6387,6 +6520,19 @@ import { CalendarComponent } from '@coreui/angular-pro'
 | `endDateChange` | Emits when the user selects a date or `clearDates()` clears the selection. |
 | `startDateChange` | Emits when the user selects a date or `clearDates()` clears the selection. |
 | `viewChange` | Emitted when `view` changes. |
+
+### cCalendarCell
+_directive_
+
+```jsx
+import { CalendarCellDirective } from '@coreui/angular-pro'
+```
+
+### Props
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cCalendarCell` | `T` | - | Cells the template draws: `day`, `month` or `year`. |
 
 
 ---
@@ -7959,6 +8105,22 @@ Each click outside it, and each <kbd>Escape</kbd> while `keyboard` is on, emits 
 
 By default, `c-modal` renders in place in the DOM. It sits on top of everything else purely through `position: fixed` and stacking. An ancestor with its own containing block (e.g. via `transform`, `filter`, or `perspective`) traps that fixed positioning and clips the modal. Set the `portal` input to move the modal's host element into `container` while it's visible. `container` takes an `Element` or a function returning one. Default: `document.body`. On close, the host element returns to its original position.
 
+### Unmounting content
+
+_Added in 5.7.50._
+
+The content of a closed modal stays in the DOM. To create it on open and destroy it once the modal is hidden, put it in `@if` with the `mounted()` signal of the modal. `mounted()` is `true` from opening until the hide transition ends.
+
+- State inside the content is lost on close. Keep what must survive in the page.
+- Leave the `ngModel` fields of a form around the modal outside the `@if`. Destroyed fields leave the form, with their values and validation.
+- The content stays live during the hide transition. Clear the data it reads in an `effect()`, once `mounted()` turns `false`. Cleared on close, `selected()!.name` throws and the modal stays open.
+- To clear the data on close anyway, read it through an alias: `@if (modal.mounted() && selected(); as row)`. The content then leaves at the start of the transition.
+- A modal reopened during the hide transition keeps the same content. Key a form by its record: `@for (row of [selected()]; track row?.id)`.
+- Use `mounted()` for the content only. Bind the opener to `visible()`: focus returns to it while the hide transition runs.
+- Declare a modal opened from this one next to this `c-modal`, not inside it.
+- Give each modal in a template its own reference name. A repeated name reads the first modal.
+- Components projected through your own wrapper of `c-modal` are still created with the page. Let the wrapper take an `<ng-template>` and render it inside the `@if`.
+
 ### Scrolling long content
 
 A modal too long for the user's viewport or device scrolls independently of the page.
@@ -8057,7 +8219,7 @@ import { ModalComponent } from '@coreui/angular'
 | `alignment` | `'top' \| 'center'` | `'top'` | Alignment of the modal on the screen. |
 | `ariaModal` | `boolean` | `false` | `aria-modal` attribute of the modal. |
 | `backdrop` | `boolean \| 'static'` | `true` | Backdrop on the body while the modal is open. |
-| `container` | `Element \| object \| null` | `document.body` | Element to append the modal to with `portal`: an HTML element or a function returning one. |
+| `container` | `Element \| (() => Element \| null) \| null` | `document.body` | Element to append the modal to with `portal`: an HTML element or a function returning one. |
 | `focus` | `boolean` | `true` | Moves focus into the modal when shown and keeps it there while open. |
 | `fullscreen` | `boolean \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'xxl'` | `undefined` | Covers the entire viewport. |
 | `id` | `string` | `undefined` | HTML id, used to toggle the modal by id. Without it, the `id` property holds a generated id, not rendered. |
@@ -8254,8 +8416,8 @@ import { NavGroupComponent } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `compact` | `boolean` | `false` | Compact items: all `padding` cut in half. |
 | `toggler` | `string` | - | Group toggler label. |
-| `togglerTemplate` | `TemplateRef<object>` | - | Template of the toggler content. Gets the visible state as `$implicit`. |
-| `visible` | `boolean` | - | Shows the group items. Sets the initial state and follows every later change. |
+| `togglerTemplate` | `TemplateRef<{ $implicit: boolean; visible: boolean }>` | - | Template of the toggler content. Gets the visible state as `$implicit`. |
+| `visible` | `boolean` | `undefined` | Shows the group items. Sets the initial state and follows every later change. |
 
 ### Events
 
@@ -8674,7 +8836,7 @@ import { OffcanvasComponent } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `ariaModal` | `boolean` | `true` | `aria-modal` attribute of the offcanvas. |
 | `backdrop` | `boolean \| 'static'` | `true` | Backdrop on the body while the offcanvas is open. |
-| `container` | `Element \| object \| null` | `document.body` | Element to append the offcanvas to with `portal`: an HTML element or a function returning one. |
+| `container` | `Element \| (() => Element \| null) \| null` | `document.body` | Element to append the offcanvas to with `portal`: an HTML element or a function returning one. |
 | `dark` | `boolean` | `false` | Dark color scheme. On `cTheme`, overrides `colorScheme`. |
 | `id` | `string` | ``offcanvas-${this.placement()}-${nextId++}`` | HTML id. `OffcanvasService` actions can target the offcanvas by it. |
 | `keyboard` | `boolean` | `true` | Closes the offcanvas on the escape key, unless another handler prevented its default. |
@@ -8972,9 +9134,9 @@ import { PopoverDirective } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `cPopover` | `string \| TemplateRef<any>` | `undefined` | Popover content. |
 | `cPopoverAnimation` | `boolean` | `true` | Fades the popover in and out. |
-| `cPopoverDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the popover appears, `hide` after its trigger ends. A number sets both. |
-| `cPopoverOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cPopoverPlacement`. |
-| `cPopoverPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the popover. Popper.js modifiers may flip or alter it. |
+| `cPopoverDelay` | `number \| { show?: number; hide?: number }` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the popover appears, `hide` after its trigger ends. A number sets both. |
+| `cPopoverOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cPopoverPlacement`. A `placement` set here is not mirrored in RTL. |
+| `cPopoverPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the popover. Popper.js modifiers may flip or alter it. `left` and `right` are mirrored right to left. |
 | `cPopoverRef` | `ElementRefDirective` | `undefined` | Reference element to position the popover on. |
 | `cPopoverTrigger` | `Triggers \| Triggers[]` | `'hover'` | Events that toggle the popover. |
 | `cPopoverVisible` | `boolean` | `false` | Popover visibility. |
@@ -9620,7 +9782,7 @@ import { SmartTableComponent } from '@coreui/angular-pro'
 | --- | --- | --- | --- |
 | `activePage` | `number` | `1` | Active page. Two-way with `[(activePage)]` to follow the page the user moves to. |
 | `ariaCleanerLabel` | `string` | `'Clear filters and sorting'` | Accessible name of the cleaner button. |
-| `ariaColumnFilterLabel` | `object` | `'Filter ' and the column label, or the key in words when the label is missing or empty` | Names the built-in column filter input: returns its accessible name from the column object. A `columnFilter_*` template is named by the page. |
+| `ariaColumnFilterLabel` | `(column: IColumn) => string` | `'Filter ' and the column label, or the key in words when the label is missing or empty` | Names the built-in column filter input: returns its accessible name from the column object. A `columnFilter_*` template is named by the page. |
 | `ariaSelectAllLabel` | `string` | `'Select all rows'` | Accessible name of the select all checkbox, in the header and in the footer. |
 | `ariaSelectRowLabel` | `string` | `'Select row'` | Accessible name of the row checkbox. |
 | `cleaner` | `boolean` | `false` | Cleaner button above the table, next to the table filter (or in its place without `tableFilter`). Resets `tableFilterValue`, `columnFilterValue` and `sorterValue`. Disabled while no filter is set and `sorterValue` has no column. |
@@ -11011,9 +11173,9 @@ import { TooltipDirective } from '@coreui/angular'
 | --- | --- | --- | --- |
 | `cTooltip` | `string \| TemplateRef<any>` | `undefined` | Tooltip content. |
 | `cTooltipAnimation` | `boolean` | `true` | Fades the tooltip in and out. |
-| `cTooltipDelay` | `number \| object` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the tooltip appears, `hide` after its trigger ends. A number sets both. |
-| `cTooltipOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cTooltipPlacement`. |
-| `cTooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the tooltip. Popper.js modifiers may flip or alter it. |
+| `cTooltipDelay` | `number \| { show?: number; hide?: number }` | `{ show: 150, hide: 0 }` | Delay in ms: `show` before the tooltip appears, `hide` after its trigger ends. A number sets both. |
+| `cTooltipOptions` | `Partial<Options>` | `{}` | Popper options, taking precedence over `cTooltipPlacement`. A `placement` set here is not mirrored in RTL. |
+| `cTooltipPlacement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement of the tooltip. Popper.js modifiers may flip or alter it. `left` and `right` are mirrored right to left. |
 | `cTooltipRef` | `ElementRefDirective` | `undefined` | Reference element to position the tooltip on. |
 | `cTooltipTrigger` | `Triggers \| Triggers[]` | `'hover'` | Events that toggle the tooltip. |
 | `cTooltipVisible` | `boolean` | `false` | Tooltip visibility. |

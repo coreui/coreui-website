@@ -1,0 +1,6 @@
+import{i,t}from"./_router_module-chunk.Bq5WKZMH.js";import{Jt as n,ir as r,mn as e,pn as a}from"./common.Bk-lW889.js";import{A as o,C as s,M as c,S as l,j as u,k as d}from"./coreui-angular-pro.CheTDmlJ.js";var f=class i{static{this.ɵfac=function(t){return new(t||i)}}static{this.ɵcmp=n({type:i,selectors:[[`docs-card-titles-links`]],decls:12,vars:0,consts:[[`cCardTitle`,``],[`cCardSubtitle`,``,1,`mb-2`,`text-medium-emphasis`],[`cCardText`,``],[`cCardLink`,``,3,`routerLink`]],template:function(i,t){i&1&&(e(0,`c-card`)(1,`c-card-body`)(2,`h5`,0),r(3,`Card title`),a(),e(4,`h6`,1),r(5,` Card subtitle `),a(),e(6,`p`,2),r(7,` Some quick example text to build on the card title and make up the bulk of the card content. `),a(),e(8,`a`,3),r(9,`Card link`),a(),e(10,`a`,3),r(11,`Another link`),a()()())},dependencies:[s,l,c,o,u,d,t],styles:[`[_nghost-%COMP%]   c-card[_ngcontent-%COMP%] {
+  min-width: 9rem;
+}
+[_nghost-%COMP%]   c-card[_ngcontent-%COMP%]   .list-group[_ngcontent-%COMP%] {
+  max-width: 100%;
+}`]})}};f.clientProviders=[i([])];export{f as CardTitlesLinksComponent};
