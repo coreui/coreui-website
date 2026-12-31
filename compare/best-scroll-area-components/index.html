@@ -88,7 +88,7 @@
     "url": "https://coreui.io"
   },
   "datePublished": "2026-12-28",
-  "dateModified": "2026-12-28"
+  "dateModified": "2026-12-31"
 }
 </script>
 
@@ -642,7 +642,7 @@
 </span></span></code></pre></div><p><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-color"><code>scrollbar-color</code></a> works from Chrome 121, Firefox 64 and Safari 26.2, which on a Mac needs macOS 26. You choose two colors and one of three widths: <code>auto</code>, <code>thin</code> or <code>none</code>.</p>
 <p>A scroll area component starts to pay for itself when you need a thumb of a given size, a bar that lies over the content, a shadow where more rows are hidden, or an event when the user reaches the end of the list.</p>
 <h2 id="how-we-compared">How we compared</h2>
-<p>We read the documentation of each library and checked its current version on npm on December 28, 2026. Seven of them we also installed and ran in Chromium 159 and Firefox 159, with a list of 40 rows in a box 280 pixels wide and 200 pixels high. Mantine, Reka UI and ngx-scrollbar we describe from their documentation only. The version in the table is that of the JavaScript package, and for Ark UI that of its React package. <code>@ark-ui/svelte</code> is at 5.25.4. CoreUI publishes this page and makes one of the libraries on it. All ten are MIT licensed.</p>
+<p>We read the documentation of each library and checked its current version on npm on December 28, 2026. Seven of them we also installed and ran in Chromium 159 and Firefox 159, with a list of 40 rows in a box 280 pixels wide and 200 pixels high. Mantine, Reka UI and ngx-scrollbar we describe from their documentation only. The version in the table is that of the JavaScript package, and for Ark UI that of its React package. CoreUI Scroll Area we measured again on December 31, 2026, after its 0.2.0 release, in Chromium 161 and Firefox 162. <code>@ark-ui/svelte</code> is at 5.25.4. CoreUI publishes this page and makes one of the libraries on it. All ten are MIT licensed.</p>
 <div class="table-responsive"><table class="table">
 	<thead>
 			<tr>
@@ -698,7 +698,7 @@
 					<td>Adds two bar elements and doesn&rsquo;t wrap your content</td>
 			</tr>
 			<tr>
-					<td><a href="/scroll-area/docs/">CoreUI Scroll Area 0.1.1</a></td>
+					<td><a href="/scroll-area/docs/">CoreUI Scroll Area 0.2.0</a></td>
 					<td>JavaScript, React, Vue, Angular 22</td>
 					<td>Events and attributes at each edge, ready for your own shadow CSS</td>
 			</tr>
@@ -720,7 +720,7 @@
 					<td>CoreUI Scroll Area</td>
 					<td>Scrolls one page</td>
 					<td>Horizontal bar appears</td>
-					<td>5.2 kB, React 6.1 kB</td>
+					<td>6.1 kB, React 7.0 kB</td>
 			</tr>
 			<tr>
 					<td>perfect-scrollbar</td>
@@ -765,36 +765,34 @@
 <p>Page or jump is a matter of taste. In a long log, jumping gets you to yesterday faster. In a list of twenty orders, paging keeps your place. We left the click behavior at each library&rsquo;s default and only kept the bars of CoreUI, SimpleBar and Radix visible, so there was a track to click. In OverlayScrollbars track clicks work after you set <a href="https://github.com/KingSora/OverlayScrollbars"><code>scrollbars.clickScroll</code></a> to <code>'instant'</code>. For an animated scroll, register its ClickScrollPlugin and set <code>scrollbars.clickScroll</code> to <code>true</code>.</p>
 <p>In the middle column, we replaced the text of one row with a line that is too long for the box and does not wrap, then waited half a second. Six libraries noticed on their own. perfect-scrollbar showed its horizontal bar only after we called its <code>update()</code> method, so plan that call if your rows change after they load.</p>
 <h2 id="choose-by-the-place-you-scroll">Choose by the place you scroll</h2>
-<p><strong>The whole page.</strong> OverlayScrollbars <a href="https://github.com/KingSora/OverlayScrollbars">supports the <code>body</code> element</a>. SimpleBar&rsquo;s documentation says it <a href="https://github.com/Grsmto/simplebar">can&rsquo;t be used there</a>, and CoreUI Scroll Area needs its own root and viewport elements inside the page.</p>
-<p><strong>A sidebar menu.</strong> HTML expects <code>li</code> elements directly inside <code>ul</code>. SimpleBar and OverlayScrollbars, with their default settings, put their own <code>div</code> elements around the content. perfect-scrollbar adds its two bars inside the element you start it on. Start all three on a parent of the list. In CoreUI&rsquo;s JavaScript package you write the wrappers yourself, and the <code>ul</code> can be the content element. The React, Vue and Angular components create the wrappers for you, so put the whole list inside.</p>
+<p><strong>The whole page.</strong> OverlayScrollbars <a href="https://github.com/KingSora/OverlayScrollbars">supports the <code>body</code> element</a>. SimpleBar&rsquo;s documentation says it <a href="https://github.com/Grsmto/simplebar">can&rsquo;t be used there</a>, and CoreUI Scroll Area needs a root element of its own inside the page.</p>
+<p><strong>A sidebar menu.</strong> HTML expects <code>li</code> elements directly inside <code>ul</code>. SimpleBar and OverlayScrollbars, with their default settings, put their own <code>div</code> elements around the content. perfect-scrollbar adds its two bars inside the element you start it on. Start all three on a parent of the list. CoreUI also adds two <code>div</code> elements, so put the whole list inside the scroll area in every edition. In the JavaScript package you can <a href="/scroll-area/docs/getting-started/quickstart/#write-the-markup-yourself">write the markup yourself</a> instead and make the <code>ul</code> the content element.</p>
 <p><strong>A chat or an activity feed.</strong> Look for an event at the edge. Mantine has <code>onBottomReached</code>, ngx-scrollbar has <a href="https://github.com/MurhafSousli/ngx-scrollbar">reached and dropped events</a>, and CoreUI has <code>edgeReached</code> and <code>edgeLeft</code>.</p>
 <p><strong>Ten thousand rows.</strong> A scroll area changes how the bar looks. It does not make a long list cheaper to render, unless it comes with virtualization like the one in Reka UI. Decide on virtualization first and on the scrollbar second.</p>
 <h2 id="coreui-scroll-area-shadows-where-more-rows-are-hidden">CoreUI Scroll Area: shadows where more rows are hidden</h2>
 <p>The browser does the scrolling. The component draws the bars and keeps attributes on the root that tell your CSS which edges hide content.</p>
 <p>The example needs a bundler such as Vite. Install the package with <code>npm install --save-exact @coreui/scroll-area</code>.</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-html" data-lang="html"><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nt">style</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">  <span class="p">.</span><span class="nc">activity</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="p">#</span><span class="nn">activity</span> <span class="p">{</span>
 </span></span><span class="line"><span class="cl">    <span class="nv">--cui-scroll-area-size</span><span class="p">:</span> <span class="mi">9</span><span class="kt">px</span><span class="p">;</span>
 </span></span><span class="line"><span class="cl">    <span class="nv">--cui-scroll-area-thumb-color</span><span class="p">:</span> <span class="mh">#6755da</span><span class="p">;</span>
 </span></span><span class="line"><span class="cl">    <span class="k">height</span><span class="p">:</span> <span class="mi">9</span><span class="kt">rem</span><span class="p">;</span>
 </span></span><span class="line"><span class="cl">    <span class="k">line-height</span><span class="p">:</span> <span class="mi">2</span><span class="kt">rem</span><span class="p">;</span>
 </span></span><span class="line"><span class="cl">  <span class="p">}</span>
-</span></span><span class="line"><span class="cl">  <span class="p">.</span><span class="nc">activity</span><span class="o">[</span><span class="nt">data-overflow-y-end</span><span class="o">]</span> <span class="o">&gt;</span> <span class="p">.</span><span class="nc">scroll-area-viewport</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="p">#</span><span class="nn">activity</span><span class="o">[</span><span class="nt">data-overflow-y-end</span><span class="o">]</span> <span class="o">&gt;</span> <span class="p">.</span><span class="nc">scroll-area-viewport</span> <span class="p">{</span>
 </span></span><span class="line"><span class="cl">    <span class="k">box-shadow</span><span class="p">:</span> <span class="kc">inset</span> <span class="mi">0</span> <span class="mi">-10</span><span class="kt">px</span> <span class="mi">12</span><span class="kt">px</span> <span class="mi">-10</span><span class="kt">px</span> <span class="nb">rgba</span><span class="p">(</span><span class="mi">103</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">218</span><span class="p">,</span> <span class="mf">.65</span><span class="p">);</span>
 </span></span><span class="line"><span class="cl">  <span class="p">}</span>
 </span></span><span class="line"><span class="cl"><span class="p">&lt;/</span><span class="nt">style</span><span class="p">&gt;</span>
 </span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;activity&#34;</span> <span class="na">class</span><span class="o">=</span><span class="s">&#34;scroll-area activity&#34;</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">&#34;scroll-area-viewport&#34;</span> <span class="na">role</span><span class="o">=</span><span class="s">&#34;group&#34;</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">&#34;Activity&#34;</span> <span class="na">tabindex</span><span class="o">=</span><span class="s">&#34;0&#34;</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">ol</span> <span class="na">class</span><span class="o">=</span><span class="s">&#34;scroll-area-content&#34;</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Draft created<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Images uploaded<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Review requested<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Revision submitted<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Changes approved<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Draft published<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">    <span class="p">&lt;/</span><span class="nt">ol</span><span class="p">&gt;</span>
-</span></span><span class="line"><span class="cl">  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">&#34;activity&#34;</span> <span class="na">class</span><span class="o">=</span><span class="s">&#34;scroll-area&#34;</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">&#34;Activity&#34;</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">  <span class="p">&lt;</span><span class="nt">ol</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Draft created<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Images uploaded<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Review requested<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Revision submitted<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Changes approved<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">&lt;</span><span class="nt">li</span><span class="p">&gt;</span>Draft published<span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="cl">  <span class="p">&lt;/</span><span class="nt">ol</span><span class="p">&gt;</span>
 </span></span><span class="line"><span class="cl"><span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
 </span></span><span class="line"><span class="cl">
 </span></span><span class="line"><span class="cl"><span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">&#34;module&#34;</span><span class="p">&gt;</span>
@@ -810,12 +808,12 @@
 </span></span><span class="line"><span class="cl"><span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
 </span></span></code></pre></div><figure class="compare-shot"><img src="/images/blog/compare/best-scroll-area-components/edge-shadow_hu_59d1c7f8bf4f570b.webp" alt="An activity list with a purple scrollbar in its own space on the right and a purple shadow along the bottom edge, where more rows are hidden." loading="lazy"></figure>
 
-<p>The shadow is your own CSS: the package sets the <code>data-overflow-y-end</code> attribute and leaves the look to you. The <a href="/scroll-area/docs/guides/customizing/">customizing guide</a> lists the other variables. With <code>scrollbarGutter: 'stable'</code> the bar gets its own space, so it never covers a button at the end of a row.</p>
+<p><code>new ScrollArea()</code> adds the viewport and the content element around the list, and <code>dispose()</code> removes them. The shadow is your own CSS: the package sets the <code>data-overflow-y-end</code> attribute and leaves the look to you. The <a href="/scroll-area/docs/guides/customizing/">customizing guide</a> lists the other variables. With <code>scrollbarGutter: 'stable'</code> the bar gets its own space, so it never covers a button at the end of a row.</p>
 <p>What it does not do:</p>
 <div class="table-responsive"><table class="table">
 	<thead>
 			<tr>
-					<th>Missing in CoreUI Scroll Area 0.1.1</th>
+					<th>Missing in CoreUI Scroll Area 0.2.0</th>
 					<th>Where to find it</th>
 			</tr>
 	</thead>
@@ -835,7 +833,7 @@
 	</tbody>
 </table></div>
 
-<p>It is a 0.1 release, so pin the version. <a href="/scroll-area/docs/getting-started/playground/">Change the options in the playground</a> to see how each one feels with your mouse and trackpad.</p>
+<p>It is still a 0.x release, so pin the version. <a href="/scroll-area/docs/getting-started/playground/">Change the options in the playground</a> to see how each one feels with your mouse and trackpad.</p>
 <h2 id="when-the-list-is-really-a-table">When the list is really a table</h2>
 <p>Sorting, filtering and thousands of rows are more than a scroll area should carry. CoreUI sells two components for that. <a href="/react/docs/components/virtual-scroller/">Virtual Scroller for React</a> is part of CoreUI PRO and keeps a long list light. <a href="/data-grid/">CoreUI Data Grid</a> adds columns, sorting, filtering and editing, and costs <span data-product-price="coreui-data-grid" data-product-quantity="1">$217</span> per developer with a perpetual license and one year of updates and support, which renew automatically unless you cancel. Scroll Area is free, and you don&rsquo;t need either of them to use it.</p>
 
