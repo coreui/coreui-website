@@ -1,0 +1,1 @@
+import{t as e}from"./styles.D24TSygY.js";var t=document.querySelector(`#Quickstart`);new e(t,{orientation:`vertical`});

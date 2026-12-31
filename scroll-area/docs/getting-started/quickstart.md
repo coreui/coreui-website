@@ -8,23 +8,19 @@ After [installation](https://coreui.io/scroll-area/docs/getting-started/installa
 
 ## Add the list
 
-Give the root one direct viewport and the viewport one direct content element. Keep the list and its items together inside the content element.
+Put the list in a `<div>` and pass that `<div>` to `ScrollArea`. The viewport and the content element are generated around the list. The `scroll-area` class is optional and lets the root scroll natively until the script runs.
 With `vertical`, text must fit or wrap within the available width.
 
 ```html
-<div id="Quickstart" class="scroll-area border rounded" style="height: 9rem">
-  <div class="scroll-area-viewport" role="group" aria-label="Activity" tabindex="0">
-    <div class="scroll-area-content">
-      <ol class="mb-0 py-2" style="line-height: 2rem">
-        <li>Draft created</li>
-        <li>Images uploaded</li>
-        <li>Review requested</li>
-        <li>Revision submitted</li>
-        <li>Changes approved</li>
-        <li>Draft published</li>
-      </ol>
-    </div>
-  </div>
+<div id="Quickstart" class="scroll-area border rounded" aria-label="Activity" style="height: 9rem">
+  <ol class="mb-0 py-2" style="line-height: 2rem">
+    <li>Draft created</li>
+    <li>Images uploaded</li>
+    <li>Review requested</li>
+    <li>Revision submitted</li>
+    <li>Changes approved</li>
+    <li>Draft published</li>
+  </ol>
 </div>
 ```
 
@@ -35,6 +31,29 @@ import '@coreui/scroll-area/styles.css'
 const root = document.querySelector('#Quickstart')
 new ScrollArea(root, { orientation: 'vertical' })
 ```
+
+## Add content later
+
+Append to `area.content`, not to the root. Nodes added directly to the root sit beside the viewport and do not scroll. Call `dispose()` before replacing the contents of the root.
+
+## Write the markup yourself
+
+Write the viewport and the content element when the elements must stay in place, for example to make the list itself the content element.
+
+```html
+<div class="scroll-area" style="height: 9rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Activity" tabindex="0">
+    <ol class="scroll-area-content">
+      <li>Draft created</li>
+      <li>Images uploaded</li>
+    </ol>
+  </div>
+</div>
+```
+
+The markup is generated only in a plain `<div>`. A list, an element with a `role` or an editable element throws a `TypeError`.
+
+In browsers without `moveBefore()`, such as Safari, moving an `iframe` reloads it. Write the markup yourself around embedded frames.
 
 ## Try the scrollbar
 

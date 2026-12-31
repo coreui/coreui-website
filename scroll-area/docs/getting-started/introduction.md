@@ -34,7 +34,7 @@ new ScrollArea(document.querySelector('#files'), { orientation: 'vertical', visi
 
 ## How it works
 
-The viewport holds the scroll position. Place one viewport inside the root and one content element inside the viewport.
+The viewport holds the scroll position. `new ScrollArea()` builds the viewport and the content element around the children of a `<div>`, or uses the ones you wrote, as in this example.
 The tracks sit beside the viewport and overlay its edges. Changing the size of
 the viewport or content updates the thumb automatically.
 

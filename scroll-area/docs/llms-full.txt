@@ -41,7 +41,7 @@ new ScrollArea(document.querySelector('#files'), { orientation: 'vertical', visi
 
 ## How it works
 
-The viewport holds the scroll position. Place one viewport inside the root and one content element inside the viewport.
+The viewport holds the scroll position. `new ScrollArea()` builds the viewport and the content element around the children of a `<div>`, or uses the ones you wrote, as in this example.
 The tracks sit beside the viewport and overlay its edges. Changing the size of
 the viewport or content updates the thumb automatically.
 
@@ -79,25 +79,21 @@ import '@coreui/scroll-area/styles.css'
 import { ScrollArea } from '@coreui/scroll-area'
 ```
 
-Importing the module does not scan the document. Create an instance after the markup is mounted and call `dispose()` before removing it.
+Importing the module does not scan the document. Create an instance after the element is mounted and call `dispose()` before removing it.
 
 ## Standalone HTML
 
 For a page without a bundler, load the stylesheet and the script from a CDN. To host them yourself, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/styles.css">
-<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/coreui-scroll-area.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.2.0/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.2.0/dist/coreui-scroll-area.min.js"></script>
 
-<div class="scroll-area" data-coreui-scroll-area data-coreui-orientation="vertical"
-     style="height: 8rem">
-  <div class="scroll-area-viewport" tabindex="0" role="group" aria-label="Activity">
-    <div class="scroll-area-content" style="line-height: 3rem">
-      <p>Draft saved</p>
-      <p>Review requested</p>
-      <p>Review completed</p>
-    </div>
-  </div>
+<div data-coreui-scroll-area data-coreui-orientation="vertical"
+     aria-label="Activity" style="height: 8rem; line-height: 3rem">
+  <p>Draft saved</p>
+  <p>Review requested</p>
+  <p>Review completed</p>
 </div>
 ```
 
@@ -120,23 +116,19 @@ After [installation](https://coreui.io/scroll-area/docs/getting-started/installa
 
 ## Add the list
 
-Give the root one direct viewport and the viewport one direct content element. Keep the list and its items together inside the content element.
+Put the list in a `<div>` and pass that `<div>` to `ScrollArea`. The viewport and the content element are generated around the list. The `scroll-area` class is optional and lets the root scroll natively until the script runs.
 With `vertical`, text must fit or wrap within the available width.
 
 ```html
-<div id="Quickstart" class="scroll-area border rounded" style="height: 9rem">
-  <div class="scroll-area-viewport" role="group" aria-label="Activity" tabindex="0">
-    <div class="scroll-area-content">
-      <ol class="mb-0 py-2" style="line-height: 2rem">
-        <li>Draft created</li>
-        <li>Images uploaded</li>
-        <li>Review requested</li>
-        <li>Revision submitted</li>
-        <li>Changes approved</li>
-        <li>Draft published</li>
-      </ol>
-    </div>
-  </div>
+<div id="Quickstart" class="scroll-area border rounded" aria-label="Activity" style="height: 9rem">
+  <ol class="mb-0 py-2" style="line-height: 2rem">
+    <li>Draft created</li>
+    <li>Images uploaded</li>
+    <li>Review requested</li>
+    <li>Revision submitted</li>
+    <li>Changes approved</li>
+    <li>Draft published</li>
+  </ol>
 </div>
 ```
 
@@ -147,6 +139,29 @@ import '@coreui/scroll-area/styles.css'
 const root = document.querySelector('#Quickstart')
 new ScrollArea(root, { orientation: 'vertical' })
 ```
+
+## Add content later
+
+Append to `area.content`, not to the root. Nodes added directly to the root sit beside the viewport and do not scroll. Call `dispose()` before replacing the contents of the root.
+
+## Write the markup yourself
+
+Write the viewport and the content element when the elements must stay in place, for example to make the list itself the content element.
+
+```html
+<div class="scroll-area" style="height: 9rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Activity" tabindex="0">
+    <ol class="scroll-area-content">
+      <li>Draft created</li>
+      <li>Images uploaded</li>
+    </ol>
+  </div>
+</div>
+```
+
+The markup is generated only in a plain `<div>`. A list, an element with a `role` or an editable element throws a `TypeError`.
+
+In browsers without `moveBefore()`, such as Safari, moving an `iframe` reloads it. Write the markup yourself around embedded frames.
 
 ## Try the scrollbar
 
@@ -550,7 +565,9 @@ Keep the focus outline visible and use native lists, headings and links inside t
 
 If the context does not identify the area, use `aria-labelledby` to reference a visible heading.
 When there is no heading, set `aria-label` to a short name such as “Recent orders”.
-Put the name and `role="group"` on `.scroll-area-viewport`. Set `tabindex="0"` in the initial markup so the area can receive keyboard focus before initialization. Any other `tabindex` stays as you set it. `dispose()` puts the original back.
+Put it on the root. When the markup is generated, `aria-label`, `aria-labelledby` and `tabindex` move to the viewport together with `role="group"`, and `dispose()` returns them.
+
+When you write the markup yourself, put the name and `role="group"` on `.scroll-area-viewport`. Set `tabindex="0"` in the initial markup so the area can receive keyboard focus before initialization. Any other `tabindex` stays as you set it. `dispose()` puts the original back.
 
 ## System scrollbars
 
@@ -599,6 +616,22 @@ new ScrollArea(root, {
   visibility: 'auto',
 })
 ```
+
+## Style the content
+
+Generated markup places two elements between the root and its children. Set `gap`, `display` and padding on `.scroll-area-content`, because the same rules on the root no longer reach the children.
+
+```css
+.themed-area .scroll-area-content {
+  display: grid;
+  gap: .5rem;
+  padding: 1rem;
+}
+```
+
+## Limit the height
+
+Set `height` or `max-height` on the root and keep its default `display`, or lay it out as a grid or a flex container. With `display: block`, `max-height` alone does not limit the viewport and the content does not scroll, so set a `height`. For an element that switches between `none` and `block`, such as a dropdown menu, place the area inside it.
 
 ## State attributes
 
@@ -677,9 +710,10 @@ Options passed at creation take precedence over `data-coreui-min-thumb-size`, `d
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `content` | `HTMLElement` | - | The element that holds the scrolled children. Add and remove content here. |
 | `viewport` | `HTMLElement` | - | The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`. |
 | `getOrCreateInstance` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Return the existing instance or create one. Options apply only at creation. |
-| `constructor` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Create a scroll area on a root that has a viewport and a content element. |
+| `constructor` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Create a scroll area on a plain div or on a root with its own viewport and content element. |
 | `getScrollProgress` | `() => { x: number; y: number; }` | - | Return logical x and y fractions from 0 to 1. Inactive axes return 0. |
 | `scrollToEdge` | `(edge: ScrollAreaEdge, behavior?: ScrollBehavior) => void` | - | Scroll to top, bottom, start or end on one axis. The optional behavior is auto, instant or smooth. |
 | `setOrientation` | `(value: NonNullable<ScrollAreaOptions['orientation']>) => void` | - | Change the enabled axes without replacing the viewport. |
@@ -695,9 +729,9 @@ Options passed at creation take precedence over `data-coreui-min-thumb-size`, `d
 | `enableTrackClick` | `() => void` | - | Allow clicks on the track to scroll one page. |
 | `disableTrackClick` | `() => void` | - | Ignore track clicks while preserving wheel and touch scrolling. |
 | `update` | `() => void` | - | Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation. |
-| `dispose` | `() => void` | - | Disconnect observers, remove generated tracks and restore native scrolling. |
+| `dispose` | `() => void` | - | Disconnect observers, remove the tracks and any generated markup and return the root to its state before the start. |
 
-`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options or missing wrappers. Calling `dispose()` twice is safe.
+`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options, incomplete markup or a root other than a plain `<div>` without markup of its own. It throws before changing the page. Calling `dispose()` twice is safe. See [Write the markup yourself](https://coreui.io/scroll-area/docs/getting-started/quickstart/#write-the-markup-yourself).
 
 Use the setters above to update a live area. Use `setThumbSizeLimits(min, max)` when the two new limits would conflict with the old ones. An invalid change leaves the previous setting in place. See [Thumb size and interaction](https://coreui.io/scroll-area/docs/getting-started/playground/#thumb-size-and-interaction).
 

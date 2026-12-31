@@ -1,0 +1,1 @@
+import{t as e}from"./styles.D24TSygY.js";var t=document.querySelector(`#Customizing`);new e(t,{orientation:`vertical`,overflowEdgeThreshold:8,scrollbarGutter:`stable`,visibility:`auto`});

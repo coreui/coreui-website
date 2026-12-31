@@ -38,6 +38,22 @@ new ScrollArea(root, {
 })
 ```
 
+## Style the content
+
+Generated markup places two elements between the root and its children. Set `gap`, `display` and padding on `.scroll-area-content`, because the same rules on the root no longer reach the children.
+
+```css
+.themed-area .scroll-area-content {
+  display: grid;
+  gap: .5rem;
+  padding: 1rem;
+}
+```
+
+## Limit the height
+
+Set `height` or `max-height` on the root and keep its default `display`, or lay it out as a grid or a flex container. With `display: block`, `max-height` alone does not limit the viewport and the content does not scroll, so set a `height`. For an element that switches between `none` and `block`, such as a dropdown menu, place the area inside it.
+
 ## State attributes
 
 Use `[data-overflow-x]` and `[data-overflow-y]` on the root to detect which axes can scroll. They describe the available range, independent of the current position. Use `[data-scrolling]` and `[data-dragging]` to style the root during interaction.

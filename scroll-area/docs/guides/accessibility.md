@@ -12,7 +12,9 @@ Keep the focus outline visible and use native lists, headings and links inside t
 
 If the context does not identify the area, use `aria-labelledby` to reference a visible heading.
 When there is no heading, set `aria-label` to a short name such as “Recent orders”.
-Put the name and `role="group"` on `.scroll-area-viewport`. Set `tabindex="0"` in the initial markup so the area can receive keyboard focus before initialization. Any other `tabindex` stays as you set it. `dispose()` puts the original back.
+Put it on the root. When the markup is generated, `aria-label`, `aria-labelledby` and `tabindex` move to the viewport together with `role="group"`, and `dispose()` returns them.
+
+When you write the markup yourself, put the name and `role="group"` on `.scroll-area-viewport`. Set `tabindex="0"` in the initial markup so the area can receive keyboard focus before initialization. Any other `tabindex` stays as you set it. `dispose()` puts the original back.
 
 ## System scrollbars
 

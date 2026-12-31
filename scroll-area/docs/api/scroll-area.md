@@ -32,9 +32,10 @@ Options passed at creation take precedence over `data-coreui-min-thumb-size`, `d
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
+| `content` | `HTMLElement` | - | The element that holds the scrolled children. Add and remove content here. |
 | `viewport` | `HTMLElement` | - | The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`. |
 | `getOrCreateInstance` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Return the existing instance or create one. Options apply only at creation. |
-| `constructor` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Create a scroll area on a root that has a viewport and a content element. |
+| `constructor` | `(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea` | - | Create a scroll area on a plain div or on a root with its own viewport and content element. |
 | `getScrollProgress` | `() => { x: number; y: number; }` | - | Return logical x and y fractions from 0 to 1. Inactive axes return 0. |
 | `scrollToEdge` | `(edge: ScrollAreaEdge, behavior?: ScrollBehavior) => void` | - | Scroll to top, bottom, start or end on one axis. The optional behavior is auto, instant or smooth. |
 | `setOrientation` | `(value: NonNullable<ScrollAreaOptions['orientation']>) => void` | - | Change the enabled axes without replacing the viewport. |
@@ -50,9 +51,9 @@ Options passed at creation take precedence over `data-coreui-min-thumb-size`, `d
 | `enableTrackClick` | `() => void` | - | Allow clicks on the track to scroll one page. |
 | `disableTrackClick` | `() => void` | - | Ignore track clicks while preserving wheel and touch scrolling. |
 | `update` | `() => void` | - | Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation. |
-| `dispose` | `() => void` | - | Disconnect observers, remove generated tracks and restore native scrolling. |
+| `dispose` | `() => void` | - | Disconnect observers, remove the tracks and any generated markup and return the root to its state before the start. |
 
-`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options or missing wrappers. Calling `dispose()` twice is safe.
+`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options, incomplete markup or a root other than a plain `<div>` without markup of its own. It throws before changing the page. Calling `dispose()` twice is safe. See [Write the markup yourself](https://coreui.io/scroll-area/docs/getting-started/quickstart/#write-the-markup-yourself).
 
 Use the setters above to update a live area. Use `setThumbSizeLimits(min, max)` when the two new limits would conflict with the old ones. An invalid change leaves the previous setting in place. See [Thumb size and interaction](https://coreui.io/scroll-area/docs/getting-started/playground/#thumb-size-and-interaction).
 
