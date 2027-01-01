@@ -468,7 +468,7 @@ This example demonstrates a more advanced custom cell rendering setup. It uses s
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { CCalendar } from '@coreui/vue-pro'
 
 const calendarDate = ref(new Date(2025, 0, 1))

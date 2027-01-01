@@ -84,78 +84,28 @@ A line chart is a way of plotting data points on a line. Often, it is used to sh
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartLineRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartLineRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
+  chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -212,78 +162,28 @@ A bar chart provides a way of showing data values represented as vertical bars. 
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartBarRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartBarRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
+  chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -346,78 +246,26 @@ A radar chart is a way of showing multiple data points and the variation between
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartRadarRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartRadarRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.options.scales.r.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -454,78 +302,24 @@ Pie and doughnut charts are probably the most commonly used charts. They are div
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartDoughnutRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartDoughnutRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -558,78 +352,24 @@ onMounted(() => {
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartPieRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartPieRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -663,7 +403,7 @@ Polar area charts are similar to pie charts, but each segment has the same angle
       scales: {
         r: {
           grid: {
-            color: getStyle('--cui-border-color'),
+            color: getStyle('--cui-border-color-translucent'),
           },
         },
       },
@@ -673,78 +413,25 @@ Polar area charts are similar to pie charts, but each segment has the same angle
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartPolarAreaRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartPolarAreaRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.options.scales.r.grid.color = getStyle('--cui-border-color-translucent')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -810,78 +497,28 @@ A bubble chart is used to display three dimensions of data at the same time. The
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartBubbleRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartBubbleRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
+  chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```
@@ -955,78 +592,28 @@ A bubble chart is used to display three dimensions of data at the same time. The
 
 <script setup>
 import { CChart } from '@coreui/vue-chartjs'
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getStyle } from '@coreui/utils'
+
 const chartScatterRef = ref()
+
+const handleColorSchemeChange = () => {
+  const { chart } = chartScatterRef.value
+
+  chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
+  chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
+  chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
+  chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
+  chart.update()
+}
+
 onMounted(() => {
-  document.documentElement.addEventListener('ColorSchemeChange', () => {
-    // chartLineRef
-    chartLineRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartLineRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartLineRef.value.chart.update()
+  document.documentElement.addEventListener('ColorSchemeChange', handleColorSchemeChange)
+})
 
-    // chartBarRef
-    chartBarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.x.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.options.scales.y.grid.color = getStyle('--cui-border-color-translucent')
-    chartBarRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBarRef.value.chart.update()
-
-    // chartRadarRef
-    chartRadarRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartRadarRef.value.chart.options.scales.r.ticks.color = getStyle('--cui-body-color')
-    chartRadarRef.value.chart.update()
-
-    // chartDoughnutRef
-    chartDoughnutRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartDoughnutRef.value.chart.update()
-
-    // chartPieRef
-    chartPieRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPieRef.value.chart.update()
-
-    // chartPolarAreaRef
-    chartPolarAreaRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartPolarAreaRef.value.chart.options.scales.r.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartPolarAreaRef.value.chart.update()
-
-    // chartBubbleRef
-    chartBubbleRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartBubbleRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartBubbleRef.value.chart.update()
-
-    // chartScatterRef
-    chartScatterRef.value.chart.options.plugins.legend.labels.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.x.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.x.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.options.scales.y.grid.color = getStyle(
-      '--cui-border-color-translucent'
-    )
-    chartScatterRef.value.chart.options.scales.y.ticks.color = getStyle('--cui-body-color')
-    chartScatterRef.value.chart.update()
-  })
+onBeforeUnmount(() => {
+  document.documentElement.removeEventListener('ColorSchemeChange', handleColorSchemeChange)
 })
 </script>
 ```

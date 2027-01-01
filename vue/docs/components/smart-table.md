@@ -1243,7 +1243,7 @@ Here is an example of how you might use Vue Smart Table with external data:
 
 ```html
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { CSmartTable } from '@coreui/vue-pro'
 
 const activePage = ref(3)
@@ -1273,6 +1273,36 @@ const columns = [
     label: 'IP',
   },
 ]
+
+const getUsers = async () => {
+  try {
+    loading.value = true
+
+    const offset = (activePage.value - 1) * itemsPerPage.value
+    const params = new URLSearchParams()
+
+    for (const key of Object.keys(columnFilter.value)) {
+      params.append(key, columnFilter.value[key])
+    }
+
+    if (columnSorter.value?.column) {
+      params.append('sort', `${columnSorter.value.column}%${columnSorter.value.state}`)
+    }
+
+    const response = await fetch(
+      `https://apitest.coreui.io/demos/users?offset=${offset}&limit=${itemsPerPage.value}&${params}`
+    )
+    const result = await response.json()
+
+    records.value = result.number_of_matching_records
+    users.value = result.number_of_matching_records ? result.records : []
+  } catch (error) {
+    console.error('Error fetching users:', error)
+    users.value = []
+  } finally {
+    loading.value = false
+  }
+}
 
 onMounted(() => {
   getUsers()
@@ -1338,7 +1368,7 @@ The resulting JSON object is stored in the `users` and loaded by ``.
 
 ```html
 <script setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { CSmartTable } from '@coreui/vue-pro'
 
 const loading = ref(false)
@@ -1363,6 +1393,19 @@ const columns = [
     label: 'IP',
   },
 ]
+
+const getUsers = async () => {
+  try {
+    loading.value = true
+    const response = await fetch('https://apitest.coreui.io/fake_data/users.json')
+    users.value = await response.json()
+  } catch (error) {
+    console.error('Error fetching user data:', error)
+    users.value = []
+  } finally {
+    loading.value = false
+  }
+}
 
 onMounted(() => {
   getUsers()
